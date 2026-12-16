@@ -296,11 +296,14 @@ page:
 # ── 7. LINKEDIN (bouton « LinkedIn » en haut de la page) ─────────────────
 # Chaque ligne = une recherche de posts LinkedIn, ouverte dans ton compte,
 # triée par date, sur 24 h (ou 7 jours). Le robot ne va jamais sur LinkedIn.
-# Garde des recherches courtes : avec des recherches plus longues, LinkedIn affichait « Aucun résultat ».
+# Écris des mots simples, sans AND, OR ni parenthèses : avec, la recherche
+# de posts affichait « Aucun résultat » même sur 7 jours.
 linkedin:
-  DA / Graphisme: (recherche OR recherchons OR cherche) AND freelance AND (graphiste OR "directeur artistique" OR "directrice artistique")
-  Branding / Logo: (recherche OR recherchons OR cherche) AND freelance AND ("identité visuelle" OR logo OR branding)
-  Social Ads: (recherche OR recherchons OR cherche) AND freelance AND ("social ads" OR créas OR "meta ads")
-  UI/UX & Web: (recherche OR recherchons OR cherche) AND freelance AND ("UI designer" OR "UX designer" OR webdesigner)
-  Vidéo / Motion: (recherche OR recherchons OR cherche) AND freelance AND ("motion designer" OR "monteur vidéo" OR "monteuse vidéo")
-  Shooting à Toulouse: (recherche OR recherchons OR cherche) AND Toulouse AND (photographe OR vidéaste OR shooting)
+  Graphiste: recherche graphiste freelance
+  Direction artistique: recherche directeur artistique freelance
+  Identité visuelle: recherche freelance identité visuelle
+  Social Ads: recherche freelance social ads
+  Webdesign / UI: recherche webdesigner freelance
+  Motion design: recherche motion designer freelance
+  Montage vidéo: recherche monteur vidéo freelance
+  Shooting à Toulouse: recherche photographe Toulouse
