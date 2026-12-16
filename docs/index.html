@@ -107,10 +107,11 @@ svg{display:block}
 /* ── tuiles pastel ── */
 .tuiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0 6px}
 .tuile{position:relative;overflow:hidden;border:0;border-radius:26px;background:var(--c);color:var(--sur-pastel);padding:18px 20px 18px;text-align:left;cursor:pointer;min-height:148px;
-  display:flex;flex-direction:column;box-shadow:inset 0 0 0 0 var(--sur-pastel);transition:transform .45s var(--spring),box-shadow .25s}
+  display:flex;flex-direction:column;transition:transform .45s var(--spring)}
+.tuile::after{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 0 var(--sur-pastel);transition:box-shadow .25s}
 .tuile:hover{transform:translateY(-3px) rotate(-.4deg)}
 .tuile:active{transform:scale(.97)}
-.tuile.choisie{box-shadow:inset 0 0 0 2.5px var(--sur-pastel)}
+.tuile.choisie::after{box-shadow:inset 0 0 0 2.5px var(--sur-pastel)}
 .tuile .deco{position:absolute;right:-26px;top:-22px;width:130px;height:130px;transition:transform .9s var(--spring)}
 .tuile:hover .deco{transform:rotate(24deg) scale(1.08)}
 .t-titre{position:relative;font-weight:600;font-size:16px}
