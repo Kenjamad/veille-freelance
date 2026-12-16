@@ -82,3 +82,10 @@ Pour changer les heures de passage, modifie `notifications.heures` dans `config.
 ## Si une source tombe en panne
 
 Quand un site change sa mise en page, sa source passe « en panne » dans l'onglet Stats. Après 3 passages ratés, tu reçois une notif. Ouvre alors une session Claude Code sur ce dépôt et demande de réparer la source.
+
+## Si la clé API expire ou n'a plus de crédit
+
+Tu reçois une notif « Clé API à changer » ou « Plus de crédit », une fois par jour au plus. En attendant, le robot continue avec le tri par mots-clés.
+
+- **Clé expirée :** crée une nouvelle clé sur platform.claude.com. Sur GitHub, ouvre Settings, *Secrets and variables*, *Actions*, clique sur le crayon à côté de `ANTHROPIC_API_KEY` et colle la nouvelle clé.
+- **Plus de crédit :** recharge quelques euros sur platform.claude.com, rien à changer sur GitHub.

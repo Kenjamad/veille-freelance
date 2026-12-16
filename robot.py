@@ -27,6 +27,7 @@ DOCS = RACINE / "docs"
 MAINTENANT = dt.datetime.now(dt.timezone.utc)
 PAGE_URL = os.environ.get("PAGE_URL", "")
 MODELE = "claude-haiku-5-5"
+PROBLEME_CLE = []  # rempli par trier() si la clé API ne marche plus
 PRIX_ENTREE, PRIX_SORTIE = 0.10, 0.50  # $ par million de tokens (Haiku 5.5)
 
 SESSION = requests.Session()
@@ -467,9 +468,18 @@ def trier(annonces, conso):
                 raise ValueError(f"réponse incomplète ({rep.stop_reason})")
             texte = next(b.text for b in rep.content if b.type == "text")
             verdicts = {v["id"]: v for v in json.loads(texte)["annonces"]}
-        except anthropic.AuthenticationError:
+        except (anthropic.AuthenticationError, anthropic.PermissionDeniedError):
             log("Clé API refusée : tri par mots-clés seulement.")
             verdicts, actif = {}, False
+            PROBLEME_CLE.append("refusee")
+        except anthropic.BadRequestError as e:
+            if "credit" in str(e).lower():
+                log("Plus de crédit sur le compte API : tri par mots-clés seulement.")
+                verdicts, actif = {}, False
+                PROBLEME_CLE.append("credit")
+            else:
+                log(f"Tri Haiku en échec sur un lot (BadRequestError: {e}) : tri de secours pour ce lot.")
+                verdicts = {}
         except (anthropic.APIError, ValueError, KeyError, StopIteration, json.JSONDecodeError) as e:
             log(f"Tri Haiku en échec sur un lot ({type(e).__name__}: {e}) : tri de secours pour ce lot.")
             verdicts = {}
@@ -645,6 +655,17 @@ def main():
 
     conso = {"entree": 0, "sortie": 0}
     tri_actif = trier(nouvelles, conso) if nouvelles else bool(os.environ.get("ANTHROPIC_API_KEY", "").strip())
+    from zoneinfo import ZoneInfo
+    aujourdhui = MAINTENANT.astimezone(ZoneInfo("Europe/Paris")).date().isoformat()
+    if PROBLEME_CLE and etat.get("alerte_cle") != aujourdhui:
+        etat["alerte_cle"] = aujourdhui
+        if PROBLEME_CLE[0] == "credit":
+            notifier("⚠️ Plus de crédit pour le tri Haiku",
+                     "Recharge quelques euros sur platform.claude.com. En attendant, le tri se fait par mots-clés seulement.", urgent=True)
+        else:
+            notifier("⚠️ Clé API à changer",
+                     "Elle est expirée ou refusée. Crée une nouvelle clé sur platform.claude.com et remplace "
+                     "le secret ANTHROPIC_API_KEY sur GitHub. En attendant, le tri se fait par mots-clés seulement.", urgent=True)
     mois = MAINTENANT.strftime("%Y-%m")
     conso_mois = etat["conso"].setdefault(mois, {"entree": 0, "sortie": 0, "dollars": 0.0})
     conso_mois["entree"] += conso["entree"]
