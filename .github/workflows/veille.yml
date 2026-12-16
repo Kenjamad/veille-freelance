@@ -2,10 +2,10 @@ name: Veille freelance
 
 on:
   schedule:
-    # Heures en UTC : 6h07 et 17h07 UTC = 7h07 et 18h07 à Paris en hiver
-    # (8h07 et 19h07 en été). GitHub peut décaler de quelques minutes.
-    - cron: "7 6 * * *"
-    - cron: "7 17 * * *"
+    # Heures en UTC. Deux lancements par créneau (heure d'été et d'hiver) :
+    # le robot ne travaille que sur celui qui tombe vers 9 h ou 17 h à Paris.
+    # GitHub peut décaler un lancement de quelques minutes.
+    - cron: "3 7,8,15,16 * * *"
   workflow_dispatch: # bouton « Run workflow » pour lancer un passage à la main
 
 permissions:
@@ -34,6 +34,7 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          EVENEMENT: ${{ github.event_name }}
           PAGE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
 
       - name: Enregistrer les résultats
@@ -41,5 +42,8 @@ jobs:
           git config user.name "robot-veille"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs data
-          git diff --cached --quiet || git commit -m "Veille du $(date -u +'%d/%m %H:%M') UTC"
+          git diff --cached --quiet && exit 0
+          git commit -m "Veille du $(date -u +'%d/%m %H:%M') UTC"
+          # le suivi (vu / message envoyé) peut avoir été enregistré depuis la page entre-temps
+          git pull --rebase --autostash
           git push

@@ -328,37 +328,94 @@ SOURCES = [
 SOURCES_FREELANCE = {"Mission-freelances", "Codeur", "Graphiste.com"}
 
 
+# ── Texte complet des annonces ──────────────────────────────────────────────
+
+BRUIT = re.compile(r"(voir le d[ée]cideur|jours d'essai gratuits|lire l'article|trouver des missions|lire dans l'app|"
+                   r"les meilleurs .{0,40} sont sur|postuler|se connecter|cr[ée]er (un|mon) compte|cookies?|"
+                   r"vous avez ces comp[ée]tences|cliquez dessus pour les ajouter|[àa] noter sur ce job|"
+                   r"[àa] propos de cette offre)", re.I)
+# Ligne à partir de laquelle la page ne parle plus de l'annonce (pub du site, devis des concurrents…)
+FIN_ANNONCE = re.compile(r"^(on agr[èe]ge les missions|nos derniers articles|d'autres missions et ressources|"
+                         r"nos ressources utiles|propositions$|cette annonce vous int[ée]resse|"
+                         r"\d+ freelances? ont r[ée]pondu|vous avez un projet similaire)", re.I)
+
+
+def texte_complet(url):
+    """Télécharge la page de l'annonce et garde le texte de l'annonce seulement."""
+    import trafilatura
+    try:
+        brut = trafilatura.extract(telecharger(url), include_comments=False, include_tables=False,
+                                   favor_recall=True) or ""
+    except Exception as e:  # page indisponible : on garde l'extrait de la liste
+        log(f"  texte indisponible ({type(e).__name__}) : {url}")
+        return ""
+    lignes = [l.strip() for l in brut.splitlines()]
+    lignes = [l for l in lignes if len(l) > 2 and not (len(l) < 90 and BRUIT.search(l))]
+    fin = next((i for i, l in enumerate(lignes) if FIN_ANNONCE.search(l)), len(lignes))
+    pied = set(lignes[fin:])  # ce qui se répète dans le pied de page (ex. articles de blog) est retiré du haut aussi
+    return "\n".join(l for l in lignes[:fin] if l not in pied)[:3500]
+
+
+MOIS_FR = {m: i + 1 for i, m in enumerate(["janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet",
+                                            "aout", "septembre", "octobre", "novembre", "decembre"])}
+
+
+def date_dans_texte(texte):
+    """Date de publication écrite sur la page (« Publication : 22 octobre 2024 à 12h10 »), en heure de Paris."""
+    from zoneinfo import ZoneInfo
+    m = re.search(r"publi(?:cation|[ée]e?)\s*(?:le|:)?\s*(\d{1,2})(?:er)?\s+([a-zéû]+)\s+(\d{4})(?:\s+[àa]\s+(\d{1,2})\s*[h:]\s*(\d{2}))?",
+                  texte or "", re.I)
+    if not m or normaliser(m.group(2)) not in MOIS_FR:
+        return None
+    try:
+        return dt.datetime(int(m.group(3)), MOIS_FR[normaliser(m.group(2))], int(m.group(1)),
+                           int(m.group(4) or 12), int(m.group(5) or 0), tzinfo=ZoneInfo("Europe/Paris"))
+    except ValueError:
+        return None
+
+
 # ── Tri par Claude Haiku ────────────────────────────────────────────────────
 
-CONSIGNE = """Tu tries des annonces pour Hugo, directeur artistique freelance basé à Toulouse. Il travaille à distance pour toute la France et la Suisse romande, et sur place en Occitanie.
+def consigne():
+    zone = (CONFIG.get("tri") or {}).get("zone_sur_place", "Toulouse et alentours")
+    return f"""Tu tries des annonces pour un directeur artistique freelance basé à Toulouse. Il travaille à distance pour toute la France et la Suisse romande.
 Ses compétences :
 - Branding : direction artistique, identité visuelle, logo, charte graphique, print, campagnes, social ads (créas publicitaires Meta, TikTok, LinkedIn).
 - UI/UX : webdesign, landing pages, UI d'application, maquettes Figma, animation d'interface.
 - Photo/Vidéo : shooting photo, tournage, montage vidéo, motion design.
 
 Pour chaque annonce, renvoie :
-- garder : true si quelqu'un (agence, marque, startup, particulier, intermédiaire) cherche une personne pour un travail créatif qui entre dans ces compétences. false si le travail est hors créa (développement pur, commercial, rédaction seule, SEO, community management sans création), si c'est un freelance qui propose ses propres services, ou si c'est un stage ou une alternance.
-- besoin : "freelance" pour une mission, une prestation, un devis, un renfort, un contrat freelance, indépendant, portage ou mandat ; "cdi_agence" pour un poste salarié (CDI, CDD) dans une agence, un studio créatif ou une boîte de production ; "autre" pour un poste salarié chez un annonceur qui n'est pas une agence.
-- competence : la compétence principale demandée : "Branding", "UI/UX", "Photo/Vidéo", ou "Autre créa".
-- feu : true seulement pour les meilleures : besoin freelance clairement au cœur de ses compétences (DA, identité, social ads, webdesign/UI, vidéo/motion), annonceur crédible (agence, marque, entreprise), et pas un micro-budget (moins de 300 €) ni un concours. Une mission longue ou récurrente est un plus.
-- annonceur : "agence" (agence, studio, boîte de prod), "entreprise" (marque, startup, PME, association, institution), "intermediaire" (ESN, cabinet de recrutement, plateforme qui relaie pour un client), "particulier", ou "inconnu".
+- garder : true si une structure ou une personne CHERCHE QUELQU'UN pour un travail créatif qui entre dans ces compétences. false dans tous les autres cas, en particulier : un freelance ou un studio qui PROPOSE ses services, se présente ou se dit disponible ; un travail hors créa (développement pur, commercial, rédaction seule, SEO, community management sans création, maintenance technique) ; un stage, une alternance, du bénévolat ; une formation ou un concours.
+- besoin : "freelance" si l'annonceur cherche un prestataire externe (mission, prestation, devis, renfort, contrat freelance, indépendant, portage, mandat) ; "recrutement" s'il veut embaucher un salarié (CDI, CDD, intérim).
+- annonceur : "agence" (agence, studio créatif, boîte de production) ; "startup" (jeune entreprise tech ou innovante, scale-up) ; "entreprise" (marque, PME, grand groupe, commerce, artisan, association, institution) ; "intermediaire" (ESN, cabinet de recrutement, plateforme qui relaie pour un client caché) ; "particulier" (personne seule, créateur de contenu, auto-entrepreneur qui lance son activité) ; "inconnu".
+- competence : la compétence principale demandée : "Branding", "UI/UX", "Photo/Vidéo" ou "Autre créa".
+- tournage_sur_place : true si la mission demande d'être physiquement présent pour un shooting photo ou un tournage vidéo (pas pour du montage, du motion ou de la retouche à distance).
+- dans_zone : true si le lieu de l'annonce est dans cette zone : {zone}. true aussi si le lieu n'est pas indiqué.
+- pepite : true seulement pour les annonces hyper pertinentes : besoin freelance au cœur de ses compétences (DA, identité, social ads, webdesign/UI, vidéo/motion), annonceur crédible, budget sérieux (pas moins de 300 €), idéalement une mission longue ou récurrente. Au plus une annonce sur cinq.
+- raison : si pepite est true, pourquoi en 60 caractères maximum (ex. "Agence, DA récurrente, budget correct") ; sinon une chaîne vide.
+- emoji : un seul emoji qui illustre le travail demandé (ex. 🎨 identité, 📣 social ads, 💻 web, 📱 app, 🎬 tournage, ✂️ montage, 📸 photo, ✨ motion, 📰 print).
 - resume : une phrase en français de 120 caractères maximum : ce qui est demandé, puis le budget, la durée ou le lieu s'ils sont indiqués. Pas de formule d'introduction.
 Réponds pour chaque annonce reçue, avec son id exact."""
 
+
+CHAMPS = {
+    "garder": {"type": "boolean"},
+    "besoin": {"type": "string", "enum": ["freelance", "recrutement"]},
+    "annonceur": {"type": "string", "enum": ["agence", "startup", "entreprise", "intermediaire", "particulier", "inconnu"]},
+    "competence": {"type": "string", "enum": ["Branding", "UI/UX", "Photo/Vidéo", "Autre créa"]},
+    "tournage_sur_place": {"type": "boolean"},
+    "dans_zone": {"type": "boolean"},
+    "pepite": {"type": "boolean"},
+    "raison": {"type": "string"},
+    "emoji": {"type": "string"},
+    "resume": {"type": "string"},
+}
 SCHEMA = {
     "type": "object",
     "properties": {"annonces": {"type": "array", "items": {
         "type": "object",
-        "properties": {
-            "id": {"type": "string"},
-            "garder": {"type": "boolean"},
-            "besoin": {"type": "string", "enum": ["freelance", "cdi_agence", "autre"]},
-            "competence": {"type": "string", "enum": ["Branding", "UI/UX", "Photo/Vidéo", "Autre créa"]},
-            "feu": {"type": "boolean"},
-            "annonceur": {"type": "string", "enum": ["agence", "entreprise", "intermediaire", "particulier", "inconnu"]},
-            "resume": {"type": "string"},
-        },
-        "required": ["id", "garder", "besoin", "competence", "feu", "annonceur", "resume"],
+        "properties": {"id": {"type": "string"}, **CHAMPS},
+        "required": ["id", *CHAMPS],
         "additionalProperties": False,
     }}},
     "required": ["annonces"],
@@ -366,15 +423,18 @@ SCHEMA = {
 }
 
 SIGNAL_FREELANCE = re.compile(r"\b(freelance|free lance|independant|mission|prestataire|prestation|mandat|portage|devis)\b")
+EMOJI_PAR_COMPETENCE = {"Branding": "🎨", "UI/UX": "💻", "Photo/Vidéo": "🎬", "Autre créa": "✨"}
 
 
 def tri_de_secours(a):
-    """Sans Haiku : on garde ce qui ressemble à du freelance, catégorie = 1er mot-clé trouvé."""
+    """Sans Haiku : freelance si un mot le dit, compétence = 1er mot-clé trouvé."""
     texte = normaliser(" ".join([a["titre"], a.get("contrat", ""), a.get("extrait", "")]))
     freelance = a["source"] in SOURCES_FREELANCE or bool(SIGNAL_FREELANCE.search(texte))
-    a.update(garder=freelance, besoin="freelance" if freelance else "autre",
-             competence=(a.get("mots") or ["Autre créa"])[0], feu=False, annonceur="inconnu",
-             resume=nettoyer(a.get("extrait"), 140), trie=False)
+    competence = (a.get("mots") or ["Autre créa"])[0]
+    a.update(garder=True, besoin="freelance" if freelance else "recrutement", annonceur="inconnu",
+             competence=competence, tournage_sur_place=False, dans_zone=True, pepite=False, raison="",
+             emoji=EMOJI_PAR_COMPETENCE.get(competence, "✨"),
+             resume=nettoyer(a.get("extrait") or a.get("texte"), 140), trie=False)
 
 
 def trier(annonces, conso):
@@ -386,17 +446,18 @@ def trier(annonces, conso):
         return False
     import anthropic
     client = anthropic.Anthropic(api_key=cle)
-    actif = True
-    for i in range(0, len(annonces), 20):
-        lot = annonces[i:i + 20]
+    systeme, actif = consigne(), True
+    for i in range(0, len(annonces), 15):
+        lot = annonces[i:i + 15]
         envoi = [dict(id=a["id"], source=a["source"] + (f" (via {a['via']})" if a.get("via") else ""),
                       titre=a["titre"], annonceur=a.get("entreprise", ""), lieu=a.get("lieu", ""),
                       contrat=a.get("contrat", ""), budget=a.get("budget", ""),
-                      texte=nettoyer(a.get("extrait", ""), 500), contexte=nettoyer(a.get("contexte", ""), 300))
+                      texte=nettoyer(a.get("texte") or a.get("extrait", ""), 1500),
+                      contexte=nettoyer(a.get("contexte", ""), 300))
                  for a in lot]
         try:
             rep = client.messages.create(
-                model=MODELE, max_tokens=8000, system=CONSIGNE,
+                model=MODELE, max_tokens=10000, system=systeme,
                 output_config={"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
                 messages=[{"role": "user", "content": json.dumps(envoi, ensure_ascii=False)}],
             )
@@ -415,14 +476,31 @@ def trier(annonces, conso):
         for a in lot:
             v = verdicts.get(a["id"])
             if v:
-                a.update({k: v[k] for k in ("garder", "besoin", "competence", "feu", "annonceur", "resume")}, trie=True)
+                a.update({k: v[k] for k in CHAMPS}, trie=True)
             else:
                 tri_de_secours(a)
         if not actif:
-            for a in annonces[i + 20:]:
+            for a in annonces[i + 15:]:
                 tri_de_secours(a)
             break
     return actif
+
+
+# ── Créneaux 9 h / 17 h ─────────────────────────────────────────────────────
+
+def creneau_du_moment(etat):
+    """Renvoie l'identifiant du créneau à traiter maintenant, ou None.
+
+    GitHub lance le robot à deux heures UTC possibles pour chaque créneau (heure d'été
+    et d'hiver) ; seul le passage qui tombe dans la fenêtre de l'heure de Paris travaille."""
+    from zoneinfo import ZoneInfo
+    local = MAINTENANT.astimezone(ZoneInfo("Europe/Paris"))
+    heure = local.hour + local.minute / 60
+    for h in (CONFIG.get("notifications") or {}).get("heures", [9, 17]):
+        if h - 0.5 <= heure < h + 1.5:
+            ident = f"{local:%Y-%m-%d}-{h}"
+            return None if ident in etat.get("creneaux", []) else ident
+    return None
 
 
 # ── Notifications ───────────────────────────────────────────────────────────
@@ -435,7 +513,7 @@ def notifier(titre, message, urgent=False):
     try:
         requests.post("https://ntfy.sh/", timeout=20, json=dict(
             topic=sujet, title=titre, message=message, click=PAGE_URL or None,
-            tags=["briefcase"], priority=4 if urgent else 3))
+            tags=["sparkles"], priority=4 if urgent else 3))
     except requests.RequestException as e:
         log(f"Notif en échec : {e}")
 
@@ -444,22 +522,26 @@ def notifier_nouveautes(nouvelles, premier_passage):
     reglages = CONFIG.get("notifications") or {}
     muettes = set(reglages.get("sans_notif") or [])
     liste = [a for a in nouvelles if a["besoin"] == "freelance" and a["competence"] not in muettes]
-    feux = [a for a in liste if a["feu"]]
+    pepites = [a for a in liste if a["pepite"]]
+    recrutements = sum(1 for a in nouvelles if a["besoin"] == "recrutement")
     if premier_passage:
-        notifier("Robot de veille en place ✓", f"{len(liste)} annonces freelance trouvées pour démarrer. "
-                 "Les prochaines notifs ne montreront que les nouveautés.")
+        notifier("Ta veille est en place ✓", f"{len(liste)} annonces freelance et {recrutements} recrutements "
+                 "pour démarrer. Ensuite, seulement les nouveautés, à 9 h et 17 h.")
         return
     mode = reglages.get("mode", "recap")
-    if mode == "aucune" or len(liste) < int(reglages.get("minimum", 1)) or (mode == "feu" and not feux):
+    if mode == "aucune" or len(liste) < int(reglages.get("minimum", 1)) or (mode == "pepites" and not pepites):
         return
-    titre = f"{len(liste)} nouvelle{'s' if len(liste) > 1 else ''} annonce{'s' if len(liste) > 1 else ''}"
-    if feux:
-        titre += f" · {len(feux)} 🔥"
-    ordre = feux + [a for a in liste if not a["feu"]]
-    lignes = [("🔥 " if a["feu"] else "• ") + a["titre"][:70] for a in ordre[:4]]
+    pluriel = "s" if len(liste) > 1 else ""
+    titre = f"{len(liste)} nouvelle{pluriel} annonce{pluriel} freelance"
+    if pepites:
+        titre += f" · {len(pepites)} 🔥"
+    ordre = pepites + [a for a in liste if not a["pepite"]]
+    lignes = [("🔥 " if a["pepite"] else a["emoji"] + " ") + a["titre"][:70] for a in ordre[:4]]
     if len(ordre) > 4:
         lignes.append(f"… et {len(ordre) - 4} autre{'s' if len(ordre) > 5 else ''}")
-    notifier(titre, "\n".join(lignes), urgent=bool(feux))
+    if recrutements:
+        lignes.append(f"+ {recrutements} recrutement{'s' if recrutements > 1 else ''}")
+    notifier(titre, "\n".join(lignes), urgent=bool(pepites))
 
 
 # ── Page ────────────────────────────────────────────────────────────────────
@@ -469,13 +551,14 @@ def liens_linkedin():
     return [dict(nom=nom, url=base.format(quote(requete))) for nom, requete in (CONFIG.get("linkedin") or {}).items()]
 
 
-def ecrire_page(annonces, sources, conso_mois, tri_actif):
+def ecrire_page(annonces, sources, stats, conso_mois, tri_actif):
+    page = CONFIG.get("page") or {}
     donnees = dict(
         maj=MAINTENANT.isoformat(), annonces=annonces, sources=sources, linkedin=liens_linkedin(),
-        tri_actif=tri_actif, cout_mois=round(conso_mois.get("dollars", 0), 3),
-        signaux_indirects=bool((CONFIG.get("page") or {}).get("signaux_indirects")),
-        competences=list(CONFIG["competences"].keys()),
-        jours=int((CONFIG.get("page") or {}).get("jours_affiches", 14)),
+        tri_actif=tri_actif, cout_mois=round(conso_mois.get("dollars", 0), 3), stats=stats,
+        depot=os.environ.get("GITHUB_REPOSITORY", ""), jours=int(page.get("jours_affiches", 14)),
+        prenom=str(page.get("prenom") or "").strip(),
+        heures=(CONFIG.get("notifications") or {}).get("heures", [9, 17]),
     )
     gabarit = (RACINE / "page.html").read_text(encoding="utf-8")
     json_page = json.dumps(donnees, ensure_ascii=False).replace("</", "<\\/")
@@ -498,13 +581,21 @@ def ecrire_json(chemin, valeur):
 def main():
     DATA.mkdir(exist_ok=True)
     DOCS.mkdir(exist_ok=True)
+    etat = lire_json(DATA / "etat.json", {})
+    for cle, defaut in (("pannes", {}), ("conso", {}), ("creneaux", [])):
+        etat.setdefault(cle, defaut)
+    force = os.environ.get("EVENEMENT", "") in ("workflow_dispatch", "") or "--force" in sys.argv
+    creneau = creneau_du_moment(etat)
+    if not force and creneau is None:
+        log("Pas de créneau à traiter maintenant (9 h / 17 h, heure de Paris) : rien à faire.")
+        return
     filtre = Filtre(CONFIG)
     jours = int((CONFIG.get("page") or {}).get("jours_affiches", 14))
     limite = MAINTENANT - dt.timedelta(days=jours)
 
     vues = lire_json(DATA / "vues.json", {})          # id -> date de 1re vue
     affichees = lire_json(DATA / "annonces.json", [])  # annonces retenues
-    etat = lire_json(DATA / "etat.json", {"pannes": {}, "conso": {}})
+    stats = lire_json(DATA / "stats.json", {})        # jour -> annonces retenues
     premier_passage = not vues
 
     sources, candidates = [], []
@@ -541,7 +632,16 @@ def main():
         if not a["mots"] and not a.get("tout_garder"):
             continue
         nouvelles.append(a)
-    log(f"{len(nouvelles)} nouvelles annonces à trier")
+    log(f"{len(nouvelles)} nouvelles annonces : lecture du texte complet…")
+    for a in nouvelles:
+        a["texte"] = texte_complet(a["url"]) or a.get("extrait", "")
+        ecrite = date_dans_texte(a["texte"])  # une vieille annonce remontée en tête de liste garde sa vraie date
+        if ecrite and (not a.get("publiee") or ecrite < a["publiee"] - dt.timedelta(days=2)):
+            a["publiee"], a["au_jour"] = ecrite, False
+    anciennes = [a for a in nouvelles if a.get("publiee") and a["publiee"] < limite]
+    if anciennes:
+        log(f"{len(anciennes)} annonces republiées mais anciennes, écartées.")
+        nouvelles = [a for a in nouvelles if a not in anciennes]
 
     conso = {"entree": 0, "sortie": 0}
     tri_actif = trier(nouvelles, conso) if nouvelles else bool(os.environ.get("ANTHROPIC_API_KEY", "").strip())
@@ -552,18 +652,22 @@ def main():
     conso_mois["dollars"] = (conso_mois["entree"] * PRIX_ENTREE + conso_mois["sortie"] * PRIX_SORTIE) / 1e6
     log(f"Haiku : {conso['entree']} tokens lus, {conso['sortie']} écrits")
 
+    from zoneinfo import ZoneInfo
+    jour = MAINTENANT.astimezone(ZoneInfo("Europe/Paris")).strftime("%Y-%m-%d")
     retenues = []
     for a in nouvelles:
-        if not a["garder"] or a["besoin"] == "autre":
+        if not a["garder"] or (a["tournage_sur_place"] and not a["dans_zone"]):
             continue
         retenues.append(dict(
             id=a["id"], url=a["url"], titre=a["titre"], entreprise=a.get("entreprise", ""),
             lieu=a.get("lieu", ""), contrat=a.get("contrat", ""), budget=a.get("budget", ""),
             source=a["source"], via=a.get("via", ""), competence=a["competence"], besoin=a["besoin"],
-            feu=a["feu"], annonceur=a["annonceur"], resume=a["resume"], trie=a["trie"],
+            annonceur=a["annonceur"], pepite=a["pepite"], raison=a["raison"], emoji=a["emoji"],
+            resume=a["resume"], texte=a.get("texte", ""), trie=a["trie"],
             date=(a.get("publiee") or MAINTENANT).isoformat(), date_connue=bool(a.get("publiee")),
-            au_jour=bool(a.get("publiee")) and bool(a.get("au_jour")),
-            vue_le=MAINTENANT.isoformat()))
+            au_jour=bool(a.get("publiee")) and bool(a.get("au_jour")), vue_le=MAINTENANT.isoformat()))
+        compte = stats.setdefault(jour, {"freelance": 0, "recrutement": 0})
+        compte[a["besoin"]] += 1
         for s in sources:
             if s["nom"] == a["source"]:
                 s["nouvelles"] += 1
@@ -572,11 +676,16 @@ def main():
     affichees.sort(key=lambda a: a["date"], reverse=True)
     oubli = (MAINTENANT - dt.timedelta(days=120)).isoformat()
     vues = {k: v for k, v in vues.items() if v >= oubli}
+    un_an = (MAINTENANT - dt.timedelta(days=370)).strftime("%Y-%m-%d")
+    stats = {k: v for k, v in sorted(stats.items()) if k >= un_an}
+    if creneau:
+        etat["creneaux"] = (etat["creneaux"] + [creneau])[-20:]
 
     ecrire_json(DATA / "vues.json", vues)
     ecrire_json(DATA / "annonces.json", affichees)
+    ecrire_json(DATA / "stats.json", stats)
     ecrire_json(DATA / "etat.json", etat)
-    ecrire_page(affichees, sources, conso_mois, tri_actif)
+    ecrire_page(affichees, sources, stats, conso_mois, tri_actif)
     notifier_nouveautes(retenues, premier_passage)
     log(f"Terminé : {len(retenues)} retenues ce passage, {len(affichees)} affichées.")
 

@@ -202,15 +202,15 @@ competences:
     - videos reseaux sociaux
     - UGC
     - drone
-    # Montage / motion
-    - monteur
-    - montage
+    # Montage / motion  (pas « monteur » ni « montage » seuls : trop de techniciens)
+    - monteur video
+    - monteur truquiste
+    - chef monteur
     - montage video
     - video editing
     - video editor
     - editing
     - etalonnage
-    - motion
     - motion design
     - motion designer
     - animation 2d
@@ -265,24 +265,32 @@ wttj:
 
 # ── 4. NOTIFICATIONS TÉLÉPHONE ───────────────────────────────
 notifications:
-  # recap = une notif par passage s'il y a du nouveau
-  # feu   = une notif seulement s'il y a au moins une annonce 🔥
-  # aucune = pas de notif (tu regardes la page quand tu veux)
+  # heures de passage du robot (heure de Paris) ; une notif récap à chacune
+  heures: [9, 17]
+  # recap   = une notif à chaque passage s'il y a du nouveau en freelance
+  # pepites = une notif seulement s'il y a au moins une pépite 🔥
+  # aucune  = pas de notif (tu regardes la page quand tu veux)
   mode: recap
-  # pas de notif en dessous de ce nombre de nouvelles annonces
+  # pas de notif en dessous de ce nombre de nouvelles annonces freelance
   minimum: 1
-  # compétences qui ne déclenchent jamais de notif, ex : [Photo/Vidéo]
+  # compétences qui ne déclenchent pas de notif (elles restent sur la page).
+  # Vide = tout est notifié. Exemple : [Autre créa]
   sans_notif: []
 
-# ── 5. PAGE ──────────────────────────────────────────────────
+# ── 5. TRI PAR HAIKU ─────────────────────────────────────────
+tri:
+  # Les shootings photo et tournages vidéo sur place ne sont gardés que dans
+  # cette zone. Le montage, le motion et la retouche à distance restent partout.
+  zone_sur_place: Toulouse et ses alentours, environ une heure de route (Haute-Garonne, Tarn, Tarn-et-Garonne, Gers, Ariège, nord de l'Aude)
+
+# ── 6. PAGE ──────────────────────────────────────────────────
 page:
   # nombre de jours pendant lesquels une annonce reste affichée
   jours_affiches: 14
-  # afficher aussi les CDI/CDD en agence (signal indirect : l'agence
-  # recrute, donc elle a peut-être besoin de renfort freelance)
-  signaux_indirects: false
+  # ton prénom pour les messages de la mascotte (laisser vide = « toi »)
+  prenom: ""
 
-# ── 6. LINKEDIN (boutons sur la page, recherche des 24 dernières heures) ──
+# ── 7. LINKEDIN (boutons sur la page, recherche des 24 dernières heures) ──
 # Ces recherches s'ouvrent dans ton LinkedIn, connecté avec ton compte.
 # Le robot ne va jamais sur LinkedIn lui-même.
 linkedin:

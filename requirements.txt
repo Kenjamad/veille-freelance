@@ -3,3 +3,4 @@ beautifulsoup4>=4.12
 lxml>=5
 PyYAML>=6
 requests>=2.31
+trafilatura>=2

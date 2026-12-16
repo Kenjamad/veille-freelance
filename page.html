@@ -5,272 +5,1013 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Veille freelance</title>
-<meta name="theme-color" content="#F4F2EE" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F7F0E3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141312" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Veille">
 <link rel="apple-touch-icon" href="icone.png">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#F4F2EE; --card:#FFFFFF; --ink:#141413; --muted:#6E6C67; --line:#E3E0D9;
-  --accent:#FF4F1F; --accent-ink:#B8360F; --accent-soft:#FFE9E1; --chip:#EAE7E1;
-  --radius:14px; --shadow:0 1px 0 rgba(20,20,19,.04);
+  --bg:#F7F0E3; --surface:#FFFDF8; --sable:#EFE6D6; --sable-2:#E5D9C5; --ink:#171615; --ink-2:#6B655C; --line:#E2D6C2;
+  --noir:#171615; --sur-noir:#F7F0E3; --barre:#171615; --barre-ink:#F7F0E3; --sur-pastel:#171615;
+  --jaune:#F6D66B; --jaune-2:#EBC343; --rose:#F5B8D5; --rose-2:#EE9CC3; --pervenche:#B6C7F0; --pervenche-2:#96ADE9; --olive:#B5BF78; --olive-2:#99A659;
+  /* graphique : palette validée (validate_palette.js, surface #FFFDF8) */
+  --s1:#4C6FD6; --s2:#D8508F; --s3:#6F8A1E; --grille:#ECE3D3;
+  --ombre:0 18px 40px -22px rgba(23,22,21,.35);
+  --spring:cubic-bezier(.34,1.56,.64,1); --doux:cubic-bezier(.22,1,.36,1);
   color-scheme:light dark;
 }
 @media (prefers-color-scheme: dark){
-  :root{ --bg:#111110; --card:#1A1A18; --ink:#F2F0EB; --muted:#9C9990; --line:#2B2A27;
-         --accent:#FF6A3D; --accent-ink:#FF8A64; --accent-soft:#3A1D13; --chip:#242422; }
+  :root{ --bg:#141312; --surface:#22201E; --sable:#2A2725; --sable-2:#35312D; --ink:#F7F0E3; --ink-2:#A9A194; --line:#3A3531;
+    --noir:#F7F0E3; --sur-noir:#171615; --barre:#0B0A09;
+    --s1:#6F8CE8; --s2:#E66AA5; --s3:#8CA832; --grille:#35312D; --ombre:0 18px 40px -20px rgba(0,0,0,.7); }
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  -webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);overflow-x:hidden;
+  font:15px/1.5 "Figtree",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 a{color:inherit}
-.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
-header.top{padding:28px 0 6px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
-.brand{font-weight:700;letter-spacing:-.01em;font-size:15px}
-.brand span{color:var(--muted);font-weight:500;margin-left:6px}
-.maj{color:var(--muted);font-size:13px}
-.hero{padding:18px 0 22px}
-.hero h1{margin:0;font-size:clamp(30px,5.4vw,52px);line-height:1.02;letter-spacing:-.035em;font-weight:750}
-.hero h1 em{font-style:normal;color:var(--accent)}
-.hero p{margin:10px 0 0;color:var(--muted);font-size:15px}
+h1,h2,h3{font-weight:600;letter-spacing:-.02em}
+svg{display:block}
 
-.filters{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);
-  backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);
-  border-bottom:1px solid var(--line);margin:0 -20px;padding:10px 20px}
-.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-right:-20px;padding-right:20px}
+/* ── squelette ── */
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);gap:28px;max-width:1400px;margin:0 auto;padding:16px 20px 16px 16px}
+.side{position:sticky;top:16px;height:calc(100vh - 32px);height:calc(100dvh - 32px);background:var(--barre);color:var(--barre-ink);border-radius:28px;padding:28px 16px 20px;display:flex;flex-direction:column}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:23px;letter-spacing:-.03em;padding:0 10px}
+.logo svg{width:28px;height:28px;animation:tourne 18s linear infinite}
+@keyframes tourne{to{transform:rotate(360deg)}}
+.side .rubrique{font-size:12.5px;color:rgba(247,240,227,.45);margin:30px 12px 8px}
+.outils{margin-top:auto;display:flex;flex-direction:column;gap:2px}
+.outil{display:flex;align-items:center;gap:12px;border:0;background:transparent;color:rgba(247,240,227,.72);padding:10px 12px;border-radius:14px;cursor:pointer;font-weight:500;text-align:left;text-decoration:none}
+.outil:hover{background:rgba(255,255,255,.06);color:#fff}
+.outil svg,.tab svg{width:20px;height:20px;flex:none}
+.main{min-width:0;padding:10px 0 90px}
+.tete-mobile{display:none}
+
+/* ── onglets ── */
+.tabs{display:flex;flex-direction:column;gap:3px}
+.tab{position:relative;display:flex;align-items:center;gap:12px;padding:11px 12px;border:0;border-radius:14px;background:transparent;color:rgba(247,240,227,.72);font-weight:500;cursor:pointer;text-align:left;
+  transition:background .2s,color .2s,transform .35s var(--spring)}
+.tab:hover{background:rgba(255,255,255,.06);color:#fff}
+.tab:active{transform:scale(.95)}
+.tab[aria-selected="true"]{color:var(--rose);background:rgba(245,184,213,.12)}
+.tab[aria-selected="true"]::before{content:"";position:absolute;left:-16px;top:11px;bottom:11px;width:3px;border-radius:0 3px 3px 0;background:var(--rose)}
+.tab .n{margin-left:auto;background:var(--rose);color:var(--sur-pastel);font-size:12px;font-weight:700;border-radius:999px;min-width:22px;height:22px;padding:0 7px;display:grid;place-items:center}
+.tab .n:empty{display:none}
+.tabs .creux{display:none}
+.bump{animation:bump .6s var(--spring)}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.5) rotate(-10deg)}100%{transform:scale(1)}}
+
+@media (max-width:899px){
+  .app{display:block;padding:0 16px}
+  .side{display:contents}
+  .side .logo,.side .rubrique,.outils{display:none}
+  .tete-mobile{display:flex;align-items:center;gap:10px;padding:16px 0 0}
+  .tete-mobile .logo{display:flex;padding:0;font-size:21px}
+  .tete-mobile .sp{flex:1}
+  .tabs{position:fixed;z-index:30;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr 78px 1fr 1fr;
+    background:var(--barre);border-radius:26px;padding:7px;gap:0;box-shadow:0 16px 34px -14px rgba(0,0,0,.55)}
+  .tabs .creux{display:block}
+  .tab{flex-direction:column;justify-content:center;gap:2px;padding:8px 2px 6px;font-size:11px;border-radius:19px;text-align:center}
+  .tab[aria-selected="true"]::before{display:none}
+  .tab .n{position:absolute;top:1px;left:calc(50% + 4px);margin:0;min-width:18px;height:18px;font-size:10.5px;padding:0 5px}
+  .main{padding-bottom:120px}
+}
+
+/* boutons ronds pointillés (comme les réfs) */
+.rond{width:42px;height:42px;flex:none;border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--ink) 45%,transparent);background:transparent;display:grid;place-items:center;cursor:pointer;text-decoration:none;
+  transition:transform .4s var(--spring),background .2s}
+.rond:hover{transform:rotate(-12deg) scale(1.06);background:var(--sable)}
+.rond:active{transform:scale(.88)}
+.rond svg{width:19px;height:19px}
+
+/* ── en-tête ── */
+.hero{padding:18px 0 4px;display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.hero .txt{flex:1 1 420px;min-width:0}
+.date{font-size:14px;color:var(--ink-2);font-weight:500}
+.date::first-letter{text-transform:uppercase}
+.hero h1{margin:4px 0 0;font-size:clamp(32px,4.4vw,46px);line-height:1.05;font-weight:600;letter-spacing:-.035em}
+.intro{margin:10px 0 0;color:var(--ink-2);font-size:15.5px;max-width:62ch}
+.intro b{color:var(--ink);font-weight:600}
+.intro.court{display:none}
+@media (max-width:899px){ .intro.long{display:none} .intro.court{display:block} .hero h1{font-size:31px} }
+.gros{display:flex;align-items:flex-start;gap:4px;font-size:clamp(84px,12vw,132px);line-height:.9;font-weight:600;letter-spacing:-.06em;margin-top:6px}
+.gros svg{width:34px;height:34px;margin-top:8px;animation:tourne 12s linear infinite}
+
+/* ── tuiles pastel ── */
+.tuiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0 6px}
+.tuile{position:relative;overflow:hidden;border:0;border-radius:26px;background:var(--c);color:var(--sur-pastel);padding:18px 20px 18px;text-align:left;cursor:pointer;min-height:148px;
+  display:flex;flex-direction:column;box-shadow:inset 0 0 0 0 var(--sur-pastel);transition:transform .45s var(--spring),box-shadow .25s}
+.tuile:hover{transform:translateY(-3px) rotate(-.4deg)}
+.tuile:active{transform:scale(.97)}
+.tuile.choisie{box-shadow:inset 0 0 0 2.5px var(--sur-pastel)}
+.tuile .deco{position:absolute;right:-26px;top:-22px;width:130px;height:130px;transition:transform .9s var(--spring)}
+.tuile:hover .deco{transform:rotate(24deg) scale(1.08)}
+.t-titre{position:relative;font-weight:600;font-size:16px}
+.t-val{position:relative;font-size:46px;font-weight:600;letter-spacing:-.04em;line-height:1;margin-top:auto;padding-top:14px}
+.t-sous{position:relative;font-size:13px;opacity:.72;margin-top:4px}
+.t-coche{position:absolute;right:14px;bottom:14px;background:var(--sur-pastel);color:#F7F0E3;font-size:11.5px;font-weight:700;border-radius:999px;padding:4px 9px;opacity:0;transform:scale(.6);transition:opacity .2s,transform .4s var(--spring)}
+.tuile.choisie .t-coche{opacity:1;transform:none}
+.points{position:relative;display:flex;gap:5px;margin-top:10px}
+.points i{width:20px;height:20px;border-radius:50%;border:1.5px dashed rgba(23,22,21,.35);display:grid;place-items:center;font-size:10px;font-style:normal;font-weight:700}
+.points i.oui{background:var(--sur-pastel);color:var(--rose);border-color:var(--sur-pastel)}
+.points i.auj{outline:2px solid var(--sur-pastel);outline-offset:1px}
+@media (max-width:899px){ .tuiles{grid-template-columns:1fr 1fr} .tuile.semaine{grid-column:1/-1;min-height:0} .tuile.semaine .t-val{display:none} }
+@media (max-width:600px){ .tuiles{gap:10px;margin-top:16px} .tuile{min-height:112px;padding:14px 15px;border-radius:22px} .t-val{font-size:36px;padding-top:8px} .tuile .deco{width:100px;height:100px} .t-titre{font-size:14.5px} .t-sous{font-size:12px} .tuile.semaine{display:none} .t-coche{display:none} }
+
+/* ── filtres profil ── */
+.filtres{display:flex;align-items:center;gap:8px;margin:22px 0 2px;flex-wrap:wrap}
+.filtres+.filtres{margin-top:8px}
+.filtres .dans{font-size:14px;color:var(--ink-2);margin-right:2px}
+.chips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:2px 0;flex:1 1 auto;min-width:0}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;
-  padding:7px 13px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
-.chip b{font-weight:600;color:var(--muted);margin-left:4px}
-.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip{flex:none;display:flex;align-items:center;gap:6px;border:1.5px dashed color-mix(in srgb,var(--ink) 35%,transparent);background:transparent;border-radius:999px;padding:6px 12px 6px 9px;cursor:pointer;font-size:14px;font-weight:500;
+  transition:transform .35s var(--spring),background .2s,color .2s,border-color .2s}
+.chip:hover{transform:translateY(-2px);background:var(--sable)}
+.chip:active{transform:scale(.92)}
+.chip svg{width:15px;height:15px}
+.chip b{font-weight:600;color:var(--ink-2);font-size:13px}
+.chip[aria-pressed="true"]{background:var(--noir);color:var(--sur-noir);border:1.5px solid var(--noir)}
 .chip[aria-pressed="true"] b{color:inherit;opacity:.65}
-.chip.toggle{background:transparent}
-.chip.toggle[aria-pressed="true"]{background:var(--chip);color:var(--ink);border-color:var(--line)}
-.chip.toggle[aria-pressed="true"]::before{content:"✓ ";}
-.sep{flex:none;width:1px;background:var(--line);margin:4px 2px}
+@media (max-width:899px){ .filtres{flex-wrap:nowrap;margin-right:-16px} .chips{padding-right:16px} .filtres .dans{display:none} }
 
-.layout{display:grid;gap:22px;padding:22px 0 60px;grid-template-columns:minmax(0,1fr);grid-template-areas:"li" "list" "info"}
+/* ── grille principale ── */
+.layout{display:grid;gap:22px;padding:10px 0 20px;grid-template-columns:minmax(0,1fr)}
 .layout>*{min-width:0}
-@media (min-width:960px){ .layout{grid-template-columns:minmax(0,1fr) 300px;grid-template-areas:"list li" "list info";align-items:start}
-  .side-li{position:sticky;top:76px} }
-.list{grid-area:list;display:flex;flex-direction:column;gap:10px;min-width:0}
-.side-li{grid-area:li}.side-info{grid-area:info;display:flex;flex-direction:column;gap:14px}
+@media (min-width:1240px){ .layout.avec-cote{grid-template-columns:minmax(0,1fr) 300px;align-items:start} .cote{position:sticky;top:16px} }
+.liste{display:flex;flex-direction:column;gap:10px}
+.groupe{display:flex;align-items:center;gap:8px;margin:14px 2px 2px}
+.groupe:first-child{margin-top:4px}
+.groupe h2{margin:0;font-size:19px}
+.groupe span{font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--noir);color:var(--sur-noir)}
 
-.group{margin:14px 0 2px;font-size:12px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.group:first-child{margin-top:0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);
-  transition:border-color .15s, opacity .15s}
-.card:hover{border-color:color-mix(in srgb,var(--ink) 35%,var(--line))}
-.card.fire{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
-.card.done{opacity:.45}
-.card-top{display:flex;align-items:center;gap:6px;margin-bottom:6px;min-height:20px}
-.badge{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:6px;padding:2px 7px}
-.badge.new{background:var(--ink);color:var(--bg)}
-.badge.fire{background:var(--accent-soft);color:var(--accent-ink)}
-.badge.indirect{background:var(--chip);color:var(--muted)}
-.when{margin-left:auto;color:var(--muted);font-size:13px;white-space:nowrap}
-.card h3{margin:0;font-size:17px;line-height:1.3;letter-spacing:-.01em;font-weight:650}
-.card h3 a{text-decoration:none}
-.card h3 a:hover{text-decoration:underline;text-underline-offset:3px}
-.who{margin:4px 0 0;color:var(--muted);font-size:14px}
-.sum{margin:8px 0 0;font-size:14.5px}
-.card-bottom{display:flex;align-items:center;gap:6px;margin-top:12px;flex-wrap:wrap}
-.pill{font-size:12.5px;border-radius:999px;padding:3px 10px;background:var(--chip);color:var(--ink)}
-.pill.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
-.src{color:var(--muted);font-size:12.5px;margin-left:4px}
-.actions{margin-left:auto;display:flex;gap:6px}
-.btn{font:inherit;font-size:13.5px;font-weight:600;border-radius:10px;padding:7px 12px;cursor:pointer;text-decoration:none;
-  border:1px solid var(--line);background:transparent;color:var(--ink);white-space:nowrap}
-.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.btn:active{transform:translateY(1px)}
+/* ── cartes annonces ── */
+.carte{--c:var(--olive);--c2:var(--olive-2);position:relative;overflow:hidden;display:flex;gap:14px;align-items:flex-start;background:var(--sable);border-radius:22px;padding:15px 16px;cursor:pointer;text-align:left;
+  transition:transform .45s var(--spring),background .35s;animation:entre .55s var(--doux) both;animation-delay:calc(var(--i,0) * 35ms)}
+.liste.calme .carte{animation:none}
+@keyframes entre{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:none}}
+.carte:hover{background:color-mix(in srgb,var(--c) 42%,var(--sable));transform:translateX(3px)}
+.carte:active{transform:scale(.985)}
+.carte:focus-visible{outline:2.5px solid var(--ink);outline-offset:2px}
+.carte.pepite{background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--rose-2)}
+.carte.pepite:hover{background:color-mix(in srgb,var(--rose) 30%,var(--surface))}
+.carte .coin{position:absolute;right:-22px;bottom:-26px;width:92px;height:92px;opacity:.9;transition:transform 1s var(--spring);pointer-events:none}
+.carte:hover .coin{transform:rotate(40deg) scale(1.1)}
+.carte.part{animation:part .5s var(--doux) forwards}
+@keyframes part{0%{opacity:1}100%{opacity:0;transform:translateX(60px) scale(.94)}}
+.ico{position:relative;flex:none;width:54px;height:54px;display:grid;place-items:center}
+.ico svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .8s var(--spring)}
+.carte:hover .ico svg{transform:rotate(-16deg) scale(1.08)}
+.ico span{position:relative;font-size:23px;line-height:1}
+.corps{flex:1;min-width:0;position:relative}
+.carte h3{margin:1px 0 0;font-size:16.5px;line-height:1.3;font-weight:600;letter-spacing:-.01em;padding-right:96px}
+.qui{margin:3px 0 0;font-size:13.5px;color:var(--ink-2)}
+.resume{margin:7px 0 0;font-size:14.5px;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;border-radius:999px;padding:3px 10px 3px 7px;background:var(--c);color:var(--sur-pastel)}
+.tag svg{width:13px;height:13px}
+.tag.noir{background:var(--noir);color:var(--sur-noir);padding-left:9px}
+.tag.ligne{background:transparent;color:var(--ink-2);border:1.5px dashed color-mix(in srgb,var(--ink) 25%,transparent);padding-left:9px;font-weight:500}
+.heure{position:absolute;right:14px;top:14px;display:flex;align-items:center;gap:7px;background:var(--surface);border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.carte.pepite .heure{background:var(--sable)}
+.neuf{width:8px;height:8px;border-radius:50%;background:var(--s2);animation:pouls 2s infinite}
+@keyframes pouls{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--s2) 55%,transparent)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@media (max-width:600px){
+  .carte{padding:13px 13px 14px;gap:11px;border-radius:20px}
+  .ico{width:46px;height:46px} .ico span{font-size:20px}
+  .carte h3{font-size:15.5px;padding-right:0;margin-top:22px}
+  .heure{left:71px;right:auto;top:12px;padding:0;background:transparent !important;color:var(--ink-2);font-weight:500}
+}
+.vide{text-align:center;padding:44px 20px;border:2px dashed var(--line);border-radius:26px;color:var(--ink-2)}
+.vide b{display:block;font-size:24px;font-weight:600;color:var(--ink);margin-bottom:6px;letter-spacing:-.02em}
+.plus{align-self:center;margin-top:6px}
 
-.box{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
-.box h2{margin:0 0 4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:650}
-.box p{margin:6px 0 0;font-size:14px;color:var(--muted)}
-.li-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-@media (max-width:959px){ .li-links{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-18px;padding-right:18px}
-  .li-links::-webkit-scrollbar{display:none} }
-.li-links a{flex:none}
-.srcs{list-style:none;margin:10px 0 0;padding:0;font-size:13.5px}
-.srcs li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+/* ── colonne de droite ── */
+.boite{background:var(--surface);border-radius:24px;padding:18px}
+.boite.sable{background:var(--sable)}
+.boite+.boite{margin-top:14px}
+.boite h2{margin:0;font-size:18px}
+.boite p{margin:6px 0 0;font-size:13.5px;color:var(--ink-2)}
+.liens{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.lien-p{display:inline-flex;align-items:center;gap:6px;border:1.5px dashed color-mix(in srgb,var(--ink) 35%,transparent);border-radius:999px;padding:7px 12px;font-size:13.5px;font-weight:500;text-decoration:none;
+  transition:transform .35s var(--spring),background .2s}
+.lien-p:hover{transform:translateY(-2px);background:var(--pervenche);border-color:var(--pervenche);color:var(--sur-pastel)}
+.tl{position:relative;margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.tl-item{display:flex;gap:10px;align-items:stretch}
+.tl-h{flex:none;width:44px;font-size:13px;color:var(--ink-2);padding-top:10px}
+.tl-carte{flex:1;border-radius:16px;padding:10px 12px;background:var(--bg);font-size:13.5px}
+.tl-carte b{display:block;font-weight:600}
+.tl-carte span{color:var(--ink-2);font-size:12.5px}
+.tl-item.fait .tl-carte{background:var(--jaune);color:var(--sur-pastel)}
+.tl-item.fait .tl-carte span{color:inherit;opacity:.7}
+.tl-item.saute .tl-carte{opacity:.55}
+.tl-now{display:flex;align-items:center;gap:8px;margin:2px 0}
+.tl-now span{flex:none;width:44px;font-size:11.5px;font-weight:700;background:var(--rose);color:var(--sur-pastel);border-radius:999px;text-align:center;padding:2px 0}
+.tl-now i{flex:1;border-top:1.5px dashed var(--ink-2);opacity:.6}
+
+/* ── fiche (popup / volet) ── */
+.voile{position:fixed;inset:0;background:rgba(20,19,18,.42);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:40;opacity:0;transition:opacity .3s}
+.voile.ouvert{opacity:1}
+.fiche{position:fixed;z-index:41;background:var(--bg);display:flex;flex-direction:column;left:50%;top:50%;width:min(700px,calc(100vw - 300px));max-height:min(88vh,920px);border-radius:32px;
+  box-shadow:0 40px 90px -30px rgba(0,0,0,.55);transform:translate(-50%,-46%) scale(.93);opacity:0;transition:transform .55s var(--spring),opacity .25s}
+.fiche.ouvert{transform:translate(-50%,-50%) scale(1);opacity:1}
+@media (max-width:899px){
+  .fiche{left:0;right:0;top:auto;bottom:0;width:100%;max-height:94vh;max-height:94dvh;border-radius:30px 30px 0 0;transform:translateY(100%);opacity:1;transition:transform .5s var(--doux)}
+  .fiche.ouvert{transform:translateY(0)}
+}
+.prise{touch-action:none;flex:none}
+.poignee{display:none;width:42px;height:5px;border-radius:3px;background:var(--line);margin:10px auto 0}
+@media (max-width:899px){ .poignee{display:block} }
+.fiche-barre{display:flex;align-items:center;gap:10px;padding:16px 20px 6px}
+.fiche-barre .src{flex:1;text-align:center;font-size:14px;color:var(--ink-2);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fiche-defile{overflow-y:auto;padding:8px 24px 22px;overscroll-behavior:contain}
+.fiche-ico{width:76px;height:76px;margin-top:4px}
+.fiche-ico svg{animation:tourne 26s linear infinite}
+.fiche-ico span{font-size:32px}
+.fiche h2{margin:12px 0 0;font-size:27px;line-height:1.15;letter-spacing:-.03em}
+.fiche .tags{margin-top:12px}
+.meta{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px 18px;margin:18px 0 0}
+.meta span{display:block;color:var(--ink-2);font-size:12.5px}
+.meta b{font-weight:600;font-size:14.5px}
+.encart{position:relative;overflow:hidden;margin-top:18px;border-radius:22px;padding:16px 18px;background:var(--c,var(--jaune));color:var(--sur-pastel)}
+.encart .deco{position:absolute;right:-18px;top:-18px;width:96px;height:96px}
+.encart .deco+.deco{right:52px;top:auto;bottom:-30px;width:60px;height:60px;transform:rotate(25deg)}
+.encart small{position:relative;display:block;font-size:12.5px;font-weight:600;opacity:.65}
+.encart p{position:relative;margin:4px 0 0;font-size:18px;line-height:1.35;font-weight:500;letter-spacing:-.01em;padding-right:40px}
+.sous-titre{margin:24px 0 0;font-size:19px}
+.texte{margin-top:8px;white-space:pre-wrap;font-size:15px;line-height:1.65;max-width:68ch}
+.texte-vide{color:var(--ink-2);font-style:italic}
+.fiche-pied{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px 20px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:13px 20px;font-weight:600;font-size:15px;text-decoration:none;cursor:pointer;white-space:nowrap;
+  transition:transform .35s var(--spring),background .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:scale(.94)}
+.btn.noir{background:var(--noir);color:var(--sur-noir);flex:1 1 240px}
+.btn.rose{background:var(--rose);color:var(--sur-pastel)}
+.btn.texte-seul{background:transparent;color:var(--ink-2);padding:13px 12px}
+.btn.texte-seul:hover{color:var(--ink)}
+.envoye-le{flex:1 1 100%;font-weight:600}
+@media (max-width:899px){ .fiche-pied .btn{flex:1 1 auto} .fiche-pied .btn.noir{flex-basis:100%;order:-1} .fiche-defile{padding:6px 18px 20px} .fiche h2{font-size:23px} }
+
+/* ── stats ── */
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.kpi{position:relative;overflow:hidden;border-radius:26px;padding:18px 20px;background:var(--c);color:var(--sur-pastel);min-height:150px;display:flex;flex-direction:column}
+.kpi .deco{position:absolute;right:-24px;top:-24px;width:120px;height:120px}
+.kpi .cle{position:relative;display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+.kpi .cle i{width:12px;height:12px;border-radius:4px;background:var(--k)}
+.kpi .val{position:relative;font-size:48px;font-weight:600;letter-spacing:-.04em;line-height:1;margin-top:auto;padding-top:14px}
+.kpi .sous{position:relative;font-size:13px;opacity:.72;margin-top:4px}
+@media (max-width:700px){ .kpis{grid-template-columns:1fr 1fr} .kpi:last-child{grid-column:1/-1} .kpi{min-height:120px} .kpi .val{font-size:40px} }
+.jours{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.jour{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--ink-2);font-weight:600}
+.jour i{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:700;border:1.5px dashed color-mix(in srgb,var(--ink) 30%,transparent);color:var(--ink)}
+.jour i.oui{background:var(--rose);border:0;color:var(--sur-pastel);animation:entre .5s var(--spring) both}
+.jour i.auj{outline:2px solid var(--ink);outline-offset:2px}
+.jour i.futur{opacity:.45}
+@media (max-width:420px){ .jours{gap:5px} .jour i{width:36px;height:36px} }
+.graph .legende{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;margin:10px 0 2px}
+.graph .legende span{display:flex;align-items:center;gap:7px}
+.graph .legende i{width:12px;height:12px;border-radius:3px}
+.graph svg{width:100%;height:auto;overflow:visible}
+.graph text{fill:var(--ink-2);font-size:11.5px;font-family:inherit}
+.info-bulle{position:fixed;z-index:50;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:var(--ombre);font-size:13px;min-width:180px;
+  opacity:0;transform:translateY(4px);transition:opacity .15s,transform .2s var(--doux)}
+.info-bulle.vis{opacity:1;transform:none}
+.info-bulle .t{color:var(--ink-2);margin-bottom:6px;font-weight:600}
+.info-bulle .r{display:flex;align-items:center;gap:8px;margin-top:3px}
+.info-bulle .r i{width:10px;height:10px;border-radius:3px}
+.info-bulle .r b{font-size:15px;min-width:22px}
+details.tableau{margin-top:12px;font-size:13.5px}
+details.tableau summary{cursor:pointer;color:var(--ink-2);font-weight:600}
+details.tableau table{width:100%;border-collapse:collapse;margin-top:8px}
+details.tableau th,details.tableau td{text-align:right;padding:6px 8px;border-top:1px solid var(--line);font-weight:500}
+details.tableau th{color:var(--ink-2);font-weight:600}
+details.tableau th:first-child,details.tableau td:first-child{text-align:left}
+.srcs{list-style:none;margin:10px 0 0;padding:0;font-size:14px}
+.srcs li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px dashed var(--line)}
 .srcs li:first-child{border-top:0}
-.srcs .ko{color:var(--accent-ink);font-weight:600}
-.srcs span:last-child{color:var(--muted);white-space:nowrap}
-.empty{background:var(--card);border:1px dashed var(--line);border-radius:var(--radius);padding:40px 20px;text-align:center;color:var(--muted)}
-.notice{background:var(--accent-soft);color:var(--accent-ink);border-radius:10px;padding:10px 12px;font-size:13.5px;margin-top:10px}
-@media (max-width:520px){
-  .wrap{padding:0 16px}.filters{margin:0 -16px;padding:10px 16px}
-  .card{padding:14px 15px}.actions{width:100%;margin-left:0}.actions .btn{flex:1;text-align:center}
+.srcs .ko{color:var(--s2);font-weight:700}
+.srcs span:last-child{color:var(--ink-2)}
+.deux{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.deux .boite+.boite{margin-top:0}
+@media (max-width:1000px){ .deux{grid-template-columns:minmax(0,1fr)} }
+
+/* ── réglages ── */
+.reglages label{display:block;font-weight:600;font-size:15px;margin-top:20px}
+.reglages input{width:100%;margin-top:8px;border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:11px 13px;font:inherit;color:var(--ink)}
+.reglages ol{margin:8px 0 0;padding-left:20px;font-size:14px;color:var(--ink-2)}
+.reglages ol a{color:var(--ink);font-weight:600}
+.interrupteur{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font-weight:600}
+.interrupteur button{width:54px;height:32px;border-radius:16px;border:0;background:var(--sable-2);position:relative;cursor:pointer;transition:background .25s}
+.interrupteur button::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .45s var(--spring);box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.interrupteur button[aria-pressed="true"]{background:var(--noir)}
+.interrupteur button[aria-pressed="true"]::after{transform:translateX(22px);background:var(--rose)}
+.etat-sync{font-size:13.5px;margin-top:10px;color:var(--ink-2)}
+
+/* ── mascotte ── */
+.mascotte{--m-c:var(--rose);--m-c2:var(--rose-2);position:fixed;left:calc(max(0px,(100vw - 1400px) / 2) + 84px);bottom:142px;z-index:45;width:100px;height:100px;cursor:pointer;border:0;background:transparent;padding:0}
+@media (max-width:899px){ .mascotte{left:50%;margin-left:-37px;bottom:calc(12px + env(safe-area-inset-bottom) + 20px);width:74px;height:74px;z-index:31} }
+.mascotte svg{width:100%;height:100%;overflow:visible}
+.mascotte[data-humeur="joie"]{--m-c:var(--jaune);--m-c2:var(--jaune-2)}
+.mascotte[data-humeur="dodo"]{--m-c:var(--pervenche);--m-c2:var(--pervenche-2)}
+.m-peau{fill:var(--m-c);transition:fill .6s}
+.m-pied{fill:var(--m-c2);transition:fill .6s}
+.m-ombre{fill:rgba(23,22,21,.14)}
+@media (prefers-color-scheme: dark){ .m-ombre{fill:rgba(0,0,0,.45)} }
+.m-tout{transform-origin:60px 106px;transform-box:view-box}
+.m-corps{transform-origin:60px 106px;transform-box:view-box;animation:souffle 3.8s ease-in-out infinite}
+@keyframes souffle{0%,100%{transform:scale(1,1)}50%{transform:scale(1.04,.96)}}
+.m-tourne{transform-origin:60px 58px;transform-box:view-box;animation:tourne 30s linear infinite}
+.m-yeux{transition:transform .25s var(--doux)}
+.m-oeil{transform-box:fill-box;transform-origin:center;transition:transform .09s}
+.cligne .m-oeil{transform:scaleY(.1)}
+.m-bouche,.m-ferme{display:none}
+.mascotte[data-humeur="calme"] .b-calme,.mascotte[data-humeur="joie"] .b-joie,.mascotte[data-humeur="o"] .b-o,.mascotte[data-humeur="dodo"] .b-dodo{display:block}
+.mascotte[data-humeur="dodo"] .m-ouvert{display:none}
+.mascotte[data-humeur="dodo"] .m-ferme{display:block}
+.m-joue{fill:#EE6F9F;opacity:.5}
+.mascotte[data-humeur="joie"] .m-joue{fill:#F08A5D;opacity:.6}
+.m-eclat{transform-origin:100px 19px;transform-box:view-box;animation:scintille 2.6s ease-in-out infinite;fill:var(--jaune-2)}
+.mascotte[data-humeur="joie"] .m-eclat{fill:var(--rose-2)}
+@keyframes scintille{0%,100%{transform:scale(.7) rotate(0)}50%{transform:scale(1.1) rotate(45deg)}}
+.saute .m-tout{animation:saute .95s var(--spring)}
+@keyframes saute{0%{transform:none}15%{transform:translateY(5px) scale(1.16,.84)}45%{transform:translateY(-40px) scale(.9,1.12) rotate(-8deg)}
+  72%{transform:translateY(0) scale(1.1,.9)}86%{transform:translateY(-8px) rotate(4deg)}100%{transform:none}}
+.coeur{position:absolute;left:50%;top:8%;width:20px;height:20px;pointer-events:none;animation:coeur 1.5s var(--doux) forwards}
+@keyframes coeur{0%{opacity:0;transform:translate(-50%,0) scale(.3)}20%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),-80px) scale(1.25) rotate(var(--r))}}
+.bulle{position:fixed;left:calc(max(0px,(100vw - 1400px) / 2) + 30px);bottom:252px;z-index:46;width:max-content;max-width:min(300px,calc(100vw - 40px));background:var(--rose);color:var(--sur-pastel);border-radius:22px 22px 22px 6px;
+  padding:12px 16px 13px;font-size:15px;line-height:1.4;box-shadow:var(--ombre);transform-origin:20% 100%;transform:scale(.5) translateY(14px);opacity:0;pointer-events:none;cursor:pointer;transition:transform .5s var(--spring),opacity .2s}
+.bulle small{display:block;font-size:12px;font-weight:600;opacity:.6;margin-bottom:2px}
+.bulle.vis{transform:none;opacity:1;pointer-events:auto}
+.bulle b{font-weight:700}
+@media (max-width:899px){ .bulle{left:50%;bottom:calc(122px + env(safe-area-inset-bottom));z-index:32;border-radius:22px;transform-origin:50% 100%;transform:translateX(-50%) scale(.5) translateY(14px)}
+  .bulle.vis{transform:translateX(-50%)}
+  body.voile-ouvert .bulle{opacity:0;pointer-events:none} }
+
+/* ── célébration ── */
+canvas.fete{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:60}
+.tampon{position:fixed;left:50%;top:44%;z-index:61;pointer-events:none;width:250px;height:250px;margin:-125px 0 0 -125px;display:grid;place-items:center;text-align:center;color:var(--sur-pastel);transform:scale(0)}
+.tampon svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 20px 30px rgba(0,0,0,.25))}
+.tampon .in{position:relative;padding:0 30px}
+.tampon b{display:block;font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.tampon span{display:block;font-size:14px;font-weight:600;margin-top:6px;opacity:.75}
+.tampon.vis{animation:tampon 2.2s var(--spring) forwards}
+.tampon.vis svg{animation:tourne 6s linear infinite}
+@keyframes tampon{0%{transform:scale(0) rotate(-30deg)}16%{transform:scale(1.1) rotate(6deg)}26%{transform:scale(1) rotate(-2deg)}80%{transform:scale(1) rotate(0);opacity:1}100%{transform:scale(.7) translateY(-40px);opacity:0}}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
 }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <div class="brand">Veille<span>freelance</span></div>
-    <div class="maj" id="maj"></div>
-  </header>
-  <section class="hero"><h1 id="titre"></h1><p id="soustitre"></p></section>
-  <nav class="filters" aria-label="Filtres"><div class="chips" id="chips"></div></nav>
-  <div class="layout">
-    <section class="side-li box" id="linkedin">
-      <h2>LinkedIn · dernières 24 h</h2>
-      <p>Un clic par recherche, dans ton LinkedIn. À faire matin et soir, ça prend deux minutes.</p>
-      <div class="li-links" id="li-links"></div>
-    </section>
-    <main class="list" id="list"></main>
-    <aside class="side-info">
-      <section class="box">
-        <h2>Malt</h2>
-        <p>Les projets Malt arrivent directement dans ton espace et l'app. Garde les notifs Malt activées et ta dispo à jour.</p>
-        <div class="li-links"><a class="btn" href="https://www.malt.fr/" target="_blank" rel="noopener">Ouvrir Malt</a></div>
-      </section>
-      <section class="box">
-        <h2>Sources</h2>
-        <ul class="srcs" id="sources"></ul>
-        <p id="tri"></p>
-      </section>
-    </aside>
-  </div>
+<div class="app">
+  <aside class="side">
+    <div class="logo"><svg viewBox="0 0 100 100" id="logo-forme" aria-hidden="true"></svg>veille</div>
+    <div class="rubrique">Annonces</div>
+    <nav class="tabs" role="tablist" id="tabs">
+      <button class="tab" role="tab" data-tab="avoir" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5 14.2 9l5.8.4-4.4 3.7 1.4 5.7L12 15.7l-5 3.1 1.4-5.7L4 9.4 9.8 9 12 3.5Z"/></svg><span class="lbl">À voir</span><span class="n" id="n-avoir"></span></button>
+      <button class="tab" role="tab" data-tab="vues" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg><span class="lbl">Consultées</span><span class="n" id="n-vues"></span></button>
+      <span class="creux" aria-hidden="true"></span>
+      <button class="tab" role="tab" data-tab="envoyees" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5 21 3Z"/></svg><span class="lbl">Envoyées</span><span class="n" id="n-envoyees"></span></button>
+      <button class="tab" role="tab" data-tab="stats" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20v-8M12 20V5M19 20v-5"/></svg><span class="lbl">Stats</span></button>
+    </nav>
+    <div class="outils">
+      <button class="outil b-son"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4v-5Z"/><path class="onde" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" stroke-linecap="round"/></svg><span class="lbl-son">Son activé</span></button>
+      <button class="outil b-reglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke-linecap="round"/></svg>Réglages</button>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="tete-mobile">
+      <div class="logo"><svg viewBox="0 0 100 100" id="logo-forme-m" aria-hidden="true" style="width:26px;height:26px;animation:tourne 18s linear infinite"></svg>veille</div>
+      <span class="sp"></span>
+      <button class="rond b-son" aria-label="Son"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4v-5Z"/><path class="onde" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" stroke-linecap="round"/></svg></button>
+      <button class="rond b-reglages" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke-linecap="round"/></svg></button>
+    </header>
+    <section class="hero" id="hero"></section>
+    <div id="vue"></div>
+  </main>
 </div>
+
+<button class="mascotte" id="mascotte" data-humeur="calme" aria-label="Gribouille, ta mascotte">
+  <svg viewBox="0 0 120 120" aria-hidden="true">
+    <ellipse class="m-ombre" cx="60" cy="113" rx="27" ry="4.5"/>
+    <g class="m-tout">
+      <ellipse class="m-pied" cx="47" cy="103" rx="8.5" ry="5.5"/><ellipse class="m-pied" cx="73" cy="103" rx="8.5" ry="5.5"/>
+      <g class="m-corps">
+        <g class="m-tourne"><path class="m-peau" id="m-peau" transform="translate(10 8)"/></g>
+        <ellipse class="m-joue" cx="37" cy="68" rx="6.5" ry="3.8"/><ellipse class="m-joue" cx="83" cy="68" rx="6.5" ry="3.8"/>
+        <g class="m-yeux">
+          <g class="m-ouvert">
+            <g class="m-oeil"><ellipse cx="48" cy="56" rx="6" ry="8" fill="#171615"/><circle cx="50.2" cy="52.6" r="2.3" fill="#fff"/></g>
+            <g class="m-oeil"><ellipse cx="72" cy="56" rx="6" ry="8" fill="#171615"/><circle cx="74.2" cy="52.6" r="2.3" fill="#fff"/></g>
+          </g>
+          <g class="m-ferme" stroke="#171615" stroke-width="3" fill="none" stroke-linecap="round"><path d="M42 57q6 5 12 0"/><path d="M66 57q6 5 12 0"/></g>
+        </g>
+        <path class="m-bouche b-calme" d="M54 68q6 6 12 0" stroke="#171615" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path class="m-bouche b-joie" d="M51 66q9 14 18 0z" fill="#171615"/>
+        <ellipse class="m-bouche b-o" cx="60" cy="70" rx="4" ry="5" fill="#171615"/>
+        <path class="m-bouche b-dodo" d="M56 70h8" stroke="#171615" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <path class="m-eclat" d="M100 9c1.6 7 3 8.4 10 10-7 1.6-8.4 3-10 10-1.6-7-3-8.4-10-10 7-1.6 8.4-3 10-10z"/>
+    </g>
+  </svg>
+</button>
+<div class="bulle" id="bulle" role="status" aria-live="polite"><small>Gribouille</small><div id="bulle-txt"></div></div>
+<div class="info-bulle" id="info-bulle"></div>
+
 <script>
 const D = /*DONNEES*/null;
-const $ = s => document.querySelector(s);
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store = {
-  get(k, d){ try { return JSON.parse(localStorage.getItem("veille." + k)) ?? d } catch { return d } },
+  get(k, d){ try { const v = localStorage.getItem("veille." + k); return v === null ? d : JSON.parse(v) } catch { return d } },
   set(k, v){ try { localStorage.setItem("veille." + k, JSON.stringify(v)) } catch {} }
 };
+const reduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const mobile = () => innerWidth < 900;
+const hasard = t => t[Math.floor(Math.random() * t.length)];
+const pl = (n, s = "s") => n > 1 ? s : "";
 
-function ilya(iso){
-  const ms = Date.now() - new Date(iso).getTime(), h = ms / 36e5;
+/* ── formes organiques (inspirées de tes références) ───── */
+function polaire(n, r, a, pas = 160){
+  let d = ""; for (let i = 0; i <= pas; i++) { const t = i / pas * Math.PI * 2, rr = r + a * Math.cos(n * t);
+    d += (i ? "L" : "M") + (50 + rr * Math.sin(t)).toFixed(1) + " " + (50 - rr * Math.cos(t)).toFixed(1); } return d + "Z";
+}
+function etoile(n, R, r){
+  let d = ""; for (let i = 0; i < n * 2; i++) { const t = i / (n * 2) * Math.PI * 2, rr = i % 2 ? r : R;
+    d += (i ? "L" : "M") + (50 + rr * Math.sin(t)).toFixed(1) + " " + (50 - rr * Math.cos(t)).toFixed(1); } return d + "Z";
+}
+const FORMES = {
+  coeur: "M50 88C24 70 8 55 8 35 8 20 19 10 32 10c8 0 14 4 18 10 4-6 10-10 18-10 13 0 24 10 24 25 0 20-16 35-42 53Z",
+  goutte: "M50 6C62 26 84 43 84 62c0 19-15 32-34 32S16 81 16 62C16 43 38 26 50 6Z",
+  croix: "M38 8h24a5 5 0 0 1 5 5v20h20a5 5 0 0 1 5 5v24a5 5 0 0 1-5 5H67v20a5 5 0 0 1-5 5H38a5 5 0 0 1-5-5V67H13a5 5 0 0 1-5-5V38a5 5 0 0 1 5-5h20V13a5 5 0 0 1 5-5Z",
+  etoile: etoile(9, 44, 29),
+  fleur: polaire(4, 37, 9),
+  nuage: polaire(8, 41, 4.5),
+};
+const forme = (nom, c, cls = "") => `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><path d="${FORMES[nom]}" style="fill:var(${c});stroke:var(${c})" stroke-width="${nom === "etoile" ? 7 : 0}" stroke-linejoin="round"/></svg>`;
+$("#m-peau").setAttribute("d", FORMES.nuage);
+["#logo-forme", "#logo-forme-m"].forEach(s => $(s).innerHTML = `<path d="${FORMES.etoile}" style="fill:var(--rose);stroke:var(--rose)" stroke-width="7" stroke-linejoin="round"/>`);
+
+if (!D) {
+  $("#vue").innerHTML = "<div class='vide' style='margin-top:30px'><b>Le robot n'a pas encore tourné</b>Lance un premier passage depuis l'onglet Actions du dépôt GitHub. La page se remplit en quelques minutes.</div>";
+} else {
+
+/* ── profils : une forme + une couleur + un nom ─────────── */
+const PROFILS = {
+  agence:        { nom: "Agence",        f: "agence",     c: "--rose",      c2: "--rose-2",      forme: "coeur" },
+  startup:       { nom: "Start-up",      f: "startup",    c: "--jaune",     c2: "--jaune-2",     forme: "etoile" },
+  entreprise:    { nom: "Entreprise",    f: "entreprise", c: "--pervenche", c2: "--pervenche-2", forme: "fleur" },
+  intermediaire: { nom: "Intermédiaire", f: "autre",      c: "--olive",     c2: "--olive-2",     forme: "goutte" },
+  particulier:   { nom: "Particulier",   f: "autre",      c: "--olive",     c2: "--olive-2",     forme: "goutte" },
+  inconnu:       { nom: "Autre",         f: "autre",      c: "--olive",     c2: "--olive-2",     forme: "goutte" },
+};
+const FILTRES_PROFIL = [["tous", "Tous"], ["agence", "Agences", PROFILS.agence], ["startup", "Start-up", PROFILS.startup], ["entreprise", "Entreprises", PROFILS.entreprise], ["autre", "Autres", PROFILS.inconnu]];
+const profil = a => PROFILS[a.annonceur] || PROFILS.inconnu;
+const couleurs = a => `--c:var(${profil(a).c});--c2:var(${profil(a).c2})`;
+
+/* ── temps ─────────────────────────────────────────────── */
+function ilya(t){
+  const ms = Date.now() - new Date(t).getTime(), h = ms / 36e5;
   if (h < 1) return "il y a " + Math.max(1, Math.round(ms / 6e4)) + " min";
   if (h < 24) return "il y a " + Math.round(h) + " h";
-  const j = Math.round(h / 24);
-  return j === 1 ? "hier" : "il y a " + j + " j";
+  const j = Math.round(h / 24); return j === 1 ? "hier" : "il y a " + j + " j";
 }
-function joursDepuis(iso){
-  const d = new Date(iso), auj = new Date(); auj.setHours(0,0,0,0);
-  return Math.floor((auj - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+function joursDepuis(t){ const d = new Date(t), a = new Date(); a.setHours(0,0,0,0); return Math.floor((a - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); }
+const jourRelatif = t => { const j = joursDepuis(t); return j <= 0 ? "aujourd'hui" : j === 1 ? "hier" : "il y a " + j + " j"; };
+const groupe = t => { const j = joursDepuis(t); return j <= 0 ? "Aujourd'hui" : j === 1 ? "Hier" : j < 7 ? "Cette semaine" : "Plus ancien"; };
+const quand = a => a.au_jour ? jourRelatif(a.date) : ilya(a.date);
+const hh = h => String(h).padStart(2, "0") + ":00";
+
+/* ── suivi (vu / envoyé), local + synchro GitHub ───────── */
+let suivi = store.get("suivi", {});
+const etatDe = id => (suivi[id] && suivi[id].etat) || "nouveau";
+function fusion(a, b){ const r = { ...a }; for (const [id, v] of Object.entries(b || {})) if (!r[id] || (v.maj || 0) > (r[id].maj || 0)) r[id] = v; return r; }
+function marquer(id, etat, extra = {}){
+  const avant = suivi[id] || {};
+  suivi[id] = { ...avant, ...extra, etat, maj: Date.now() };
+  if (!avant.vu) suivi[id].vu = Date.now();
+  store.set("suivi", suivi); Sync.planifier();
 }
-function jourRelatif(iso){ const j = joursDepuis(iso); return j <= 0 ? "aujourd'hui" : j === 1 ? "hier" : "il y a " + j + " j"; }
-function groupe(iso){
-  const jours = joursDepuis(iso);
-  return jours <= 0 ? "Aujourd'hui" : jours === 1 ? "Hier" : jours < 7 ? "Cette semaine" : "Plus ancien";
+const b64 = { enc: s => { const o = new TextEncoder().encode(s); let b = ""; for (let i = 0; i < o.length; i += 32768) b += String.fromCharCode(...o.subarray(i, i + 32768)); return btoa(b); },
+              dec: s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, "")), c => c.charCodeAt(0))) };
+const Sync = {
+  jeton: store.get("jeton", ""), sha: null, minuteur: null, statut: "local",
+  url(){ return `https://api.github.com/repos/${D.depot}/contents/data/suivi.json` },
+  entetes(){ return { Authorization: "Bearer " + this.jeton, Accept: "application/vnd.github+json" } },
+  async lire(){
+    if (!D.depot) return null;
+    try {
+      if (this.jeton) {
+        const r = await fetch(this.url() + "?ref=main&t=" + Date.now(), { headers: this.entetes(), cache: "no-store" });
+        if (r.status === 404) { this.sha = null; this.statut = "ok"; return {}; }
+        if (!r.ok) { this.statut = r.status === 401 || r.status === 403 ? "jeton" : "erreur"; return null; }
+        const j = await r.json(); this.sha = j.sha; this.statut = "ok"; return JSON.parse(b64.dec(j.content));
+      }
+      const r = await fetch(`https://raw.githubusercontent.com/${D.depot}/main/data/suivi.json?t=${Date.now()}`, { cache: "no-store" });
+      return r.ok ? await r.json() : null;
+    } catch { this.statut = this.jeton ? "erreur" : "local"; return null; }
+  },
+  planifier(){ if (!this.jeton) return; clearTimeout(this.minuteur); this.minuteur = setTimeout(() => this.ecrire(), 1500); },
+  async ecrire(essai = 0){
+    const distant = await this.lire(); if (distant === null) { majReglages(); return; }
+    suivi = fusion(distant, suivi); store.set("suivi", suivi);
+    const r = await fetch(this.url(), { method: "PUT", headers: this.entetes(), body: JSON.stringify({
+      message: "Suivi mis à jour depuis la page", content: b64.enc(JSON.stringify(suivi, null, 1)), branch: "main", ...(this.sha ? { sha: this.sha } : {}) }) }).catch(() => null);
+    if (r && r.ok) { this.sha = (await r.json()).content.sha; this.statut = "ok"; }
+    else if (r && (r.status === 409 || r.status === 422) && essai < 2) return this.ecrire(essai + 1);
+    else this.statut = r && (r.status === 401 || r.status === 403) ? "jeton" : "erreur";
+    majReglages();
+  },
+  async demarrer(){ const d = await this.lire(); if (d) { const avant = JSON.stringify(suivi); suivi = fusion(suivi, d); store.set("suivi", suivi); if (JSON.stringify(suivi) !== avant && !ouverte) rendre({ calme: true }); } majReglages(); }
+};
+
+/* ── données dérivées ──────────────────────────────────── */
+const A = D.annonces, parId = Object.fromEntries(A.map(a => [a.id, a]));
+const precedente = (() => { let p = sessionStorage.getItem("veille.precedente"); if (p === null) { p = String(store.get("visite", 0)); sessionStorage.setItem("veille.precedente", p); } store.set("visite", Date.now()); return Number(p); })();
+const estNeuve = a => precedente > 0 && new Date(a.vue_le).getTime() > precedente;
+const listes = () => ({
+  avoir: A.filter(a => etatDe(a.id) === "nouveau"),
+  vues: A.filter(a => etatDe(a.id) === "vu"),
+  ecartees: A.filter(a => etatDe(a.id) === "ecarte"),
+  envoyees: Object.entries(suivi).filter(([, r]) => r.etat === "envoye" && r.envoye)
+    .map(([id, r]) => ({ ...(r.fiche || {}), ...(parId[id] || {}), id, envoye: r.envoye })).filter(a => a.titre).sort((a, b) => b.envoye - a.envoye),
+});
+const ui = { onglet: "avoir", besoin: "freelance", profil: "tous", ecartees: false, limite: 40 };
+const filtrer = (l, besoin = ui.besoin, p = ui.profil) => l.filter(a => a.besoin === besoin && (p === "tous" || profil(a).f === p));
+const prenom = () => (store.get("prenom", "") || D.prenom || "").trim();
+const envoyesLe = jour => Object.values(suivi).filter(r => r.etat === "envoye" && r.envoye && new Date(r.envoye).toDateString() === jour.toDateString()).length;
+function semaineCourante(){ const l = new Date(); l.setHours(0,0,0,0); l.setDate(l.getDate() - ((l.getDay() + 6) % 7));
+  return Array.from({ length: 7 }, (_, i) => { const d = new Date(l); d.setDate(l.getDate() + i); return d; }); }
+
+/* ── son (synthétisé, aucun fichier) ───────────────────── */
+const Son = {
+  actif: store.get("son", true), ctx: null,
+  pret(){ if (!this.actif) return false; try { this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state === "suspended") this.ctx.resume(); return true; } catch { return false; } },
+  note(f, t, d, type = "sine", v = .16, glisse){
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (glisse) o.frequency.exponentialRampToValueAtTime(glisse, t + d * .6);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(this.ctx.destination); o.start(t); o.stop(t + d + .05);
+  },
+  marimba(f, t, v = .18){ this.note(f, t, .45, "sine", v); this.note(f * 4, t, .08, "sine", v * .3); this.note(f * 2.01, t, .2, "triangle", v * .22); },
+  souffle(t, d = .35, de = 3000, a = 600, v = .12){
+    const n = this.ctx.createBufferSource(), buf = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * d), this.ctx.sampleRate), c = buf.getChannelData(0);
+    for (let i = 0; i < c.length; i++) c[i] = Math.random() * 2 - 1;
+    const f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+    f.type = "bandpass"; f.Q.value = 1.2; f.frequency.setValueAtTime(de, t); f.frequency.exponentialRampToValueAtTime(a, t + d);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    n.buffer = buf; n.connect(f).connect(g).connect(this.ctx.destination); n.start(t);
+  },
+  tic(){ if (!this.pret()) return; this.note(880, this.ctx.currentTime, .06, "sine", .05, 1300); },
+  ouvrir(){ if (!this.pret()) return; const t = this.ctx.currentTime; this.note(420, t, .16, "sine", .09, 780); this.note(1260, t + .03, .07, "sine", .025); },
+  fermer(){ if (!this.pret()) return; this.note(620, this.ctx.currentTime, .13, "sine", .06, 360); },
+  ecarter(){ if (!this.pret()) return; const t = this.ctx.currentTime; this.souffle(t, .32, 2600, 380, .1); this.note(330, t + .05, .2, "triangle", .05, 190); },
+  boing(){ if (!this.pret()) return; const t = this.ctx.currentTime; this.note(250, t, .34, "sine", .14, 640); this.note(500, t + .1, .24, "sine", .06, 940); },
+  fete(){
+    if (!this.pret()) return; const t = this.ctx.currentTime;
+    this.souffle(t, .45, 600, 4200, .08);
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.marimba(f, t + .05 + i * .075));
+    [1046.5, 1318.5, 1568].forEach(f => this.note(f, t + .38, .95, "sine", .07));
+    for (let i = 0; i < 7; i++) this.note(2200 + Math.random() * 1800, t + .45 + i * .07, .16, "sine", .028);
+  },
+};
+function majBoutonSon(){ $$(".b-son").forEach(b => { b.setAttribute("aria-pressed", Son.actif); b.querySelectorAll(".onde").forEach(o => o.style.opacity = Son.actif ? 1 : .15); const l = b.querySelector(".lbl-son"); if (l) l.textContent = Son.actif ? "Son activé" : "Son coupé"; }); }
+
+/* ── Gribouille, la mascotte ───────────────────────────── */
+const PAROLES = {
+  matin: ["Coucou{p} ! J'ai fait le tour des sites pendant que tu dormais. <b>{n} annonce{s}</b> t'attend{ent}.", "Bonjour{p} ☀️ J'ai rapporté <b>{n} annonce{s}</b>. Je peux avoir une caresse ?", "Debout{p} ! <b>{n} trouvaille{s}</b> toute{s} fraîche{s}, je les ai rangées par odeur."],
+  journee: ["Re{p} ! <b>{n} annonce{s}</b> en attente. Je les ai gardées au chaud.", "Pile au bon moment{p} : <b>{n} annonce{s}</b> à regarder. Je reste à côté.", "Tiens, te voilà ! J'ai <b>{n} truc{s}</b> à te montrer."],
+  soir: ["Bonsoir{p} 🌙 <b>{n} annonce{s}</b> encore chaude{s}. Après, repos.", "Dernier tour de la journée : <b>{n} annonce{s}</b>. On fait ça vite et bien ?"],
+  pepites: ["Psst… il y a <b>{k} pépite{s2}</b> 🔥 là-dedans. Je l'ai sentie de loin.", "J'ai mis une petite flamme 🔥 sur les meilleures. Commence par là !"],
+  rien: ["Rien de neuf pour l'instant. Je monte la garde.", "Calme plat. J'en profite pour faire des bulles.", "Tout est vu. Tu es plus rapide que les recruteurs."],
+  retour: ["Te revoilà ! J'ai gardé les annonces au chaud pendant ton absence.", "Tu m'as manqué. Bon, surtout aux annonces. Mais à moi aussi."],
+  nuit: ["Il est tard… les annonces seront encore là demain. Va dormir 💤", "Chut, je somnole. Je te garde <b>{n} annonce{s}</b> pour demain."],
+  ouvrir: ["Ooh, celle-là a l'air croustillante.", "Je lis par-dessus ton épaule…", "Prends ton temps, je ne bouge pas.", "Hmm. Tu en penses quoi ?"],
+  ouvrirPepite: ["Celle-là ! Celle-là ! (pardon, je m'emballe)", "Je l'ai flairée exprès pour toi. Elle brille."],
+  envoi: ["Envoyé ✉️ ! Je l'ai suivi des yeux jusqu'à sa boîte mail.", "Bim. Un message de plus dans le monde. Le monde va mieux.", "Le plus dur, c'est d'appuyer sur envoyer. Et tu l'as fait.", "Je range ça dans ta collection de courage.", "Regarde-moi ça. Je suis fier comme un pixel."],
+  envoi1: ["TU L'AS FAIT ! Premier message du jour. Je fais la roue (dans ma tête).", "Premier message de la journée ! Le reste va être facile."],
+  envoi3: ["Trois aujourd'hui ?! Je fais une petite danse, ne regarde pas.", "Trois messages. On appelle ça une lancée."],
+  envoi5: ["Cinq messages aujourd'hui. Tu es une machine. Une machine très élégante.", "Cinq ! Je n'ai pas assez de pattes pour applaudir."],
+  palier: ["<b>{t} messages</b> depuis le début. J'ai envie de pleurer (de joie).", "<b>{t} messages</b> au compteur ! On encadre ça ?"],
+  ecarter: ["Pas pour toi ? Hop. On ne regrette rien.", "Bien vu. On garde ton énergie pour les bonnes.", "Ouste ! Suivante."],
+  toutVu: ["Plus rien à voir ! Je vais m'allonger sur ton clavier.", "Zéro annonce en attente. Respect.", "Tout traité. Tu peux aller créer tranquille."],
+  relance: ["Certains attendent de tes nouvelles depuis une semaine. Une petite relance ? Je crois en toi."],
+  stats: ["Regarde-moi ces barres ! C'est toi qui as fait ça.", "Chaque barre verte, c'est un « j'ose ». J'adore le vert."],
+  statsVide: ["Les barres attendent ton premier message. Pas de pression. (Un peu.)"],
+  caresse: ["Hihi, ça chatouille.", "Je suis Gribouille. Je mange des annonces et je recrache des opportunités.", "Répondre vite, c'est ton super-pouvoir.", "Je ne dors jamais. Enfin si, entre 17 h et 9 h.", "Si tu as cinq minutes, il y a sûrement une annonce qui t'attend.", "Encore ! Encore !", "Je tourne sur moi-même quand je réfléchis. Là, je réfléchis à toi."],
+};
+const M = {
+  el: $("#mascotte"), bulle: $("#bulle"), dernier: "", minuteur: null, mh: null,
+  repos(){ const h = new Date().getHours(); return h >= 23 || h < 6 ? "dodo" : "calme"; },
+  humeur(h, duree = 0){ this.el.dataset.humeur = h; clearTimeout(this.mh); if (duree) this.mh = setTimeout(() => this.el.dataset.humeur = this.repos(), duree); },
+  dire(cle, v = {}, duree = 6500){
+    const l = PAROLES[cle]; let ph = hasard(l); if (l.length > 1) while (ph === this.dernier) ph = hasard(l);
+    this.dernier = ph; const n = v.n ?? 0, k = v.k ?? 0, p = prenom();
+    ph = ph.replaceAll("{p}", p ? " " + esc(p) : "").replaceAll("{n}", n).replaceAll("{k}", k).replaceAll("{t}", v.t ?? "")
+      .replaceAll("{s}", pl(n)).replaceAll("{s2}", pl(k)).replaceAll("{ent}", n > 1 ? "ent" : "");
+    $("#bulle-txt").innerHTML = ph; this.bulle.classList.add("vis");
+    clearTimeout(this.minuteur); this.minuteur = setTimeout(() => this.bulle.classList.remove("vis"), duree);
+  },
+  sauter(){ this.el.classList.remove("saute"); void this.el.offsetWidth; this.el.classList.add("saute"); setTimeout(() => this.el.classList.remove("saute"), 1000); },
+  coeurs(n = 6){
+    if (reduit) return;
+    const sortes = [["coeur", "--rose-2"], ["etoile", "--jaune-2"], ["croix", "--pervenche-2"], ["goutte", "--olive-2"]];
+    for (let i = 0; i < n; i++) { const [f, c] = hasard(sortes), s = document.createElement("span"); s.className = "coeur"; s.innerHTML = forme(f, c);
+      s.style.setProperty("--dx", (Math.random() * 90 - 45) + "px"); s.style.setProperty("--r", (Math.random() * 90 - 45) + "deg"); s.style.animationDelay = i * 90 + "ms";
+      this.el.appendChild(s); setTimeout(() => s.remove(), 1800 + i * 90); }
+  },
+};
+(function vivante(){
+  const cligner = () => { M.el.classList.add("cligne"); setTimeout(() => M.el.classList.remove("cligne"), 140); setTimeout(cligner, 2200 + Math.random() * 3800); };
+  setTimeout(cligner, 1800);
+  const yeux = $(".m-yeux", M.el);
+  addEventListener("pointermove", e => {
+    const r = M.el.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height * .45), d = Math.hypot(dx, dy) || 1, k = Math.min(3.2, d / 50);
+    yeux.style.transform = `translate(${dx / d * k}px,${dy / d * k}px)`;
+  }, { passive: true });
+  M.el.dataset.humeur = M.repos();
+  let calme = 0; addEventListener("pointerdown", () => calme = 0, { passive: true });
+  setInterval(() => { if (++calme === 6 && M.el.dataset.humeur === "calme") M.humeur("dodo", 2600); }, 10000);   // un petit bâillement après une minute sans rien
+  M.bulle.addEventListener("click", () => M.bulle.classList.remove("vis"));
+  M.el.addEventListener("click", () => { Son.boing(); M.sauter(); M.humeur("joie", 1400); M.coeurs(4); M.dire("caresse"); });
+})();
+
+/* ── confettis en formes organiques ────────────────────── */
+function confettis(x, y){
+  if (reduit) return;
+  const cv = document.createElement("canvas"); cv.className = "fete"; document.body.appendChild(cv);
+  const dpr = Math.min(2, devicePixelRatio || 1); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+  const c = cv.getContext("2d"); c.scale(dpr, dpr);
+  const css = getComputedStyle(document.documentElement), teintes = ["--jaune", "--rose", "--pervenche", "--olive", "--jaune-2", "--rose-2"].map(v => css.getPropertyValue(v).trim());
+  const chemins = Object.fromEntries(["coeur", "etoile", "croix", "goutte", "fleur"].map(n => [n, new Path2D(FORMES[n])])), noms = Object.keys(chemins), P = [];
+  for (let i = 0; i < 90; i++) { const a = -Math.PI / 2 + (Math.random() - .5) * 2.3, v = 7 + Math.random() * 10;
+    P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, s: 12 + Math.random() * 16, rot: Math.random() * 6, vr: (Math.random() - .5) * .25, f: hasard(noms), c: hasard(teintes) }); }
+  for (let i = 0; i < 34; i++) P.push({ x: Math.random() * innerWidth, y: -30 - Math.random() * 220, vx: (Math.random() - .5) * 2, vy: 2 + Math.random() * 3, s: 10 + Math.random() * 14, rot: 0, vr: (Math.random() - .5) * .15, f: hasard(noms), c: hasard(teintes) });
+  const debut = performance.now();
+  (function image(t){
+    const age = (t - debut) / 1000, alpha = Math.max(0, 1 - Math.max(0, age - 1.6) / .8); c.clearRect(0, 0, innerWidth, innerHeight);
+    for (const p of P) {
+      p.vy += .3; p.vx *= .985; p.vy *= .985; p.x += p.vx + Math.sin(t / 320 + p.s) * .6; p.y += p.vy; p.rot += p.vr;
+      c.save(); c.globalAlpha = alpha; c.translate(p.x, p.y); c.rotate(p.rot); c.scale(p.s / 100, p.s / 100); c.translate(-50, -50);
+      c.fillStyle = p.c; c.fill(chemins[p.f]); if (p.f === "etoile") { c.strokeStyle = p.c; c.lineWidth = 7; c.lineJoin = "round"; c.stroke(chemins[p.f]); }
+      c.restore();
+    }
+    if (age < 2.5) requestAnimationFrame(image); else cv.remove();
+  })(debut);
+}
+function tampon(titre, sous){
+  const t = document.createElement("div"); t.className = "tampon";
+  t.innerHTML = forme("etoile", "--jaune") + `<div class="in"><b>${esc(titre)}</b><span>${esc(sous)}</span></div>`;
+  document.body.appendChild(t); requestAnimationFrame(() => t.classList.add("vis")); setTimeout(() => t.remove(), 2300);
 }
 
-if (!D) { document.body.innerHTML = "<p style='padding:40px;max-width:520px'>Le robot n'a pas encore tourné. Lance un premier passage depuis l'onglet <b>Actions</b> du dépôt GitHub, la page se remplit en 3 minutes.</p>"; }
-else {
-  // « Nouveau » = vue par le robot depuis ta dernière visite (gardé pendant la session)
-  let precedente = sessionStorage.getItem("veille.precedente");
-  if (precedente === null) { precedente = String(store.get("visite", 0)); sessionStorage.setItem("veille.precedente", precedente); }
-  precedente = Number(precedente); store.set("visite", Date.now());
-  const traitees = store.get("traitees", {});
-  const ANNONCEUR = {agence:"Agence", entreprise:"Entreprise", intermediaire:"Intermédiaire", particulier:"Particulier"};
-  const etat = { filtre: "tout", indirects: D.signaux_indirects, voirTraitees: false };
-  const estNouvelle = a => new Date(a.vue_le).getTime() > precedente;
-
-  function visibles(f = etat.filtre){
-    return D.annonces.filter(a =>
-      (etat.indirects || a.besoin === "freelance") &&
-      (etat.voirTraitees || !traitees[a.id]) &&
-      (f === "tout" || (f === "feu" ? a.feu : a.competence === f)));
-  }
-
-  function rendreChips(){
-    const comps = [...new Set([...D.competences, ...D.annonces.map(a => a.competence)])];
-    const filtres = [["tout","Tout"], ["feu","🔥 Top"], ...comps.map(c => [c, c])];
-    const html = filtres.map(([k, l]) => {
-      const n = visibles(k).length;
-      if (n === 0 && k !== "tout" && k !== etat.filtre) return "";
-      return `<button class="chip" data-f="${esc(k)}" aria-pressed="${etat.filtre === k}">${esc(l)}<b>${n}</b></button>`;
-    }).join("") + `<span class="sep"></span>
-      <button class="chip toggle" data-t="indirects" aria-pressed="${etat.indirects}" title="CDI/CDD en agence : elles recrutent, donc ont peut-être besoin de renfort">Signaux indirects</button>
-      <button class="chip toggle" data-t="voirTraitees" aria-pressed="${etat.voirTraitees}">Traitées</button>`;
-    $("#chips").innerHTML = html;
-  }
-
-  function carte(a){
-    const infos = [a.entreprise, a.lieu, a.contrat, a.budget].filter(Boolean).map(esc).join(" · ");
-    const quand = a.au_jour ? jourRelatif(a.date) : (a.date_connue ? "" : "repérée ") + ilya(a.date);
-    const source = esc(a.source) + (a.via ? " · via " + esc(a.via) : "");
-    return `<article class="card${a.feu ? " fire" : ""}${traitees[a.id] ? " done" : ""}" data-id="${esc(a.id)}">
-      <div class="card-top">
-        ${estNouvelle(a) ? '<span class="badge new">Nouveau</span>' : ""}
-        ${a.feu ? '<span class="badge fire">🔥 Top</span>' : ""}
-        ${a.besoin === "cdi_agence" ? '<span class="badge indirect">Signal indirect</span>' : ""}
-        <span class="when" title="${esc(new Date(a.date).toLocaleString("fr-FR"))}">${quand}</span>
-      </div>
-      <h3><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.titre)}</a></h3>
-      ${infos ? `<p class="who">${infos}</p>` : ""}
-      ${a.resume ? `<p class="sum">${esc(a.resume)}</p>` : ""}
-      <div class="card-bottom">
-        <span class="pill">${esc(a.competence)}</span>
-        ${ANNONCEUR[a.annonceur] ? `<span class="pill ghost">${ANNONCEUR[a.annonceur]}</span>` : ""}
-        <span class="src">${source}</span>
-        <div class="actions">
-          <button class="btn" data-done="${esc(a.id)}">${traitees[a.id] ? "↺ À revoir" : "✓ Traitée"}</button>
-          <a class="btn primary" href="${esc(a.url)}" target="_blank" rel="noopener">Voir l'annonce</a>
-        </div>
-      </div>
-    </article>`;
-  }
-
-  function rendreListe(){
-    const liste = visibles();
-    if (!liste.length) {
-      $("#list").innerHTML = `<div class="empty">Rien ici pour l'instant.<br>Le robot repasse vers 7 h et 18 h.</div>`;
-      return;
-    }
-    let html = "", g = "";
-    for (const a of liste) {
-      const gg = groupe(a.date);
-      if (gg !== g) { html += `<div class="group">${gg}</div>`; g = gg; }
-      html += carte(a);
-    }
-    $("#list").innerHTML = html;
-  }
-
-  function rendreEntete(){
-    const freelance = D.annonces.filter(a => a.besoin === "freelance" && !traitees[a.id]);
-    const nouv = freelance.filter(estNouvelle), feux = nouv.filter(a => a.feu);
-    $("#maj").textContent = "Mis à jour " + ilya(D.maj) + " · passages vers 7 h et 18 h";
-    if (nouv.length) {
-      $("#titre").innerHTML = `<em>${nouv.length}</em> nouvelle${nouv.length > 1 ? "s" : ""} annonce${nouv.length > 1 ? "s" : ""}`;
-      $("#soustitre").textContent = "depuis ta dernière visite" + (feux.length ? ` · dont ${feux.length} 🔥` : "");
-    } else {
-      $("#titre").textContent = "Rien de neuf";
-      $("#soustitre").textContent = `${freelance.length} annonce${freelance.length > 1 ? "s" : ""} à traiter sur les ${D.jours} derniers jours`;
-    }
-  }
-
-  function tout(){ rendreEntete(); rendreChips(); rendreListe(); }
-
-  $("#chips").addEventListener("click", e => {
-    const b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.f) etat.filtre = b.dataset.f; else etat[b.dataset.t] = !etat[b.dataset.t];
-    rendreChips(); rendreListe();
+/* ── rendu ─────────────────────────────────────────────── */
+function carte(a, i, mode){
+  const p = profil(a), infos = [a.entreprise, a.lieu, a.budget].filter(Boolean).map(esc).join(" · "), pep = a.pepite && mode !== "envoyees";
+  const coin = mode === "envoyees" ? `✉️ ${ilya(a.envoye)}` : `${mode === "avoir" && estNeuve(a) ? '<i class="neuf" title="Nouvelle depuis ta dernière visite"></i>' : ""}${quand(a)}`;
+  const relance = mode === "envoyees" && Date.now() - a.envoye > 7 * 864e5 ? `<span class="tag" style="--c:var(--jaune)">👋 relance ?</span>` : "";
+  return `<article class="carte${pep ? " pepite" : ""}" style="${couleurs(a)};--i:${Math.min(i, 12)}" tabindex="0" role="button" data-id="${esc(a.id)}" aria-label="${esc(a.titre)}">
+    ${pep ? forme("etoile", "--rose", "coin") : ""}
+    <div class="ico">${forme(p.forme, p.c)}<span aria-hidden="true">${esc(a.emoji || "✨")}</span></div>
+    <div class="corps">
+      <h3>${esc(a.titre)}</h3>
+      ${infos ? `<p class="qui">${infos}</p>` : ""}
+      ${a.resume && mode !== "envoyees" ? `<p class="resume">${esc(a.resume)}</p>` : ""}
+      <div class="tags"><span class="tag">${forme(p.forme, p.c2)}${p.nom}</span>${pep ? `<span class="tag noir">🔥 ${esc(a.raison || "Pépite")}</span>` : ""}${relance}${a.source ? `<span class="tag ligne">${esc(a.source)}</span>` : ""}</div>
+    </div>
+    <span class="heure">${coin}</span></article>`;
+}
+function chipsProfil(liste){
+  const chips = FILTRES_PROFIL.map(([k, l, p]) => `<button class="chip" data-profil="${k}" aria-pressed="${ui.profil === k}">${p ? forme(p.forme, p.c) : ""}${l} <b>${filtrer(liste, ui.besoin, k).length}</b></button>`).join("");
+  return `<div class="filtres"><span class="dans">Profil :</span><div class="chips">${chips}</div></div>`;
+}
+function chipsBesoin(liste){
+  return `<div class="filtres"><div class="chips">${[["freelance", "✨ Cherchent un freelance"], ["recrutement", "💼 Recrutent"]].map(([b, l]) =>
+    `<button class="chip" data-besoin="${b}" aria-pressed="${ui.besoin === b}">${l} <b>${filtrer(liste, b, ui.profil).length}</b></button>`).join("")}</div></div>`;
+}
+function tuile(b, c, c2, f, titre, n, sous){
+  return `<button class="tuile${ui.besoin === b ? " choisie" : ""}" data-besoin="${b}" aria-pressed="${ui.besoin === b}" style="--c:var(${c})">${forme(f, c2, "deco")}
+    <span class="t-titre">${titre}</span><span class="t-val">${n}</span><span class="t-sous">${sous}</span><span class="t-coche">✓ affichées</span></button>`;
+}
+function tuileSemaine(){
+  const j = semaineCourante(), auj = new Date().toDateString(), total = j.reduce((s, d) => s + envoyesLe(d), 0);
+  return `<button class="tuile semaine" data-aller="stats" style="--c:var(--rose)">${forme("coeur", "--rose-2", "deco")}
+    <span class="t-titre">Messages cette semaine</span><span class="t-val">${total}</span>
+    <span class="points">${j.map(d => { const n = envoyesLe(d); return `<i class="${n ? "oui" : ""} ${d.toDateString() === auj ? "auj" : ""}" title="${d.toLocaleDateString("fr-FR", { weekday: "long" })}">${n || ""}</i>`; }).join("")}</span></button>`;
+}
+function listeHTML(l, mode){
+  if (!l.length) return "";
+  let h = "", g = ""; const compte = {};
+  if (mode !== "envoyees") l.forEach(a => { const k = groupe(a.date); compte[k] = (compte[k] || 0) + 1; });
+  l.slice(0, ui.limite).forEach((a, i) => { if (mode !== "envoyees") { const gg = groupe(a.date); if (gg !== g) { h += `<div class="groupe"><h2>${gg}</h2><span>${compte[gg]}</span></div>`; g = gg; } } h += carte(a, i, mode); });
+  if (l.length > ui.limite) h += `<button class="btn rose plus" data-plus>Voir les ${l.length - ui.limite} suivantes</button>`;
+  return h;
+}
+function passagesHTML(){
+  const now = new Date(), maj = new Date(D.maj), memeJour = maj.toDateString() === now.toDateString();
+  const hm = d => d.getHours() + d.getMinutes() / 60, hMaj = hm(maj), hNow = hm(now);
+  const total = (D.sources || []).reduce((s, x) => s + (x.nouvelles || 0), 0);
+  const dernier = memeJour ? [...D.heures].reverse().find(h => hMaj >= h - .5) : null;
+  const ligneNow = `<div class="tl-now"><span>${now.toTimeString().slice(0, 5)}</span><i></i></div>`;
+  let html = "", place = false;
+  D.heures.forEach((h, i) => {
+    if (!place && hNow < h) { html += ligneNow; place = true; }
+    const fait = memeJour && hMaj >= h - .5, avenir = !fait && hNow < h + 1.5;
+    const info = fait ? (h === dernier ? `${total} nouvelle${pl(total)} annonce${pl(total)} lue${pl(total)}` : "fait ✓") : avenir ? "à venir" : "pas encore passé";
+    html += `<div class="tl-item ${fait ? "fait" : avenir ? "" : "saute"}"><span class="tl-h">${hh(h)}</span><div class="tl-carte"><b>${i === 0 ? "Passage du matin" : "Passage du soir"}</b><span>${info}</span></div></div>`;
   });
-  $("#list").addEventListener("click", e => {
-    const b = e.target.closest("[data-done]"); if (!b) return;
-    const id = b.dataset.done;
-    if (traitees[id]) delete traitees[id]; else traitees[id] = Date.now();
-    store.set("traitees", traitees); tout();
-  });
+  if (!place) html += ligneNow;
+  return `<section class="boite sable"><h2>Aujourd'hui</h2><div class="tl">${html}</div></section>`;
+}
+function coteHTML(){
+  return `<aside class="cote">${passagesHTML()}
+    <section class="boite"><h2>LinkedIn · 24 h</h2><p>Les posts « cherche un freelance » publiés depuis hier, dans ton LinkedIn. Un clic par métier.</p>
+      <div class="liens">${(D.linkedin || []).map(l => `<a class="lien-p" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.nom)} ↗</a>`).join("")}</div></section>
+    <section class="boite"><h2>Malt</h2><p>Les projets Malt arrivent dans ton espace : garde tes notifs Malt actives et ta dispo à jour.</p>
+      <div class="liens"><a class="lien-p" href="https://www.malt.fr/" target="_blank" rel="noopener">Ouvrir Malt ↗</a></div></section>
+  </aside>`;
+}
+function prochainPassage(){ const h = new Date().getHours() + new Date().getMinutes() / 60, p = D.heures.find(x => x > h); return p !== undefined ? `vers ${p} h` : `demain vers ${D.heures[0]} h`; }
+function hero(){
+  const L = listes(), h = $("#hero"), p = prenom(), date = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  if (ui.onglet === "avoir") {
+    const f = L.avoir.filter(a => a.besoin === "freelance"), r = L.avoir.length - f.length, pep = f.filter(a => a.pepite).length, neuves = f.filter(estNeuve).length;
+    const x = new Date().getHours(), salut = x < 5 ? "Bonne nuit" : x < 12 ? "Bonjour" : x < 18 ? "Bel après-midi" : "Bonsoir";
+    const intro = f.length
+      ? `Il y a <b>${f.length} annonce${pl(f.length)} de gens qui cherchent un freelance</b>${pep ? `, dont ${pep} pépite${pl(pep)} 🔥` : ""}${neuves ? ` (${neuves} depuis ta dernière visite)` : ""}. ${r ? `Et ${r} offre${pl(r)} de recrutement en réserve. ` : ""}Dernier passage du robot ${ilya(D.maj)}, prochain ${prochainPassage()}.`
+      : `Tout est vu, bravo. ${r ? `Il reste ${r} offre${pl(r)} de recrutement si tu as du temps. ` : ""}Prochain passage du robot ${prochainPassage()}.`;
+    const court = `${pep ? `<b>${pep} pépite${pl(pep)} 🔥</b> à regarder en premier. ` : ""}Robot passé ${ilya(D.maj)}, prochain ${prochainPassage()}.`;
+    h.innerHTML = `<div class="txt"><div class="date">${date}</div><h1>${salut}${p ? " " + esc(p) : ""}</h1><p class="intro long">${intro}</p><p class="intro court">${court}</p></div>`;
+  } else if (ui.onglet === "vues") {
+    h.innerHTML = `<div class="txt"><div class="date">Consultées</div><h1>Lues, pas encore écrites</h1><p class="intro"><b>${L.vues.length} annonce${pl(L.vues.length)}</b> ouverte${pl(L.vues.length)} sans message pour l'instant. Une qui te trotte dans la tête ?</p></div>`;
+  } else if (ui.onglet === "envoyees") {
+    const sem = L.envoyees.filter(a => Date.now() - a.envoye < 7 * 864e5).length;
+    h.innerHTML = `<div class="txt"><div class="date">Messages envoyés</div><h1>Tes prises de contact</h1><p class="intro"><b>${L.envoyees.length} message${pl(L.envoyees.length)}</b> au total, dont ${sem} ces 7 derniers jours. Après une semaine sans réponse, Gribouille te propose une relance.</p></div>`;
+  } else {
+    const t = L.envoyees.length;
+    h.innerHTML = `<div class="txt"><div class="date">Tes stats</div><div class="gros">${t}${forme("etoile", "--rose")}</div><p class="intro" style="margin-top:4px">message${pl(t)} envoyé${pl(t)} depuis le début. Chacun est une porte ouverte.</p></div>`;
+  }
+}
+function compteurs(){
+  const L = listes();
+  $("#n-avoir").textContent = L.avoir.filter(a => a.besoin === "freelance").length || "";
+  $("#n-vues").textContent = L.vues.length || "";
+  $("#n-envoyees").textContent = L.envoyees.length || "";
+}
+function rendre(opt = {}){
+  $$(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.tab === ui.onglet));
+  hero(); compteurs();
+  const L = listes(), v = $("#vue"), calme = opt.calme ? " calme" : "";
+  if (ui.onglet === "stats") { v.innerHTML = statsHTML(); dessinerGraph(); return; }
+  if (ui.onglet === "envoyees") {
+    v.innerHTML = `<div class="layout"><div class="liste${calme}">${listeHTML(L.envoyees, "envoyees") || `<div class="vide"><b>Pas encore de message</b>Ouvre une annonce et appuie sur « J'ai envoyé un message ». Gribouille t'attend.</div>`}</div></div>`;
+    return;
+  }
+  if (ui.onglet === "avoir") {
+    const src = L.avoir, nf = src.filter(a => a.besoin === "freelance").length, l = filtrer(src);
+    const vide = `<div class="vide"><b>${src.length ? "Rien dans ce filtre" : "Rien à voir pour l'instant"}</b>${src.length ? "Essaie un autre profil." : `Le robot repasse ${prochainPassage()}.`}</div>`;
+    v.innerHTML = `<div class="tuiles">${tuile("freelance", "--jaune", "--jaune-2", "croix", "Cherchent un freelance", nf, "à contacter en priorité")}${tuile("recrutement", "--pervenche", "--pervenche-2", "etoile", "Recrutent", src.length - nf, "si tu as du temps")}${tuileSemaine()}</div>`
+      + chipsProfil(src) + `<div class="layout avec-cote"><div class="liste${calme}">${listeHTML(l, "avoir") || vide}</div>${coteHTML()}</div>`;
+    return;
+  }
+  const src = ui.ecartees ? L.vues.concat(L.ecartees) : L.vues, l = filtrer(src);
+  const pied = L.ecartees.length ? `<button class="btn texte-seul plus" id="b-ecartees">${ui.ecartees ? "Masquer" : "Afficher"} les ${L.ecartees.length} écartée${pl(L.ecartees.length)}</button>` : "";
+  v.innerHTML = chipsBesoin(src) + chipsProfil(src) + `<div class="layout"><div class="liste${calme}">${listeHTML(l, "vues") || `<div class="vide"><b>Aucune annonce consultée ici</b>Quand tu ouvres une annonce, elle arrive dans cet onglet.</div>`}${pied}</div></div>`;
+}
 
-  $("#li-links").innerHTML = D.linkedin.map(l => `<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.nom)}</a>`).join("");
-  $("#sources").innerHTML = D.sources.map(s => s.ok
-    ? `<li><span>${esc(s.nom)}</span><span>${s.nouvelles ? s.nouvelles + " nouv. · " : ""}${s.lues} lues</span></li>`
-    : `<li><span class="ko">${esc(s.nom)}</span><span class="ko">en panne</span></li>`).join("");
-  $("#tri").innerHTML = D.tri_actif
-    ? `Tri par Claude Haiku · ≈ ${D.cout_mois.toLocaleString("fr-FR")} $ ce mois-ci`
-    : `<span class="notice" style="display:block">Tri Haiku inactif : clé API absente ou refusée. Les annonces sont filtrées par mots-clés seulement.</span>`;
-  tout();
-  setInterval(rendreEntete, 6e4);
+/* ── fiche détaillée ───────────────────────────────────── */
+let ouverte = null;
+function ouvrirFiche(id){
+  const a = parId[id] || (suivi[id] && suivi[id].fiche && { ...suivi[id].fiche, id }); if (!a || !a.titre) return;
+  if (etatDe(id) === "nouveau") marquer(id, "vu");
+  Son.ouvrir();
+  const p = profil(a), envoyee = etatDe(id) === "envoye";
+  const meta = [["Annonceur", a.entreprise], ["Lieu", a.lieu], ["Contrat", a.contrat], ["Budget", a.budget], ["Publiée", a.date ? quand(a) : ""], ["Trouvée sur", a.source ? a.source + (a.via ? " · via " + a.via : "") : ""]]
+    .filter(([, v]) => v).map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join("");
+  const voile = document.createElement("div"); voile.className = "voile";
+  const f = document.createElement("section"); f.className = "fiche"; f.setAttribute("role", "dialog"); f.setAttribute("aria-modal", "true"); f.setAttribute("aria-label", a.titre); f.style.cssText = couleurs(a);
+  f.innerHTML = `<div class="prise"><div class="poignee"></div><div class="fiche-barre">
+      <button class="rond x" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <span class="src">${esc(a.source || "")}${a.date ? " · " + quand(a) : ""}</span>
+      <a class="rond" href="${esc(a.url)}" target="_blank" rel="noopener" aria-label="Ouvrir l'annonce dans un nouvel onglet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 16 16 8M9 8h7v7"/></svg></a></div></div>
+    <div class="fiche-defile">
+      <div class="ico fiche-ico">${forme(p.forme, p.c)}<span aria-hidden="true">${esc(a.emoji || "✨")}</span></div>
+      <h2>${esc(a.titre)}</h2>
+      <div class="tags"><span class="tag">${forme(p.forme, p.c2)}${p.nom}</span><span class="tag ligne">${a.besoin === "recrutement" ? "💼 Recrute" : "✨ Cherche un freelance"}</span>${a.pepite ? `<span class="tag noir">🔥 Pépite</span>` : ""}</div>
+      <div class="meta">${meta}</div>
+      ${a.trie && a.resume ? `<div class="encart" style="--c:var(--jaune)">${forme("croix", "--jaune-2", "deco")}${forme("croix", "--jaune-2", "deco")}<small>En bref</small><p>${esc(a.resume)}</p></div>` : ""}
+      ${a.pepite && a.raison ? `<div class="encart" style="--c:var(--rose)">${forme("coeur", "--rose-2", "deco")}<small>Pourquoi c'est une pépite</small><p>${esc(a.raison)}</p></div>` : ""}
+      <h3 class="sous-titre">L'annonce</h3>
+      <div class="texte">${a.texte ? esc(a.texte) : '<span class="texte-vide">Le texte complet n\'est plus disponible ici. Ouvre l\'annonce pour la relire.</span>'}</div>
+    </div>
+    <div class="fiche-pied">
+      ${envoyee ? `<span class="envoye-le">✉️ Message envoyé ${ilya(suivi[id].envoye)}</span>` : `<button class="btn noir" data-act="envoi">✉️ J'ai envoyé un message</button>`}
+      <a class="btn rose" href="${esc(a.url)}" target="_blank" rel="noopener">Voir l'annonce ↗</a>
+      ${envoyee ? `<button class="btn texte-seul" data-act="annuler">Annuler l'envoi</button>` : etatDe(id) === "ecarte" ? `<button class="btn texte-seul" data-act="remettre">Remettre dans Consultées</button>` : `<button class="btn texte-seul" data-act="ecarter">Pas pour moi</button>`}
+    </div>`;
+  document.body.append(voile, f); document.body.style.overflow = "hidden"; document.body.classList.add("voile-ouvert");
+  requestAnimationFrame(() => { voile.classList.add("ouvert"); f.classList.add("ouvert"); });
+  ouverte = { f, voile, id, origine: document.activeElement };
+  $(".x", f).focus({ preventScroll: true });
+  if (!mobile()) { if (a.pepite && Math.random() < .7) { M.dire("ouvrirPepite"); M.humeur("o", 1500); M.sauter(); } else if (Math.random() < .3) { M.dire("ouvrir"); M.humeur("o", 1200); } }
+  voile.addEventListener("click", () => fermerFiche());
+  $(".x", f).addEventListener("click", () => fermerFiche());
+  f.addEventListener("click", ev => {
+    const b = ev.target.closest("[data-act]"); if (!b || b.disabled) return;
+    const act = b.dataset.act;
+    if (act === "envoi") { b.disabled = true; envoyer(id, b); }
+    if (act === "ecarter") { marquer(id, "ecarte"); Son.ecarter(); M.dire("ecarter"); fermerFiche(true); }
+    if (act === "remettre") { marquer(id, "vu"); fermerFiche(true); }
+    if (act === "annuler") { marquer(id, "vu", { envoye: null }); fermerFiche(true); }
+  });
+  // glisser vers le bas pour fermer (mobile)
+  const prise = $(".prise", f); let y0 = null, dy = 0;
+  prise.addEventListener("pointerdown", ev => { if (!mobile() || ev.target.closest("button,a")) return; y0 = ev.clientY; dy = 0; f.style.transition = "none"; prise.setPointerCapture(ev.pointerId); });
+  prise.addEventListener("pointermove", ev => { if (y0 === null) return; dy = Math.max(0, ev.clientY - y0); f.style.transform = `translateY(${dy}px)`; });
+  const lacher = () => { if (y0 === null) return; y0 = null; f.style.transition = ""; f.style.transform = ""; if (dy > 110) fermerFiche(); };
+  prise.addEventListener("pointerup", lacher); prise.addEventListener("pointercancel", lacher);
+}
+function fermerFiche(change = false){
+  if (!ouverte) return; const { f, voile, origine } = ouverte; ouverte = null;
+  if (!change) Son.fermer();
+  f.style.transform = ""; f.classList.remove("ouvert"); voile.classList.remove("ouvert"); document.body.style.overflow = ""; document.body.classList.remove("voile-ouvert");
+  setTimeout(() => { f.remove(); voile.remove(); }, 500);
+  animerSortie();
+  if (origine && origine.focus && document.contains(origine)) origine.focus({ preventScroll: true });
+}
+function animerSortie(){
+  if (ui.onglet === "stats") return;
+  const L = listes(), ici = new Set((ui.onglet === "avoir" ? L.avoir : ui.onglet === "vues" ? L.vues.concat(ui.ecartees ? L.ecartees : []) : L.envoyees).map(a => a.id));
+  const parties = $$(".carte").filter(c => !ici.has(c.dataset.id));
+  const avant = { vues: $("#n-vues").textContent, envoyees: $("#n-envoyees").textContent };
+  parties.forEach(c => c.classList.add("part"));
+  setTimeout(() => {
+    rendre({ calme: true });
+    ["vues", "envoyees"].forEach(t => { const n = $("#n-" + t); if (n.textContent !== avant[t]) { n.classList.remove("bump"); void n.offsetWidth; n.classList.add("bump"); } });
+    if (ui.onglet === "avoir" && parties.length && !listes().avoir.some(a => a.besoin === "freelance")) setTimeout(() => { M.dire("toutVu"); M.humeur("joie", 1600); M.sauter(); }, 300);
+  }, parties.length ? 480 : 0);
+}
+function envoyer(id, bouton){
+  const a = parId[id];
+  marquer(id, "envoye", { envoye: Date.now(), fiche: a ? { titre: a.titre, entreprise: a.entreprise, url: a.url, source: a.source, annonceur: a.annonceur, emoji: a.emoji, besoin: a.besoin, lieu: a.lieu, date: a.date, au_jour: a.au_jour } : suivi[id].fiche });
+  const r = bouton.getBoundingClientRect(), env = listes().envoyees, auj = envoyesLe(new Date()), total = env.length, sem = env.filter(x => Date.now() - x.envoye < 7 * 864e5).length;
+  Son.fete(); confettis(r.left + r.width / 2, r.top + r.height / 2); try { navigator.vibrate && navigator.vibrate([14, 50, 22]); } catch {}
+  tampon("Envoyé !", sem === 1 ? "premier de la semaine 🌱" : `${sem}e message cette semaine`);
+  const cle = [10, 25, 50, 100, 200].includes(total) ? "palier" : auj === 1 ? "envoi1" : auj === 3 ? "envoi3" : auj === 5 ? "envoi5" : "envoi";
+  setTimeout(() => fermerFiche(true), 1150);
+  setTimeout(() => { M.humeur("joie", 2800); M.sauter(); M.coeurs(8); M.dire(cle, { t: total }, 7000); }, mobile() ? 1500 : 450);
+}
+
+/* ── stats + graphique ─────────────────────────────────── */
+let stats = null;
+function debutSemaine(d){ const x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
+function donneesStats(){
+  const semaines = [], s0 = debutSemaine(new Date());
+  for (let i = 7; i >= 0; i--) { const d = new Date(s0); d.setDate(d.getDate() - 7 * i); semaines.push({ debut: d, publiees: 0, vues: 0, envoyees: 0 }); }
+  const indice = t => { const d = debutSemaine(t).getTime(); return semaines.findIndex(s => s.debut.getTime() === d); };
+  const st = Object.entries(D.stats || {});
+  for (const [jour, c] of st) { const i = indice(new Date(jour + "T12:00:00")); if (i >= 0) semaines[i].publiees += (c.freelance || 0) + (c.recrutement || 0); }
+  for (const r of Object.values(suivi)) { if (r.vu) { const i = indice(r.vu); if (i >= 0) semaines[i].vues++; } if (r.etat === "envoye" && r.envoye) { const i = indice(r.envoye); if (i >= 0) semaines[i].envoyees++; } }
+  const il30 = Date.now() - 30 * 864e5; let p30 = 0, f30 = 0;
+  for (const [jour, c] of st) if (new Date(jour + "T12:00:00").getTime() >= il30) { p30 += (c.freelance || 0) + (c.recrutement || 0); f30 += c.freelance || 0; }
+  const v30 = Object.values(suivi).filter(r => r.vu && r.vu >= il30).length, e30 = Object.values(suivi).filter(r => r.etat === "envoye" && r.envoye >= il30).length;
+  return { semaines, p30, f30, v30, e30 };
+}
+const SERIES = [["publiees", "Annonces trouvées", "--s1"], ["vues", "Consultées", "--s2"], ["envoyees", "Messages envoyés", "--s3"]];
+function statsHTML(){
+  const s = stats = donneesStats(), taux = s.f30 ? Math.round(s.e30 / s.f30 * 100) : 0;
+  const j = semaineCourante(), auj = new Date(); auj.setHours(0,0,0,0);
+  const jours = j.map(d => { const n = envoyesLe(d); return `<div class="jour"><i class="${n ? "oui" : ""} ${d.getTime() === auj.getTime() ? "auj" : ""} ${d > auj ? "futur" : ""}">${n || ""}</i>${d.toLocaleDateString("fr-FR", { weekday: "short" }).replace(".", "")}</div>`; }).join("");
+  const lignes = s.semaines.map(w => `<tr><td>Sem. du ${w.debut.toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</td><td>${w.publiees}</td><td>${w.vues}</td><td>${w.envoyees}</td></tr>`).join("");
+  return `<div class="kpis">
+      <div class="kpi" style="--c:var(--pervenche);--k:var(--s1)">${forme("fleur", "--pervenche-2", "deco")}<div class="cle"><i></i>Annonces trouvées</div><div class="val">${s.p30}</div><div class="sous">30 derniers jours · dont ${s.f30} freelance</div></div>
+      <div class="kpi" style="--c:var(--rose);--k:var(--s2)">${forme("coeur", "--rose-2", "deco")}<div class="cle"><i></i>Consultées</div><div class="val">${s.v30}</div><div class="sous">30 derniers jours</div></div>
+      <div class="kpi" style="--c:var(--olive);--k:var(--s3)">${forme("etoile", "--olive-2", "deco")}<div class="cle"><i></i>Messages envoyés</div><div class="val">${s.e30}</div><div class="sous">30 derniers jours · ${taux} % des annonces freelance</div></div>
+    </div>
+    <div class="deux">
+      <section class="boite sable"><h2>Ta semaine</h2><p>Un rond rose par jour où tu as écrit au moins un message.</p><div class="jours">${jours}</div></section>
+      <section class="boite sable"><h2>Sources</h2><ul class="srcs">${(D.sources || []).map(x => x.ok ? `<li><span>${esc(x.nom)}</span><span>${x.nouvelles ? x.nouvelles + " nouv. · " : ""}${x.lues} lues</span></li>` : `<li><span class="ko">${esc(x.nom)}</span><span class="ko">en panne</span></li>`).join("")}</ul>
+        <p>${D.tri_actif ? `Tri par Claude Haiku · ≈ ${Number(D.cout_mois || 0).toLocaleString("fr-FR")} $ ce mois-ci` : "Tri Haiku inactif (clé API absente) : tri par mots-clés seulement."}</p></section>
+    </div>
+    <section class="boite graph" style="margin-top:14px"><h2>Semaine par semaine</h2>
+      <div class="legende">${SERIES.map(([, n, c]) => `<span><i style="background:var(${c})"></i>${n}</span>`).join("")}</div>
+      <div id="graph"></div>
+      <details class="tableau"><summary>Voir les chiffres</summary><table><thead><tr><th>Semaine</th><th>Trouvées</th><th>Consultées</th><th>Envoyées</th></tr></thead><tbody>${lignes}</tbody></table></details>
+    </section>`;
+}
+function dessinerGraph(){
+  const box = $("#graph"); if (!box || !stats) return; const s = stats;
+  const W = Math.max(300, box.clientWidth), H = mobile() ? 210 : 250, m = { g: 30, d: 4, h: 12, b: 30 }, pw = W - m.g - m.d, ph = H - m.h - m.b;
+  const max = Math.max(1, ...s.semaines.flatMap(w => [w.publiees, w.vues, w.envoyees]));
+  const pas = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].find(p => max / p <= 4) || 2000, haut = Math.ceil(max / pas) * pas;
+  const y = v => m.h + ph - v / haut * ph, bande = pw / s.semaines.length, gap = 2, bw = Math.max(4, Math.min(22, (bande - 12 - 2 * gap) / 3));
+  const barre = (x, v, c) => { const yy = y(v), h = m.h + ph - yy; if (h <= 0) return ""; const r = Math.min(4, h, bw / 2);
+    return `<path d="M${x} ${m.h + ph}V${yy + r}Q${x} ${yy} ${x + r} ${yy}H${x + bw - r}Q${x + bw} ${yy} ${x + bw} ${yy + r}V${m.h + ph}Z" fill="var(${c})"/>`; };
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Annonces trouvées, consultées et messages envoyés, par semaine, sur 8 semaines">`;
+  for (let v = 0; v <= haut; v += pas) svg += `<line x1="${m.g}" x2="${W - m.d}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grille)" stroke-width="1"/><text x="${m.g - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  s.semaines.forEach((w, i) => {
+    const x0 = m.g + i * bande + (bande - (3 * bw + 2 * gap)) / 2, lab = i === 7 ? "cette sem." : w.debut.toLocaleDateString("fr-FR", { day: "numeric", month: "short" }).replace(".", "");
+    svg += `<g class="sem" data-i="${i}" style="transition:opacity .2s">${SERIES.map(([k, , c], j) => barre(x0 + j * (bw + gap), w[k], c)).join("")}
+      ${!mobile() || i % 2 === 1 ? `<text x="${m.g + i * bande + bande / 2}" y="${H - 9}" text-anchor="middle">${lab}</text>` : ""}
+      <rect x="${m.g + i * bande}" y="${m.h}" width="${bande}" height="${ph + m.b}" fill="transparent" tabindex="0" data-i="${i}" aria-label="Semaine du ${w.debut.toLocaleDateString("fr-FR")} : ${w.publiees} trouvées, ${w.vues} consultées, ${w.envoyees} envoyées"/></g>`;
+  });
+  box.innerHTML = svg + "</svg>";
+  const bulle = $("#info-bulle");
+  const montrer = (i, el) => {
+    const w = s.semaines[i]; $$(".sem", box).forEach(g => g.style.opacity = g.dataset.i == i ? 1 : .35);
+    bulle.innerHTML = `<div class="t">Semaine du ${w.debut.toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}</div>` + SERIES.map(([k, n, c]) => `<div class="r"><i style="background:var(${c})"></i><b>${w[k]}</b>${n}</div>`).join("");
+    const r = el.getBoundingClientRect(), bx = Math.min(innerWidth - 200, Math.max(10, r.left + r.width / 2 - 95));
+    bulle.style.left = bx + "px"; bulle.style.top = Math.max(10, r.top - 6 - 112) + "px"; bulle.classList.add("vis");
+  };
+  const cacher = () => { bulle.classList.remove("vis"); $$(".sem", box).forEach(g => g.style.opacity = 1); };
+  $$("rect[data-i]", box).forEach(r => {
+    r.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") montrer(+r.dataset.i, r); });
+    r.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") cacher(); });
+    r.addEventListener("click", () => montrer(+r.dataset.i, r));
+    r.addEventListener("focus", () => montrer(+r.dataset.i, r)); r.addEventListener("blur", cacher);
+  });
+  addEventListener("scroll", cacher, { passive: true, once: true });
+}
+
+/* ── réglages ──────────────────────────────────────────── */
+function majReglages(){
+  const e = $(".etat-sync"); if (!e) return;
+  e.textContent = !Sync.jeton ? "Pour l'instant, ton suivi est enregistré sur cet appareil seulement." : Sync.statut === "ok" ? "Synchronisé ✓ Téléphone et ordi partagent le même suivi." : Sync.statut === "jeton" ? "Jeton refusé : vérifie-le, ou crées-en un nouveau." : "Synchro en attente (réseau ?). Elle réessaiera toute seule.";
+}
+function ouvrirReglages(){
+  if ($(".reglages")) return;
+  const voile = document.createElement("div"); voile.className = "voile";
+  const f = document.createElement("section"); f.className = "fiche reglages"; f.setAttribute("role", "dialog"); f.setAttribute("aria-label", "Réglages");
+  f.innerHTML = `<div class="prise"><div class="poignee"></div><div class="fiche-barre"><button class="rond x" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span class="src">Réglages</span><span style="width:42px"></span></div></div>
+    <div class="fiche-defile">
+      <div class="interrupteur">Sons<button id="r-son" aria-pressed="${Son.actif}" aria-label="Sons"></button></div>
+      <label for="r-prenom">Comment Gribouille doit t'appeler ?</label>
+      <input type="text" id="r-prenom" placeholder="Ton prénom" value="${esc(prenom())}" autocomplete="given-name">
+      <label for="r-jeton">Synchroniser téléphone et ordi</label>
+      <ol><li>Sur GitHub, <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">crée un jeton « fine-grained »</a>.</li>
+        <li>Repository access : <i>Only select repositories</i> → <b>${esc(D.depot || "veille-freelance")}</b>.</li>
+        <li>Permissions → Repository permissions → <b>Contents : Read and write</b>. Expiration : 1 an.</li>
+        <li>Copie le jeton et colle-le ici, une fois sur chaque appareil.</li></ol>
+      <input type="password" id="r-jeton" placeholder="github_pat_…" value="${esc(Sync.jeton)}" autocomplete="off">
+      <div class="liens"><button class="btn noir" id="r-ok" style="flex:0 0 auto">Enregistrer</button>${Sync.jeton ? '<button class="btn texte-seul" id="r-oubli">Oublier le jeton</button>' : ""}</div>
+      <div class="etat-sync"></div>
+      <p style="font-size:13px;color:var(--ink-2);margin-top:16px">Le jeton reste sur cet appareil et ne peut modifier que le dépôt de ta veille.</p>
+    </div>`;
+  document.body.append(voile, f); document.body.style.overflow = "hidden"; document.body.classList.add("voile-ouvert");
+  requestAnimationFrame(() => { voile.classList.add("ouvert"); f.classList.add("ouvert"); });
+  const fermer = () => { f.classList.remove("ouvert"); voile.classList.remove("ouvert"); document.body.style.overflow = ""; document.body.classList.remove("voile-ouvert"); setTimeout(() => { f.remove(); voile.remove(); }, 480); hero(); };
+  f.fermer = fermer; voile.onclick = fermer; $(".x", f).onclick = fermer; majReglages();
+  $("#r-son", f).onclick = e => { Son.actif = !Son.actif; store.set("son", Son.actif); e.currentTarget.setAttribute("aria-pressed", Son.actif); majBoutonSon(); Son.boing(); };
+  $("#r-prenom", f).oninput = e => store.set("prenom", e.target.value.trim());
+  $("#r-ok", f).onclick = async () => { Sync.jeton = $("#r-jeton", f).value.trim(); store.set("jeton", Sync.jeton); $(".etat-sync", f).textContent = "Vérification…"; await Sync.demarrer(); if (Sync.statut === "ok") { Sync.ecrire(); M.dire("caresse"); M.humeur("joie", 1200); } };
+  const oubli = $("#r-oubli", f); if (oubli) oubli.onclick = () => { Sync.jeton = ""; store.set("jeton", ""); fermer(); };
+}
+
+/* ── évènements ────────────────────────────────────────── */
+function allerA(onglet){
+  if (onglet === ui.onglet) return;
+  ui.onglet = onglet; ui.limite = 40; Son.ouvrir(); rendre(); scrollTo({ top: 0, behavior: reduit ? "auto" : "smooth" });
+  if (onglet === "stats") M.dire(listes().envoyees.length ? "stats" : "statsVide");
+  if (onglet === "envoyees" && listes().envoyees.some(a => Date.now() - a.envoye > 7 * 864e5)) M.dire("relance");
+}
+$("#tabs").addEventListener("click", e => { const t = e.target.closest(".tab"); if (t) allerA(t.dataset.tab); });
+$("#vue").addEventListener("click", e => {
+  const b = e.target.closest("[data-besoin]"), p = e.target.closest("[data-profil]"), c = e.target.closest(".carte"), go = e.target.closest("[data-aller]");
+  if (b) { ui.besoin = b.dataset.besoin; ui.limite = 40; Son.tic(); rendre(); return; }
+  if (p) { ui.profil = p.dataset.profil; ui.limite = 40; Son.tic(); rendre(); return; }
+  if (go) { allerA(go.dataset.aller); return; }
+  if (e.target.closest("[data-plus]")) { ui.limite += 40; rendre({ calme: true }); return; }
+  if (e.target.id === "b-ecartees") { ui.ecartees = !ui.ecartees; rendre(); return; }
+  if (c && !e.target.closest("a")) ouvrirFiche(c.dataset.id);
+});
+$("#vue").addEventListener("keydown", e => { const c = e.target.closest(".carte"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); ouvrirFiche(c.dataset.id); } });
+addEventListener("keydown", e => { if (e.key !== "Escape") return; if (ouverte) fermerFiche(); else { const r = $(".reglages"); if (r && r.fermer) r.fermer(); } });
+$$(".b-son").forEach(b => b.onclick = () => { Son.actif = !Son.actif; store.set("son", Son.actif); majBoutonSon(); Son.boing(); });
+$$(".b-reglages").forEach(b => b.onclick = ouvrirReglages);
+let largeur = innerWidth; addEventListener("resize", () => { if (ui.onglet === "stats" && Math.abs(innerWidth - largeur) > 20) { largeur = innerWidth; dessinerGraph(); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && Sync.jeton) Sync.demarrer(); });
+
+majBoutonSon(); rendre(); Sync.demarrer();
+setInterval(() => { if (!ouverte) hero(); }, 6e4);
+setTimeout(() => {
+  const f = listes().avoir.filter(a => a.besoin === "freelance"), k = f.filter(a => a.pepite).length, h = new Date().getHours();
+  const absent = precedente && Date.now() - precedente > 3 * 864e5;
+  if (h >= 23 || h < 6) M.dire("nuit", { n: f.length });
+  else if (absent) M.dire("retour");
+  else if (!f.length) M.dire("rien");
+  else if (k && Math.random() < .5) M.dire("pepites", { k });
+  else M.dire(h < 12 ? "matin" : h < 18 ? "journee" : "soir", { n: f.length });
+  M.sauter(); M.humeur("joie", 1200);
+}, 900);
 }
 </script>
 </body>
