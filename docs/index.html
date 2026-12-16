@@ -553,7 +553,8 @@ function marquer(id, etat, extra = {}){
 const b64 = { enc: s => { const o = new TextEncoder().encode(s); let b = ""; for (let i = 0; i < o.length; i += 32768) b += String.fromCharCode(...o.subarray(i, i + 32768)); return btoa(b); },
               dec: s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, "")), c => c.charCodeAt(0))) };
 const Sync = {
-  jeton: store.get("jeton", ""), sha: null, minuteur: null, statut: "local",
+  jeton: store.get("jeton", ""), sha: null, minuteur: null, statut: "local", code: 0, raison: "",
+  async motif(r){ this.code = r.status; try { this.raison = (await r.json()).message || ""; } catch { this.raison = ""; } },
   url(){ return `https://api.github.com/repos/${D.depot}/contents/data/suivi.json` },
   entetes(){ return { Authorization: "Bearer " + this.jeton, Accept: "application/vnd.github+json" } },
   async lire(){
@@ -562,7 +563,7 @@ const Sync = {
       if (this.jeton) {
         const r = await fetch(this.url() + "?ref=suivi&t=" + Date.now(), { headers: this.entetes(), cache: "no-store" });
         if (r.status === 404) { this.sha = null; this.statut = "ok"; return {}; }
-        if (!r.ok) { this.statut = r.status === 401 || r.status === 403 ? "jeton" : "erreur"; return null; }
+        if (!r.ok) { this.statut = r.status === 401 || r.status === 403 ? "jeton" : "erreur"; await this.motif(r); return null; }
         const j = await r.json(); this.sha = j.sha; this.statut = "ok"; return JSON.parse(b64.dec(j.content));
       }
       const r = await fetch(`https://raw.githubusercontent.com/${D.depot}/suivi/data/suivi.json?t=${Date.now()}`, { cache: "no-store" });
@@ -577,7 +578,7 @@ const Sync = {
       message: "Suivi mis à jour depuis la page", content: b64.enc(JSON.stringify(suivi, null, 1)), branch: "suivi", ...(this.sha ? { sha: this.sha } : {}) }) }).catch(() => null);
     if (r && r.ok) { this.sha = (await r.json()).content.sha; this.statut = "ok"; }
     else if (r && (r.status === 409 || r.status === 422) && essai < 2) return this.ecrire(essai + 1);
-    else this.statut = r && (r.status === 401 || r.status === 403) ? "jeton" : "erreur";
+    else { this.statut = r && (r.status === 401 || r.status === 403) ? "jeton" : "erreur"; if (r) await this.motif(r); }
     majReglages();
   },
   async demarrer(){ const d = await this.lire(); if (d) { const avant = JSON.stringify(suivi); suivi = fusion(suivi, d); store.set("suivi", suivi); if (JSON.stringify(suivi) !== avant && !ouverte) rendre({ calme: true }); } majReglages(); }
@@ -1016,7 +1017,10 @@ function majReglages(){
   document.querySelectorAll(".b-reglages").forEach(b => b.classList.toggle("alerte", ko));
   if (ko && store.get("alerteJeton", "") !== jourLocal()) { store.set("alerteJeton", jourLocal()); setTimeout(() => M.dire("jetonKo", {}, 9000), 2500); }
   const e = $(".etat-sync"); if (!e) return;
-  e.textContent = !Sync.jeton ? "Pour l'instant, ton suivi est enregistré sur cet appareil seulement." : Sync.statut === "ok" ? "Synchronisé ✓ Téléphone et ordi partagent le même suivi." : Sync.statut === "jeton" ? "Jeton refusé ou expiré : refais-en un avec les 3 étapes ci-dessous, puis colle-le à la place de l'ancien." : "Synchro en attente (réseau ?). Elle réessaiera toute seule.";
+  e.textContent = !Sync.jeton ? "Pour l'instant, ton suivi est enregistré sur cet appareil seulement." : Sync.statut === "ok" ? "Synchronisé ✓ Téléphone et ordi partagent le même suivi." : Sync.statut === "jeton" ? (Sync.code === 403
+      ? "GitHub reconnaît le jeton mais lui interdit d'écrire. Soit il n'a pas la permission Contents (Read and write) sur veille-freelance, soit il est « sans date de fin » alors que ton compte limite les jetons à 365 jours. Refais-en un avec le lien ci-dessus, sans rien changer à part l'étape 2."
+      : "GitHub ne reconnaît pas ce jeton : mal copié, supprimé ou expiré. Refais-en un avec les 3 étapes ci-dessus, puis colle-le à la place de l'ancien.")
+      + (Sync.raison ? ` (GitHub dit : « ${Sync.raison} »)` : "") : "Synchro en attente (réseau ?). Elle réessaiera toute seule.";
 }
 function ouvrirReglages(){
   if ($(".reglages")) return;
