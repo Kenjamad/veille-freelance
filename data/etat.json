@@ -1,0 +1,19 @@
+{
+ "pannes": {
+  "Mission-freelances": 0,
+  "Codeur": 0,
+  "Graphiste.com": 0,
+  "Welcome to the Jungle": 0,
+  "HelloWork": 0,
+  "jobup.ch": 0,
+  "jobs.ch": 0
+ },
+ "conso": {
+  "2026-12": {
+   "entree": 138318,
+   "sortie": 69148,
+   "dollars": 0.048405800000000006
+  }
+ },
+ "creneaux": []
+}
