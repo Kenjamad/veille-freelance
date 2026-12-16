@@ -1,0 +1,4 @@
+[
+ "Juge le poste sur sa description, pas sur son titre : un titre « UX/UI » ou « vidéo » cachant un poste de développeur ou d'ingénieur technique = garder false.",
+ "Si l'annonceur recrute « pour le compte de », « pour un client » ou « vous rejoindrez une PME… », c'est un cabinet : annonceur \"intermediaire\"."
+]

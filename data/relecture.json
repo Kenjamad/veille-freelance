@@ -1,0 +1,84 @@
+{
+ "date": "2026-12-16T14:04:43.895381+00:00",
+ "relues": 140,
+ "bilan": "11 annonces retirées (9 doublons, un poste d'ingénieur vidéo, un poste de développeur .Net) et 3 annonceurs corrigés (2 cabinets de recrutement, 1 agence).",
+ "retirees": [
+  {
+   "titre": "UX & Service Designer Senior – Logiciel PLM (H/F)",
+   "source": "Mission-freelances",
+   "raison": "Doublon"
+  },
+  {
+   "titre": "Freelance - Senior UX & Service Designer PLM - Lille",
+   "source": "Mission-freelances",
+   "raison": "Doublon"
+  },
+  {
+   "titre": "Senior UX & Service Designer",
+   "source": "Mission-freelances",
+   "raison": "Doublon"
+  },
+  {
+   "titre": "Staff Product Designer – Spécialiste UX/UI, Économie circulaire et IA",
+   "source": "Mission-freelances",
+   "raison": "Doublon"
+  },
+  {
+   "titre": "Video Editor – Montage vidéo & contenus digitaux",
+   "source": "Mission-freelances",
+   "raison": "Doublon"
+  },
+  {
+   "titre": "Video Editor - Raise & Machina Summit - Freelance H/F",
+   "source": "HelloWork",
+   "raison": "Doublon"
+  },
+  {
+   "titre": "Freelance - Monteur Vidéo H/F",
+   "source": "HelloWork",
+   "raison": "Doublon"
+  },
+  {
+   "titre": "Directeur artistique digital – UX/UI et expériences interactives",
+   "source": "Mission-freelances",
+   "raison": "Doublon"
+  },
+  {
+   "titre": "Directeur Artistique Beauté H/F",
+   "source": "HelloWork",
+   "raison": "Doublon"
+  },
+  {
+   "titre": "Ingénieur Vidéo Genetec H/F",
+   "source": "HelloWork",
+   "raison": "Poste technique vidéo (ingénieur vidéosurveillance)"
+  },
+  {
+   "titre": "Ui - Ux Designer H/F",
+   "source": "HelloWork",
+   "raison": "Poste de développeur .Net, pas de créa"
+  }
+ ],
+ "reclassees": [
+  {
+   "titre": "Motion Designer - Monteur Vidéo - Marseille H/F",
+   "besoin": "recrutement",
+   "annonceur": "intermediaire"
+  },
+  {
+   "titre": "Designer Ux Ui H/F",
+   "besoin": "recrutement",
+   "annonceur": "intermediaire"
+  },
+  {
+   "titre": "DIRECTEUR ARTISTIQUE (H/F)",
+   "besoin": "recrutement",
+   "annonceur": "agence"
+  }
+ ],
+ "lecons": [
+  "Juge le poste sur sa description, pas sur son titre : un titre « UX/UI » ou « vidéo » cachant un poste de développeur ou d'ingénieur technique = garder false.",
+  "Si l'annonceur recrute « pour le compte de », « pour un client » ou « vous rejoindrez une PME… », c'est un cabinet : annonceur \"intermediaire\"."
+ ],
+ "cout": 0.301
+}
