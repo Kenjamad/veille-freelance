@@ -25,6 +25,8 @@ Le robot ne contacte jamais personne et ne se connecte à aucun compte, LinkedIn
    Les tournages photo et vidéo sur place ne sont gardés que s'ils sont à Toulouse et alentours (environ 1 h de route). Le montage et le motion à distance sont gardés partout.
 4. Il met à jour la page et t'envoie la notif. Les pépites passent en tête.
 
+Le lundi matin, il fait en plus une **relecture** (voir plus bas).
+
 Sans clé API, le robot fonctionne quand même : il trie alors par mots-clés seulement, sans profils, sans pépites et sans résumés.
 
 ## La page
@@ -35,6 +37,8 @@ Sans clé API, le robot fonctionne quand même : il trie alors par mots-clés se
 - **Stats** : annonces trouvées, consultées et messages envoyés, semaine par semaine, plus l'état des sources.
 
 Touche une annonce pour lire son texte sans quitter la page. « Pas pour moi » la retire de ta liste.
+
+Le bouton **LinkedIn · 24 h**, en haut, ouvre ton tour LinkedIn : une recherche de posts par métier, publiés depuis hier, dans ton propre compte. Chaque recherche faite est cochée pour la journée. Si une recherche ne donne rien sur 24 h, touche « 7 jours ». Les recherches se modifient dans `config.yml`, section 7.
 
 Gribouille, la mascotte, réagit à ce que tu fais. Le son se coupe dans la barre de gauche (ordi) ou dans Réglages (téléphone).
 
@@ -51,22 +55,32 @@ Gribouille, la mascotte, réagit à ce que tu fais. Le son se coupe dans la barr
 4. **Premier passage.** Dans l'onglet Actions, ouvre *Veille freelance* et clique sur *Run workflow*. La page se remplit en 3 à 5 minutes.
 5. **Sur la page, bouton Réglages.**
    - Ton prénom, pour le bonjour. Il reste sur ton appareil.
-   - La synchro téléphone et ordi, si tu veux retrouver tes « vu » et « envoyé » partout :
-     1. Sur GitHub, ouvre les Settings de ton compte, puis *Developer settings*, *Personal access tokens*, *Fine-grained tokens* et *Generate new token*.
-     2. Repository access : *Only select repositories*, puis ce dépôt.
-     3. Permissions : *Contents*, en *Read and write*. Expiration : 1 an.
-     4. Copie le jeton et colle-le dans Réglages, une fois sur chaque appareil.
+   - La synchro téléphone et ordi, si tu veux retrouver tes « vu » et « envoyé » partout. Sur chaque appareil :
+     1. Dans Réglages, ouvre le lien GitHub : le nom, la durée (1 an) et la permission *Contents : Read and write* sont déjà remplis.
+     2. Dans *Repository access*, choisis *Only select repositories*, puis ce dépôt.
+     3. Clique sur *Generate token*, copie le jeton et colle-le dans Réglages.
 
-   Sans jeton, ton suivi reste sur l'appareil où tu l'as fait.
+   Sans jeton, ton suivi reste sur l'appareil où tu l'as fait. Le jeton expire au bout d'un an : Réglages affiche alors « Jeton refusé », refais les 3 étapes.
 
 ## À savoir sur la confidentialité
 
 Le dépôt est public. Tout le monde peut donc lire :
 - les annonces trouvées, qui sont déjà publiques ;
 - `config.yml` ;
-- `data/suivi.json`, qui liste les annonces que tu as vues, envoyées ou écartées, avec les dates.
+- `data/suivi.json` sur la branche `suivi`, qui liste les annonces que tu as vues, envoyées ou écartées, avec les dates. Il est sur une branche à part pour que chaque clic ne republie pas la page.
 
 Ton prénom, ton jeton et tes clés n'y sont jamais.
+
+## La relecture du lundi
+
+Chaque lundi au passage de 9 h, Claude Opus, un modèle plus fort que Haiku, relit les annonces gardées dans la semaine :
+- il retire celles qui n'auraient pas dû passer et les doublons (la même mission publiée sur plusieurs sites) ;
+- il corrige les étiquettes « freelance / recrutement » et les profils ;
+- il tient une liste de 12 règles au plus, que Haiku applique ensuite. Il tient compte des annonces que tu écartes avec « Pas pour moi ».
+
+Le bilan est dans l'onglet Stats, avec les annonces retirées et les règles apprises. Les règles sont dans `data/lecons.json` : tu peux en supprimer une sur GitHub si elle ne te va pas.
+
+Pour lancer une relecture tout de suite : onglet Actions, *Veille freelance*, *Run workflow*, coche la case « Relire seulement », puis *Run workflow*. Elle ne fait pas de nouveau passage et n'envoie pas de notif.
 
 ## Changer les réglages
 
@@ -77,7 +91,10 @@ Pour changer les heures de passage, modifie `notifications.heures` dans `config.
 ## Ce que ça coûte
 
 - **GitHub :** gratuit, avec un dépôt public.
-- **Claude Haiku :** quelques centimes par mois. Le coût du mois en cours est affiché dans l'onglet Stats.
+- **Claude Haiku :** quelques dizaines de centimes par mois.
+- **La relecture du lundi :** environ 30 centimes par relecture, soit un peu plus de 1 € par mois.
+
+Le coût du mois en cours est affiché dans l'onglet Stats. Rien de tout ça ne passe par ton abonnement Claude : c'est le crédit de ta clé API.
 
 ## Si une source tombe en panne
 

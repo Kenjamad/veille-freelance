@@ -51,7 +51,41 @@ svg{display:block}
 .outil{display:flex;align-items:center;gap:12px;border:0;background:transparent;color:rgba(247,240,227,.72);padding:10px 12px;border-radius:14px;cursor:pointer;font-weight:500;text-align:left;text-decoration:none}
 .outil:hover{background:rgba(255,255,255,.06);color:#fff}
 .outil svg,.tab svg{width:20px;height:20px;flex:none}
-.main{min-width:0;padding:10px 0 90px}
+.main{min-width:0;padding:10px 0 90px;position:relative}
+.b-li{display:inline-flex;align-items:center;gap:9px;border:0;border-radius:999px;background:var(--noir);color:var(--sur-noir);font:inherit;font-weight:600;font-size:14.5px;
+  padding:6px 8px 6px 6px;cursor:pointer;transition:transform .45s var(--spring);white-space:nowrap}
+.b-li:hover{transform:translateY(-2px) rotate(-1.5deg)}
+.b-li:active{transform:scale(.93)}
+.b-li .in{width:32px;height:32px;border-radius:50%;background:var(--pervenche);color:var(--sur-pastel);display:grid;place-items:center;font-weight:800;font-size:14px;letter-spacing:-.03em}
+.b-li.a-faire .in{animation:pouls 2.4s infinite}
+.b-li .reste{min-width:24px;height:24px;border-radius:999px;background:var(--rose);color:var(--sur-pastel);font-size:12.5px;font-weight:700;display:grid;place-items:center;padding:0 7px}
+.b-li.fini .reste{background:var(--olive)}
+.b-li[hidden]{display:none !important}
+.li-bureau{position:absolute;top:22px;right:0;z-index:2}
+.li-mobile{display:none}
+@media (max-width:899px){ .li-bureau{display:none} .li-mobile{display:inline-flex;height:42px;padding:5px 6px 5px 5px;font-size:13.5px;gap:7px} }
+.tour-titre{margin:2px 0 0;font-size:27px;font-weight:600;letter-spacing:-.03em}
+.tour-intro{color:var(--ink-2);font-size:14.5px;margin:6px 0 14px;line-height:1.45}
+.tour-prog{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;margin:0 0 10px}
+.tour-points{display:flex;gap:5px}
+.tour-points i{width:14px;height:14px;border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--ink) 35%,transparent);transition:background .3s,transform .5s var(--spring)}
+.tour-points i.oui{background:var(--olive-2);border:1.5px solid var(--olive-2);transform:scale(1.1)}
+.tour-liste{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
+.tour-liste li{display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:20px;padding:10px 12px;transition:background .35s}
+.tour-liste li.fait{background:color-mix(in srgb,var(--olive) 32%,var(--surface))}
+.tour-ico{width:36px;height:36px;flex:none;transition:transform .8s var(--spring)}
+.tour-liste li:hover .tour-ico{transform:rotate(30deg) scale(1.08)}
+.tour-ico svg{width:100%;height:100%;display:block}
+.tour-nom{flex:1;min-width:0;font-weight:600;font-size:15px;display:flex;flex-direction:column;gap:1px}
+.tour-etat{font-weight:500;font-size:12.5px;color:var(--ink-2)}
+.tour-liste .btn.noir{flex:0 0 auto;padding:10px 15px;font-size:14px}
+.tour-7{font-size:13px;color:var(--ink-2);font-weight:600;text-decoration:underline dashed;text-underline-offset:3px;padding:6px 2px}
+.tour-7:hover{color:var(--ink)}
+.fiche .tour-astuces h2{font-size:17px;margin:0}
+.tour-astuces ul{margin:8px 0 0;padding-left:18px;font-size:13.5px;color:var(--ink-2);display:grid;gap:6px;line-height:1.4}
+.relecture .bilan{color:var(--ink);font-size:15px;font-weight:500;margin-top:10px}
+.relecture .srcs .ko{color:var(--ink-2);font-weight:500}
+.relecture ul.regles{margin:8px 0 0;padding-left:18px;display:grid;gap:5px;color:var(--ink-2)}
 .tete-mobile{display:none}
 
 /* ── onglets ── */
@@ -392,9 +426,11 @@ canvas.fete{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;
     <header class="tete-mobile">
       <div class="logo"><svg viewBox="0 0 100 100" id="logo-forme-m" aria-hidden="true" style="width:26px;height:26px;animation:tourne 18s linear infinite"></svg>veille</div>
       <span class="sp"></span>
+      <button class="b-li li-mobile" aria-label="LinkedIn à la main, posts des dernières 24 heures"><span class="in" aria-hidden="true">in</span><span class="lbl-li">24 h</span><span class="reste" aria-hidden="true"></span></button>
       <button class="rond b-son" aria-label="Son"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4v-5Z"/><path class="onde" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" stroke-linecap="round"/></svg></button>
       <button class="rond b-reglages" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke-linecap="round"/></svg></button>
     </header>
+    <button class="b-li li-bureau" aria-label="LinkedIn à la main, posts des dernières 24 heures"><span class="in" aria-hidden="true">in</span><span class="lbl-li">LinkedIn · 24 h</span><span class="reste" aria-hidden="true"></span></button>
     <section class="hero" id="hero"></section>
     <div id="vue"></div>
   </main>
@@ -512,12 +548,12 @@ const Sync = {
     if (!D.depot) return null;
     try {
       if (this.jeton) {
-        const r = await fetch(this.url() + "?ref=main&t=" + Date.now(), { headers: this.entetes(), cache: "no-store" });
+        const r = await fetch(this.url() + "?ref=suivi&t=" + Date.now(), { headers: this.entetes(), cache: "no-store" });
         if (r.status === 404) { this.sha = null; this.statut = "ok"; return {}; }
         if (!r.ok) { this.statut = r.status === 401 || r.status === 403 ? "jeton" : "erreur"; return null; }
         const j = await r.json(); this.sha = j.sha; this.statut = "ok"; return JSON.parse(b64.dec(j.content));
       }
-      const r = await fetch(`https://raw.githubusercontent.com/${D.depot}/main/data/suivi.json?t=${Date.now()}`, { cache: "no-store" });
+      const r = await fetch(`https://raw.githubusercontent.com/${D.depot}/suivi/data/suivi.json?t=${Date.now()}`, { cache: "no-store" });
       return r.ok ? await r.json() : null;
     } catch { this.statut = this.jeton ? "erreur" : "local"; return null; }
   },
@@ -526,7 +562,7 @@ const Sync = {
     const distant = await this.lire(); if (distant === null) { majReglages(); return; }
     suivi = fusion(distant, suivi); store.set("suivi", suivi);
     const r = await fetch(this.url(), { method: "PUT", headers: this.entetes(), body: JSON.stringify({
-      message: "Suivi mis à jour depuis la page", content: b64.enc(JSON.stringify(suivi, null, 1)), branch: "main", ...(this.sha ? { sha: this.sha } : {}) }) }).catch(() => null);
+      message: "Suivi mis à jour depuis la page", content: b64.enc(JSON.stringify(suivi, null, 1)), branch: "suivi", ...(this.sha ? { sha: this.sha } : {}) }) }).catch(() => null);
     if (r && r.ok) { this.sha = (await r.json()).content.sha; this.statut = "ok"; }
     else if (r && (r.status === 409 || r.status === 422) && essai < 2) return this.ecrire(essai + 1);
     else this.statut = r && (r.status === 401 || r.status === 403) ? "jeton" : "erreur";
@@ -603,6 +639,7 @@ const PAROLES = {
   envoi3: ["Trois aujourd'hui ?! Je fais une petite danse, ne regarde pas.", "Trois messages. On appelle ça une lancée."],
   envoi5: ["Cinq messages aujourd'hui. Tu es une machine. Une machine très élégante.", "Cinq ! Je n'ai pas assez de pattes pour applaudir."],
   palier: ["<b>{t} messages</b> depuis le début. J'ai envie de pleurer (de joie).", "<b>{t} messages</b> au compteur ! On encadre ça ?"],
+  tourFini: ["Tour LinkedIn bouclé ! Tu as fait le tour du quartier en 5 minutes.", "Toutes les recherches faites. LinkedIn n'a plus de secret pour toi aujourd'hui.", "Tour terminé{p}. Je te garde une place au chaud pour demain."],
   ecarter: ["Pas pour toi ? Hop. On ne regrette rien.", "Bien vu. On garde ton énergie pour les bonnes.", "Ouste ! Suivante."],
   toutVu: ["Plus rien à voir ! Je vais m'allonger sur ton clavier.", "Zéro annonce en attente. Respect.", "Tout traité. Tu peux aller créer tranquille."],
   relance: ["Certains attendent de tes nouvelles depuis une semaine. Une petite relance ? Je crois en toi."],
@@ -735,8 +772,6 @@ function passagesHTML(){
 }
 function coteHTML(){
   return `<aside class="cote">${passagesHTML()}
-    <section class="boite"><h2>LinkedIn · 24 h</h2><p>Les posts « cherche un freelance » publiés depuis hier, dans ton LinkedIn. Un clic par métier.</p>
-      <div class="liens">${(D.linkedin || []).map(l => `<a class="lien-p" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.nom)} ↗</a>`).join("")}</div></section>
     <section class="boite"><h2>Malt</h2><p>Les projets Malt arrivent dans ton espace : garde tes notifs Malt actives et ta dispo à jour.</p>
       <div class="liens"><a class="lien-p" href="https://www.malt.fr/" target="_blank" rel="noopener">Ouvrir Malt ↗</a></div></section>
   </aside>`;
@@ -888,6 +923,18 @@ function donneesStats(){
   return { semaines, p30, f30, v30, e30 };
 }
 const SERIES = [["publiees", "Annonces trouvées", "--s1"], ["vues", "Consultées", "--s2"], ["envoyees", "Messages envoyés", "--s3"]];
+function relectureHTML(){
+  const R = D.relecture;
+  if (!R) return `<section class="boite sable relecture" style="margin-top:14px"><h2>Relecture du lundi</h2><p>Chaque lundi matin, Claude relit les annonces de la semaine : il retire les erreurs et les doublons, et apprend à Haiku ce que tu écartes avec « Pas pour moi ». La première relecture arrive bientôt.</p></section>`;
+  const ret = R.retirees || [], vis = ret.slice(0, 8), li = a => `<li><span>${esc(a.titre)}</span><span class="ko">${esc(a.raison)}</span></li>`;
+  return `<section class="boite sable relecture" style="margin-top:14px"><h2>Relecture du lundi</h2>
+    <p>${ilya(R.date)} · ${R.relues} annonce${pl(R.relues)} relue${pl(R.relues)} par Claude · ≈ ${Number(R.cout || 0).toLocaleString("fr-FR")} $</p>
+    <p class="bilan">${esc(R.bilan || "")}</p>
+    ${ret.length ? `<ul class="srcs">${vis.map(li).join("")}</ul>${ret.length > vis.length ? `<details class="tableau"><summary>Et ${ret.length - vis.length} autre${pl(ret.length - vis.length)}</summary><ul class="srcs">${ret.slice(8).map(li).join("")}</ul></details>` : ""}` : ""}
+    ${(R.reclassees || []).length ? `<p>${R.reclassees.length} annonce${pl(R.reclassees.length)} reclassée${pl(R.reclassees.length)} (freelance ou recrutement, profil).</p>` : ""}
+    ${(R.lecons || []).length ? `<details class="tableau"><summary>Ce que Haiku a appris (${R.lecons.length} règle${pl(R.lecons.length)})</summary><ul class="regles">${R.lecons.map(l => `<li>${esc(l)}</li>`).join("")}</ul></details>` : ""}
+  </section>`;
+}
 function statsHTML(){
   const s = stats = donneesStats(), taux = s.f30 ? Math.round(s.e30 / s.f30 * 100) : 0;
   const j = semaineCourante(), auj = new Date(); auj.setHours(0,0,0,0);
@@ -907,7 +954,8 @@ function statsHTML(){
       <div class="legende">${SERIES.map(([, n, c]) => `<span><i style="background:var(${c})"></i>${n}</span>`).join("")}</div>
       <div id="graph"></div>
       <details class="tableau"><summary>Voir les chiffres</summary><table><thead><tr><th>Semaine</th><th>Trouvées</th><th>Consultées</th><th>Envoyées</th></tr></thead><tbody>${lignes}</tbody></table></details>
-    </section>`;
+    </section>
+    ${relectureHTML()}`;
 }
 function dessinerGraph(){
   const box = $("#graph"); if (!box || !stats) return; const s = stats;
@@ -944,6 +992,12 @@ function dessinerGraph(){
 }
 
 /* ── réglages ──────────────────────────────────────────── */
+function lienJeton(){
+  const appareil = /Android|iPhone|iPad/i.test(navigator.userAgent) ? "téléphone" : "ordi", q = new URLSearchParams({
+    name: "Veille freelance - " + appareil, description: "Synchro du suivi de la page de veille (vu, envoyé) entre téléphone et ordi.",
+    target_name: (D.depot || "").split("/")[0], expires_in: "366", contents: "write" });
+  return "https://github.com/settings/personal-access-tokens/new?" + q;
+}
 function majReglages(){
   const e = $(".etat-sync"); if (!e) return;
   e.textContent = !Sync.jeton ? "Pour l'instant, ton suivi est enregistré sur cet appareil seulement." : Sync.statut === "ok" ? "Synchronisé ✓ Téléphone et ordi partagent le même suivi." : Sync.statut === "jeton" ? "Jeton refusé : vérifie-le, ou crées-en un nouveau." : "Synchro en attente (réseau ?). Elle réessaiera toute seule.";
@@ -958,10 +1012,10 @@ function ouvrirReglages(){
       <label for="r-prenom">Comment Gribouille doit t'appeler ?</label>
       <input type="text" id="r-prenom" placeholder="Ton prénom" value="${esc(prenom())}" autocomplete="given-name">
       <label for="r-jeton">Synchroniser téléphone et ordi</label>
-      <ol><li>Sur GitHub, <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">crée un jeton « fine-grained »</a>.</li>
-        <li>Repository access : <i>Only select repositories</i> → <b>${esc(D.depot || "veille-freelance")}</b>.</li>
-        <li>Permissions → Repository permissions → <b>Contents : Read and write</b>. Expiration : 1 an.</li>
-        <li>Copie le jeton et colle-le ici, une fois sur chaque appareil.</li></ol>
+      <ol><li><a href="${lienJeton()}" target="_blank" rel="noopener">Ouvre ce lien GitHub</a> : le nom, la durée (1 an) et la permission sont déjà remplis.</li>
+        <li>Dans <i>Repository access</i>, choisis <i>Only select repositories</i>, puis <b>${esc((D.depot || "veille-freelance").split("/").pop())}</b>.</li>
+        <li>Tout en bas, clique sur <i>Generate token</i>. Copie le jeton et colle-le ici.</li></ol>
+      <p style="font-size:13px;color:var(--ink-2);margin:-4px 0 10px">À faire une fois sur le téléphone et une fois sur l'ordi : un jeton par appareil.</p>
       <input type="password" id="r-jeton" placeholder="github_pat_…" value="${esc(Sync.jeton)}" autocomplete="off">
       <div class="liens"><button class="btn noir" id="r-ok" style="flex:0 0 auto">Enregistrer</button>${Sync.jeton ? '<button class="btn texte-seul" id="r-oubli">Oublier le jeton</button>' : ""}</div>
       <div class="etat-sync"></div>
@@ -975,6 +1029,51 @@ function ouvrirReglages(){
   $("#r-prenom", f).oninput = e => store.set("prenom", e.target.value.trim());
   $("#r-ok", f).onclick = async () => { Sync.jeton = $("#r-jeton", f).value.trim(); store.set("jeton", Sync.jeton); $(".etat-sync", f).textContent = "Vérification…"; await Sync.demarrer(); if (Sync.statut === "ok") { Sync.ecrire(); M.dire("caresse"); M.humeur("joie", 1200); } };
   const oubli = $("#r-oubli", f); if (oubli) oubli.onclick = () => { Sync.jeton = ""; store.set("jeton", ""); fermer(); };
+}
+
+/* ── tour LinkedIn ─────────────────────────────────────── */
+const jourLocal = () => new Date().toLocaleDateString("sv");
+function tour(){ const t = store.get("linkedin", null); return t && t.jour === jourLocal() ? t : { jour: jourLocal(), faits: {} }; }
+function majLinkedin(){
+  const L = D.linkedin || [], t = tour(), n = L.filter(l => t.faits[l.nom]).length;
+  $$(".b-li").forEach(b => { b.hidden = !L.length; b.classList.toggle("fini", n === L.length); b.classList.toggle("a-faire", n === 0);
+    $(".reste", b).textContent = n === L.length ? "✓" : L.length - n; });
+  const f = $(".tour"); if (!f) return;
+  $(".tour-n", f).textContent = n === L.length ? "Tour terminé ✓" : `${n} sur ${L.length} aujourd'hui`;
+  $(".tour-points", f).innerHTML = L.map(l => `<i class="${t.faits[l.nom] ? "oui" : ""}"></i>`).join("");
+  $$(".tour-liste li", f).forEach(li => { const h = t.faits[li.dataset.nom]; li.classList.toggle("fait", !!h); $(".tour-etat", li).textContent = h ? "fait à " + h : ""; });
+}
+function ouvrirLinkedin(){
+  if ($(".reglages")) return;
+  const L = D.linkedin || [], formes = [["coeur", "--rose-2"], ["etoile", "--jaune-2"], ["fleur", "--pervenche-2"], ["goutte", "--olive-2"]];
+  const voile = document.createElement("div"); voile.className = "voile";
+  const f = document.createElement("section"); f.className = "fiche reglages tour"; f.setAttribute("role", "dialog"); f.setAttribute("aria-label", "LinkedIn à la main");
+  f.innerHTML = `<div class="prise"><div class="poignee"></div><div class="fiche-barre"><button class="rond x" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span class="src">LinkedIn à la main</span><span style="width:42px"></span></div></div>
+    <div class="fiche-defile">
+      <h2 class="tour-titre">Ton tour LinkedIn</h2>
+      <p class="tour-intro">Les posts publiés depuis hier par des gens qui cherchent un freelance. Ouvre chaque recherche, fais défiler une minute et garde ceux qui t'intéressent. Environ 5 minutes en tout.</p>
+      <div class="tour-prog"><span class="tour-n"></span><span class="tour-points"></span></div>
+      <ul class="tour-liste">${L.map((l, i) => `<li data-nom="${esc(l.nom)}"><span class="tour-ico">${forme(...formes[i % 4])}</span><span class="tour-nom">${esc(l.nom)}<small class="tour-etat"></small></span>
+        <a class="btn noir" href="${esc(l.url)}" target="_blank" rel="noopener">24 h ↗</a>${l.url7 ? `<a class="tour-7" href="${esc(l.url7)}" target="_blank" rel="noopener">7 jours</a>` : ""}</li>`).join("")}</ul>
+      <section class="boite sable tour-astuces"><h2>Astuces</h2><ul>
+        <li>Rien sur 24 h ? Touche <b>7 jours</b>.</li>
+        <li>Un post qui t'intéresse : réponds dans la journée, en commentaire ou en message privé.</li>
+        <li>Des freelances qui se proposent passeront dans les résultats : LinkedIn ne fait pas la différence, saute-les.</li>
+        <li>Pas besoin des offres d'emploi LinkedIn : le robot les récupère déjà via Mission-freelances.</li></ul></section>
+    </div>`;
+  document.body.append(voile, f); document.body.style.overflow = "hidden"; document.body.classList.add("voile-ouvert");
+  requestAnimationFrame(() => { voile.classList.add("ouvert"); f.classList.add("ouvert"); });
+  const finiAvant = Object.keys(tour().faits).length >= L.length;
+  const fermer = () => { f.classList.remove("ouvert"); voile.classList.remove("ouvert"); document.body.style.overflow = ""; document.body.classList.remove("voile-ouvert"); setTimeout(() => { f.remove(); voile.remove(); }, 480);
+    if (!finiAvant && L.every(l => tour().faits[l.nom])) { M.dire("tourFini"); M.humeur("joie", 2000); M.sauter(); M.coeurs(5); } };
+  f.fermer = fermer; voile.onclick = fermer; $(".x", f).onclick = fermer;
+  $(".tour-liste", f).addEventListener("click", e => {
+    const a = e.target.closest("a"); if (!a) return;
+    const nom = a.closest("li").dataset.nom, t = tour(), neuf = !t.faits[nom];
+    t.faits[nom] = new Date().toTimeString().slice(0, 5); store.set("linkedin", t); majLinkedin();
+    if (neuf && L.every(l => t.faits[l.nom])) { Son.fete(); const r = a.getBoundingClientRect(); confettis(r.left + r.width / 2, r.top + r.height / 2); } else Son.tic();
+  });
+  majLinkedin(); Son.ouvrir();
 }
 
 /* ── évènements ────────────────────────────────────────── */
@@ -998,10 +1097,11 @@ $("#vue").addEventListener("keydown", e => { const c = e.target.closest(".carte"
 addEventListener("keydown", e => { if (e.key !== "Escape") return; if (ouverte) fermerFiche(); else { const r = $(".reglages"); if (r && r.fermer) r.fermer(); } });
 $$(".b-son").forEach(b => b.onclick = () => { Son.actif = !Son.actif; store.set("son", Son.actif); majBoutonSon(); Son.boing(); });
 $$(".b-reglages").forEach(b => b.onclick = ouvrirReglages);
+$$(".b-li").forEach(b => b.onclick = ouvrirLinkedin);
 let largeur = innerWidth; addEventListener("resize", () => { if (ui.onglet === "stats" && Math.abs(innerWidth - largeur) > 20) { largeur = innerWidth; dessinerGraph(); } });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && Sync.jeton) Sync.demarrer(); });
 
-majBoutonSon(); rendre(); Sync.demarrer();
+majBoutonSon(); majLinkedin(); rendre(); Sync.demarrer();
 setInterval(() => { if (!ouverte) hero(); }, 6e4);
 setTimeout(() => {
   const f = listes().avoir.filter(a => a.besoin === "freelance"), k = f.filter(a => a.pepite).length, h = new Date().getHours();

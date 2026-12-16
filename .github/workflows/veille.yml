@@ -7,6 +7,11 @@ on:
     # GitHub peut décaler un lancement de quelques minutes.
     - cron: "3 7,8,15,16 * * *"
   workflow_dispatch: # bouton « Run workflow » pour lancer un passage à la main
+    inputs:
+      relecture:
+        description: "Relire seulement le tri des annonces déjà trouvées (sans nouveau passage ni notif)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -35,6 +40,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           EVENEMENT: ${{ github.event_name }}
+          RELECTURE: ${{ inputs.relecture && '1' || '' }}
           PAGE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
 
       - name: Enregistrer les résultats
@@ -44,6 +50,6 @@ jobs:
           git add docs data
           git diff --cached --quiet && exit 0
           git commit -m "Veille du $(date -u +'%d/%m %H:%M') UTC"
-          # le suivi (vu / message envoyé) peut avoir été enregistré depuis la page entre-temps
+          # config.yml a pu être modifié sur GitHub pendant le passage
           git pull --rebase --autostash
           git push

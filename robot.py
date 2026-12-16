@@ -29,6 +29,8 @@ PAGE_URL = os.environ.get("PAGE_URL", "")
 MODELE = "claude-haiku-5-5"
 PROBLEME_CLE = []  # rempli par trier() si la clé API ne marche plus
 PRIX_ENTREE, PRIX_SORTIE = 0.10, 0.50  # $ par million de tokens (Haiku 5.5)
+RELECTEUR = "claude-opus-5-5"  # modèle plus fort pour la relecture du lundi
+PRIX_RELECTEUR = (4.0, 20.0)  # $ par million de tokens (Opus 5.5)
 
 SESSION = requests.Session()
 SESSION.headers.update({
@@ -399,6 +401,13 @@ Pour chaque annonce, renvoie :
 Réponds pour chaque annonce reçue, avec son id exact."""
 
 
+def consigne_avec_lecons():
+    lecons = lire_json(DATA / "lecons.json", [])
+    if not lecons:
+        return consigne()
+    return consigne() + "\n\nRègles tirées des relectures précédentes, à appliquer en priorité :\n" + "\n".join(f"- {l}" for l in lecons)
+
+
 CHAMPS = {
     "garder": {"type": "boolean"},
     "besoin": {"type": "string", "enum": ["freelance", "recrutement"]},
@@ -447,7 +456,7 @@ def trier(annonces, conso):
         return False
     import anthropic
     client = anthropic.Anthropic(api_key=cle)
-    systeme, actif = consigne(), True
+    systeme, actif = consigne_avec_lecons(), True
     for i in range(0, len(annonces), 15):
         lot = annonces[i:i + 15]
         envoi = [dict(id=a["id"], source=a["source"] + (f" (via {a['via']})" if a.get("via") else ""),
@@ -494,6 +503,117 @@ def trier(annonces, conso):
                 tri_de_secours(a)
             break
     return actif
+
+
+# ── Relecture du lundi ──────────────────────────────────────────────────────
+# Un modèle plus fort relit les annonces gardées dans la semaine : il retire les erreurs
+# et les doublons, corrige les étiquettes et tient une courte liste de règles que Haiku
+# applique ensuite (data/lecons.json). Coût : de l'ordre de 1 € par mois.
+
+PROFILS = ["agence", "startup", "entreprise", "intermediaire", "particulier", "inconnu"]
+SCHEMA_RELECTURE = {
+    "type": "object", "additionalProperties": False,
+    "required": ["retirer", "reclasser", "lecons", "bilan"],
+    "properties": {
+        "retirer": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["id", "raison"],
+                    "properties": {"id": {"type": "string"}, "raison": {"type": "string"}}}},
+        "reclasser": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["id", "besoin", "annonceur"],
+                      "properties": {"id": {"type": "string"},
+                                     "besoin": {"type": "string", "enum": ["freelance", "recrutement"]},
+                                     "annonceur": {"type": "string", "enum": PROFILS}}}},
+        "lecons": {"type": "array", "items": {"type": "string"}},
+        "bilan": {"type": "string"},
+    },
+}
+
+
+def consigne_relecture():
+    return f"""Tu relis le travail d'un trieur automatique, un modèle plus petit que toi. Voici la consigne qu'il reçoit :
+
+<consigne_du_trieur>
+{consigne()}
+</consigne_du_trieur>
+
+Tu reçois les annonces qu'il a gardées ces 7 derniers jours avec son classement, les règles qu'il applique déjà en plus de sa consigne, et ce qu'Hugo a fait de chaque annonce (champ hugo : "pas pour moi", "message envoyé", "ouverte" ou vide).
+
+Renvoie :
+- retirer : les annonces qui n'auraient pas dû être gardées d'après la consigne, et les doublons (la même mission publiée plusieurs fois, sur une ou plusieurs sources : garde la version la plus complète et retire les autres avec la raison "Doublon"). raison : 50 caractères maximum. Dans le doute, garde l'annonce. Ne retire jamais une annonce où Hugo a envoyé un message.
+- reclasser : les annonces gardées dont besoin ou annonceur est faux, avec les deux bonnes valeurs.
+- lecons : la liste complète des règles à donner au trieur pour la suite, 12 au maximum, 150 caractères maximum chacune. Pars des règles actuelles : garde celles qui restent utiles, fusionne ou reformule si besoin. Ajoute une règle seulement si elle corrige une erreur que tu as vue au moins deux fois, ou un type d'annonce qu'Hugo a écarté plusieurs fois avec « pas pour moi ». Des règles générales, pas des annonces précises, et rien que la consigne dise déjà.
+- bilan : une phrase en français pour Hugo, 160 caractères maximum, qui dit ce que tu as corrigé. S'il n'y avait rien à corriger, dis-le."""
+
+
+def lire_suivi():
+    depot = os.environ.get("GITHUB_REPOSITORY", "")
+    if not depot:
+        return {}
+    try:
+        r = requests.get(f"https://raw.githubusercontent.com/{depot}/suivi/data/suivi.json", timeout=20)
+        return r.json() if r.ok else {}
+    except (requests.RequestException, ValueError):
+        return {}
+
+
+def relire(affichees, conso_mois):
+    """Relit les annonces de la semaine. Renvoie la liste corrigée, ou None si la relecture n'a pas pu se faire."""
+    cle = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+    if not cle:
+        return None
+    semaine = (MAINTENANT - dt.timedelta(days=7)).isoformat()
+    a_relire = [a for a in affichees if a.get("vue_le", a["date"]) >= semaine][:250]
+    if not a_relire:
+        return None
+    suivi = lire_suivi()
+    noms = {"ecarte": "pas pour moi", "envoye": "message envoyé", "vu": "ouverte"}
+    envoi = dict(
+        regles_actuelles=lire_json(DATA / "lecons.json", []),
+        annonces=[dict(id=a["id"], titre=a["titre"], annonceur_nom=a.get("entreprise", ""), lieu=a.get("lieu", ""),
+                       contrat=a.get("contrat", ""), budget=a.get("budget", ""), source=a["source"],
+                       besoin=a.get("besoin", ""), annonceur=a.get("annonceur", ""), pepite=a.get("pepite", False),
+                       resume=a.get("resume", ""), texte=nettoyer(a.get("texte", ""), 350),
+                       hugo=noms.get((suivi.get(a["id"]) or {}).get("etat"), ""))
+                  for a in a_relire])
+    import anthropic
+    client = anthropic.Anthropic(api_key=cle, timeout=600, max_retries=2)
+    try:
+        rep = client.beta.messages.create(
+            model=RELECTEUR, max_tokens=16000, system=consigne_relecture(),
+            betas=["server-side-fallback-2026-07-01"], fallbacks="default",
+            output_config={"effort": "medium", "format": {"type": "json_schema", "schema": SCHEMA_RELECTURE}},
+            messages=[{"role": "user", "content": json.dumps(envoi, ensure_ascii=False)}],
+        )
+    except anthropic.APIError as e:
+        log(f"Relecture impossible ({type(e).__name__}: {e})")
+        return None
+    dollars = (rep.usage.input_tokens * PRIX_RELECTEUR[0] + rep.usage.output_tokens * PRIX_RELECTEUR[1]) / 1e6
+    conso_mois["relecture"] = conso_mois.get("relecture", 0.0) + dollars
+    log(f"Relecture : {rep.usage.input_tokens} tokens lus, {rep.usage.output_tokens} écrits, {dollars:.2f} $")
+    if rep.stop_reason != "end_turn":
+        log(f"Relecture incomplète ({rep.stop_reason}) : rien n'est changé.")
+        return None
+    try:
+        verdict = json.loads(next(b.text for b in rep.content if b.type == "text"))
+    except (StopIteration, json.JSONDecodeError):
+        log("Relecture illisible : rien n'est changé.")
+        return None
+
+    par_id = {a["id"]: a for a in a_relire}
+    protegees = {i for i, v in suivi.items() if (v or {}).get("etat") == "envoye"}
+    retirees = {r["id"]: r["raison"][:60] for r in verdict["retirer"] if r["id"] in par_id and r["id"] not in protegees}
+    reclassees = []
+    for r in verdict["reclasser"]:
+        a = par_id.get(r["id"])
+        if a and r["id"] not in retirees and (a.get("besoin"), a.get("annonceur")) != (r["besoin"], r["annonceur"]):
+            a["besoin"], a["annonceur"] = r["besoin"], r["annonceur"]
+            reclassees.append(dict(titre=a["titre"], besoin=r["besoin"], annonceur=r["annonceur"]))
+    lecons = [l.strip()[:200] for l in verdict["lecons"] if l.strip()][:12]
+    ecrire_json(DATA / "lecons.json", lecons)
+    ecrire_json(DATA / "relecture.json", dict(
+        date=MAINTENANT.isoformat(), relues=len(a_relire), bilan=verdict["bilan"].strip()[:240],
+        retirees=[dict(titre=par_id[i]["titre"], source=par_id[i]["source"], raison=r) for i, r in retirees.items()],
+        reclassees=reclassees, lecons=lecons, cout=round(dollars, 3)))
+    log(f"Relecture : {len(retirees)} retirées, {len(reclassees)} reclassées, {len(lecons)} règles.")
+    return [a for a in affichees if a["id"] not in retirees]
 
 
 # ── Créneaux 9 h / 17 h ─────────────────────────────────────────────────────
@@ -557,15 +677,17 @@ def notifier_nouveautes(nouvelles, premier_passage):
 # ── Page ────────────────────────────────────────────────────────────────────
 
 def liens_linkedin():
-    base = "https://www.linkedin.com/search/results/content/?keywords={}&datePosted=%22past-24h%22&sortBy=%22date_posted%22"
-    return [dict(nom=nom, url=base.format(quote(requete))) for nom, requete in (CONFIG.get("linkedin") or {}).items()]
+    base = "https://www.linkedin.com/search/results/content/?keywords={}&datePosted=%22{}%22&sortBy=%22date_posted%22"
+    return [dict(nom=nom, url=base.format(quote(requete), "past-24h"), url7=base.format(quote(requete), "past-week"))
+            for nom, requete in (CONFIG.get("linkedin") or {}).items()]
 
 
 def ecrire_page(annonces, sources, stats, conso_mois, tri_actif):
     page = CONFIG.get("page") or {}
     donnees = dict(
         maj=MAINTENANT.isoformat(), annonces=annonces, sources=sources, linkedin=liens_linkedin(),
-        tri_actif=tri_actif, cout_mois=round(conso_mois.get("dollars", 0), 3), stats=stats,
+        tri_actif=tri_actif, cout_mois=round(conso_mois.get("dollars", 0) + conso_mois.get("relecture", 0), 3), stats=stats,
+        relecture=lire_json(DATA / "relecture.json", None),
         depot=os.environ.get("GITHUB_REPOSITORY", ""), jours=int(page.get("jours_affiches", 14)),
         prenom=str(page.get("prenom") or "").strip(),
         heures=(CONFIG.get("notifications") or {}).get("heures", [9, 17]),
@@ -588,12 +710,37 @@ def ecrire_json(chemin, valeur):
     chemin.write_text(json.dumps(valeur, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
+def relecture_seule(etat):
+    """Lancée à la main : relit les annonces déjà trouvées, sans nouveau passage ni notif."""
+    affichees = lire_json(DATA / "annonces.json", [])
+    mois = MAINTENANT.strftime("%Y-%m")
+    conso_mois = etat["conso"].setdefault(mois, {"entree": 0, "sortie": 0, "dollars": 0.0})
+    corrigees = relire(affichees, conso_mois)
+    if corrigees is None:
+        log("Relecture : rien n'a changé.")
+        return
+    sources = etat.get("sources")
+    if sources is None:  # pas encore enregistrées : on reprend celles de la page actuelle
+        try:
+            html = (DOCS / "index.html").read_text(encoding="utf-8")
+            sources = json.JSONDecoder().raw_decode(html, html.index("const D = ") + 10)[0].get("sources", [])
+        except (FileNotFoundError, ValueError):
+            sources = []
+    ecrire_json(DATA / "annonces.json", corrigees)
+    ecrire_json(DATA / "etat.json", etat)
+    ecrire_page(corrigees, sources, lire_json(DATA / "stats.json", {}), conso_mois,
+                bool(os.environ.get("ANTHROPIC_API_KEY", "").strip()))
+
+
 def main():
     DATA.mkdir(exist_ok=True)
     DOCS.mkdir(exist_ok=True)
     etat = lire_json(DATA / "etat.json", {})
     for cle, defaut in (("pannes", {}), ("conso", {}), ("creneaux", [])):
         etat.setdefault(cle, defaut)
+    if os.environ.get("RELECTURE") == "1":
+        relecture_seule(etat)
+        return
     force = os.environ.get("EVENEMENT", "") in ("workflow_dispatch", "") or "--force" in sys.argv
     creneau = creneau_du_moment(etat)
     if not force and creneau is None:
@@ -701,6 +848,17 @@ def main():
     stats = {k: v for k, v in sorted(stats.items()) if k >= un_an}
     if creneau:
         etat["creneaux"] = (etat["creneaux"] + [creneau])[-20:]
+    etat["sources"] = sources
+
+    local = MAINTENANT.astimezone(ZoneInfo("Europe/Paris"))
+    semaine = f"{local.isocalendar().year}-S{local.isocalendar().week:02d}"
+    premiere_heure = ((CONFIG.get("notifications") or {}).get("heures") or [9])[0]
+    lundi_matin = bool(creneau) and creneau.endswith(f"-{premiere_heure}") and local.weekday() == 0
+    if lundi_matin and etat.get("relecture") != semaine:
+        etat["relecture"] = semaine
+        corrigees = relire(affichees, conso_mois)
+        if corrigees is not None:
+            affichees = corrigees
 
     ecrire_json(DATA / "vues.json", vues)
     ecrire_json(DATA / "annonces.json", affichees)

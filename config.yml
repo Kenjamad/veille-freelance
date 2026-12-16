@@ -293,12 +293,14 @@ page:
   # ton prénom pour les messages de la mascotte (laisser vide = « toi »)
   prenom: ""
 
-# ── 7. LINKEDIN (boutons sur la page, recherche des 24 dernières heures) ──
-# Ces recherches s'ouvrent dans ton LinkedIn, connecté avec ton compte.
-# Le robot ne va jamais sur LinkedIn lui-même.
+# ── 7. LINKEDIN (bouton « LinkedIn » en haut de la page) ─────────────────
+# Chaque ligne = une recherche de posts LinkedIn, ouverte dans ton compte,
+# triée par date, sur 24 h (ou 7 jours). Le robot ne va jamais sur LinkedIn.
+# Garde des recherches courtes : avec des recherches plus longues, LinkedIn affichait « Aucun résultat ».
 linkedin:
-  DA / Branding: (freelance OR free OR indépendant) AND ("directeur artistique" OR "directrice artistique" OR graphiste OR branding OR "identité visuelle") AND (recherche OR recherchons OR cherche OR besoin) NOT ("je suis disponible" OR "open to work")
-  Social Ads: (freelance OR free) AND ("social ads" OR "créas" OR "meta ads" OR "créatives publicitaires") AND (recherche OR recherchons OR cherche OR besoin) NOT ("je suis disponible" OR "open to work")
-  UI/UX & Web: (freelance OR free) AND ("UI designer" OR "UX designer" OR webdesigner OR "web designer" OR "landing page" OR figma) AND (recherche OR recherchons OR cherche OR besoin) NOT ("je suis disponible" OR "open to work")
-  Vidéo / Motion: (freelance OR free) AND ("motion designer" OR monteur OR monteuse OR vidéaste OR "montage vidéo" OR tournage) AND (recherche OR recherchons OR cherche OR besoin) NOT ("je suis disponible" OR "open to work")
-  Photo: (freelance OR free) AND (photographe OR shooting OR "photo produit" OR packshot) AND (recherche OR recherchons OR cherche OR besoin) NOT ("je suis disponible" OR "open to work")
+  DA / Graphisme: (recherche OR recherchons OR cherche) AND freelance AND (graphiste OR "directeur artistique" OR "directrice artistique")
+  Branding / Logo: (recherche OR recherchons OR cherche) AND freelance AND ("identité visuelle" OR logo OR branding)
+  Social Ads: (recherche OR recherchons OR cherche) AND freelance AND ("social ads" OR créas OR "meta ads")
+  UI/UX & Web: (recherche OR recherchons OR cherche) AND freelance AND ("UI designer" OR "UX designer" OR webdesigner)
+  Vidéo / Motion: (recherche OR recherchons OR cherche) AND freelance AND ("motion designer" OR "monteur vidéo" OR "monteuse vidéo")
+  Shooting à Toulouse: (recherche OR recherchons OR cherche) AND Toulouse AND (photographe OR vidéaste OR shooting)
