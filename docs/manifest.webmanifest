@@ -1,0 +1,9 @@
+{
+  "name": "Veille freelance",
+  "short_name": "Veille",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F4F2EE",
+  "theme_color": "#141413",
+  "icons": [{ "src": "icone.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+}

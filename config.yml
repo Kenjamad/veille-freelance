@@ -1,0 +1,293 @@
+# ─────────────────────────────────────────────────────────────
+#  RÉGLAGES DU ROBOT DE VEILLE
+#  Tu peux modifier ce fichier directement sur GitHub (icône crayon).
+#  Règle d'écriture : une ligne = un terme, précédé de "- ".
+# ─────────────────────────────────────────────────────────────
+
+# ── 1. MOTS-CLÉS PAR COMPÉTENCE ──────────────────────────────
+# Pas besoin des accents, des majuscules, du féminin ni du pluriel :
+# "directeur artistique" attrape aussi "Directrice Artistique" et
+# "directeurs artistiques". Les tirets et slashs comptent comme des espaces
+# ("ui/ux" = "ui ux" = "UI-UX").
+# Exception : un sigle court écrit EN MAJUSCULES (DA, KV, PAO) n'est
+# cherché qu'en majuscules, pour ne pas attraper "da" dans "da Silva".
+
+competences:
+
+  Branding:
+    # Direction artistique
+    - DA
+    - D.A.
+    - directeur artistique
+    - direction artistique
+    - art director
+    - art direction
+    - directeur de creation
+    - creative director
+    - directeur creatif
+    # Identité / marque
+    - logo
+    - logotype
+    - identite visuelle
+    - identite graphique
+    - identite de marque
+    - brand identity
+    - branding
+    - rebranding
+    - refonte de marque
+    - refonte identite
+    - plateforme de marque
+    - univers de marque
+    - territoire de marque
+    - brand design
+    - brand designer
+    - charte graphique
+    - brand book
+    - brandbook
+    - guidelines
+    - motion branding
+    # Graphisme / print
+    - graphiste
+    - graphisme
+    - graphic design
+    - graphic designer
+    - designer graphique
+    - design graphique
+    - infographiste
+    - infographie
+    - PAO
+    - maquettiste
+    - mise en page
+    - print
+    - edition
+    - editorial
+    - plaquette
+    - brochure
+    - catalogue
+    - affiche
+    - flyer
+    - kakemono
+    - packaging
+    - etiquette
+    - signaletique
+    - key visual
+    - KV
+    - illustration
+    - illustrateur
+    - pitch deck
+    - presentation powerpoint
+    # Stratégie / campagnes / social
+    - strategie creative
+    - concept creatif
+    - creatif
+    - creation graphique
+    - campagne publicitaire
+    - campagne de communication
+    - campagne 360
+    - campagne print
+    - publicite
+    - social ads
+    - social media ads
+    - paid social
+    - meta ads
+    - facebook ads
+    - instagram ads
+    - tiktok ads
+    - linkedin ads
+    - visuels publicitaires
+    - creas publicitaires
+    - ads creatives
+    - campagne reseaux sociaux
+    - visuels reseaux sociaux
+    - contenus reseaux sociaux
+    - templates instagram
+    - social media designer
+    - content designer
+
+  UI/UX:
+    - ui
+    - ux
+    - ui ux
+    - ui designer
+    - ux designer
+    - ui design
+    - ux design
+    - user interface
+    - user experience
+    - interface utilisateur
+    - experience utilisateur
+    - design d'interface
+    - interface design
+    - designer d'interface
+    - product designer
+    - product design
+    - designer produit
+    - webdesign
+    - web design
+    - webdesigner
+    - web designer
+    - designer web
+    - maquette web
+    - maquettes
+    - wireframe
+    - prototype
+    - prototypage
+    - figma
+    - adobe xd
+    - design system
+    - site vitrine
+    - site internet
+    - site web
+    - creation de site
+    - refonte site
+    - refonte de site
+    - refonte du site
+    - landing page
+    - page de vente
+    - one page
+    - shopify
+    - webflow
+    - framer
+    - wordpress
+    - application mobile
+    - app mobile
+    - app design
+    - appdesign
+    - design d'application
+    - animation ui
+    - motion ui
+    - micro interactions
+    - interaction design
+    - ergonomie
+    - parcours utilisateur
+    - newsletter
+    - emailing
+
+  Photo/Vidéo:
+    # Photo
+    - photographe
+    - photographie
+    - shooting
+    - shooting photo
+    - seance photo
+    - photo produit
+    - photos produits
+    - packshot
+    - photo corporate
+    - portrait corporate
+    - reportage photo
+    - retouche
+    - retoucheur
+    - retouche photo
+    - photo editing
+    - post production
+    # Vidéo
+    - videaste
+    - video
+    - tournage
+    - tournage video
+    - captation
+    - realisateur
+    - cadreur
+    - chef operateur
+    - JRI
+    - film institutionnel
+    - film corporate
+    - film publicitaire
+    - spot publicitaire
+    - clip
+    - aftermovie
+    - reels
+    - contenu video
+    - videos reseaux sociaux
+    - UGC
+    - drone
+    # Montage / motion
+    - monteur
+    - montage
+    - montage video
+    - video editing
+    - video editor
+    - editing
+    - etalonnage
+    - motion
+    - motion design
+    - motion designer
+    - animation 2d
+    - animation 3d
+    - after effects
+    - premiere pro
+    - davinci
+
+# ── 2. EXCLUSIONS ────────────────────────────────────────────
+# Une annonce dont le TITRE contient un de ces termes est écartée.
+exclusions:
+  - stage
+  - stagiaire
+  - alternance
+  - alternant
+  - apprenti
+  - apprentissage
+  - contrat pro
+  - contrat de professionnalisation
+  - service civique
+  - benevole
+  - benevolat
+  - internship
+  - intern
+
+# ── 3. RECHERCHES SUR LES SITES D'EMPLOI ─────────────────────
+# Sur HelloWork, jobup.ch et jobs.ch, le robot tape ces recherches.
+# (Mission-freelances, Codeur et Graphiste.com sont lus en entier.)
+recherches:
+  - directeur artistique
+  - graphiste freelance
+  - designer graphique
+  - motion designer
+  - monteur video
+  - videaste
+  - photographe
+  - webdesigner
+  - ui designer
+  - social ads
+
+# Pages Welcome to the Jungle lues (fin de l'adresse /fr/pages/emploi-...)
+wttj:
+  - directeur-artistique
+  - graphiste
+  - motion-designer
+  - webdesigner
+  - ui-designer
+  - monteur-video
+  - videaste
+  - photographe
+  - directeur-de-creation
+
+# ── 4. NOTIFICATIONS TÉLÉPHONE ───────────────────────────────
+notifications:
+  # recap = une notif par passage s'il y a du nouveau
+  # feu   = une notif seulement s'il y a au moins une annonce 🔥
+  # aucune = pas de notif (tu regardes la page quand tu veux)
+  mode: recap
+  # pas de notif en dessous de ce nombre de nouvelles annonces
+  minimum: 1
+  # compétences qui ne déclenchent jamais de notif, ex : [Photo/Vidéo]
+  sans_notif: []
+
+# ── 5. PAGE ──────────────────────────────────────────────────
+page:
+  # nombre de jours pendant lesquels une annonce reste affichée
+  jours_affiches: 14
+  # afficher aussi les CDI/CDD en agence (signal indirect : l'agence
+  # recrute, donc elle a peut-être besoin de renfort freelance)
+  signaux_indirects: false
+
+# ── 6. LINKEDIN (boutons sur la page, recherche des 24 dernières heures) ──
+# Ces recherches s'ouvrent dans ton LinkedIn, connecté avec ton compte.
+# Le robot ne va jamais sur LinkedIn lui-même.
+linkedin:
+  DA / Branding: (freelance OR free OR indépendant) AND ("directeur artistique" OR "directrice artistique" OR graphiste OR branding OR "identité visuelle") AND (recherche OR recherchons OR cherche OR besoin) NOT ("je suis disponible" OR "open to work")
+  Social Ads: (freelance OR free) AND ("social ads" OR "créas" OR "meta ads" OR "créatives publicitaires") AND (recherche OR recherchons OR cherche OR besoin) NOT ("je suis disponible" OR "open to work")
+  UI/UX & Web: (freelance OR free) AND ("UI designer" OR "UX designer" OR webdesigner OR "web designer" OR "landing page" OR figma) AND (recherche OR recherchons OR cherche OR besoin) NOT ("je suis disponible" OR "open to work")
+  Vidéo / Motion: (freelance OR free) AND ("motion designer" OR monteur OR monteuse OR vidéaste OR "montage vidéo" OR tournage) AND (recherche OR recherchons OR cherche OR besoin) NOT ("je suis disponible" OR "open to work")
+  Photo: (freelance OR free) AND (photographe OR shooting OR "photo produit" OR packshot) AND (recherche OR recherchons OR cherche OR besoin) NOT ("je suis disponible" OR "open to work")
