@@ -235,6 +235,9 @@ exclusions:
   - benevolat
   - internship
   - intern
+  - figurant
+  - figuration
+  - casting
 
 # ── 3. RECHERCHES SUR LES SITES D'EMPLOI ─────────────────────
 # Sur HelloWork, jobup.ch et jobs.ch, le robot tape ces recherches.
