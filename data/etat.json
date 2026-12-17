@@ -10,11 +10,57 @@
  },
  "conso": {
   "2026-12": {
-   "entree": 138318,
-   "sortie": 69148,
-   "dollars": 0.048405800000000006,
+   "entree": 165253,
+   "sortie": 81433,
+   "dollars": 0.0572418,
    "relecture": 0.300568
   }
  },
- "creneaux": []
+ "creneaux": [
+  "2026-12-17-9"
+ ],
+ "sources": [
+  {
+   "nom": "Mission-freelances",
+   "ok": true,
+   "lues": 72,
+   "nouvelles": 7
+  },
+  {
+   "nom": "Codeur",
+   "ok": true,
+   "lues": 34,
+   "nouvelles": 1
+  },
+  {
+   "nom": "Graphiste.com",
+   "ok": true,
+   "lues": 66,
+   "nouvelles": 3
+  },
+  {
+   "nom": "Welcome to the Jungle",
+   "ok": true,
+   "lues": 84,
+   "nouvelles": 5
+  },
+  {
+   "nom": "HelloWork",
+   "ok": true,
+   "lues": 97,
+   "nouvelles": 5
+  },
+  {
+   "nom": "jobup.ch",
+   "ok": true,
+   "lues": 144,
+   "nouvelles": 0
+  },
+  {
+   "nom": "jobs.ch",
+   "ok": true,
+   "lues": 141,
+   "nouvelles": 0
+  }
+ ]
 }
