@@ -844,7 +844,7 @@ function ouvrirFiche(id){
   const a = parId[id] || (suivi[id] && suivi[id].fiche && { ...suivi[id].fiche, id }); if (!a || !a.titre) return;
   if (etatDe(id) === "nouveau") marquer(id, "vu");
   Son.ouvrir();
-  const p = profil(a), envoyee = etatDe(id) === "envoye";
+  const p = profil(a), envoyee = etatDe(id) === "envoye", lien = a.origine || a.url;
   const meta = [["Annonceur", a.entreprise], ["Lieu", a.lieu], ["Contrat", a.contrat], ["Budget", a.budget], ["Publiée", a.date ? quand(a) : ""], ["Trouvée sur", a.source ? a.source + (a.via ? " · via " + a.via : "") : ""]]
     .filter(([, v]) => v).map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join("");
   const voile = document.createElement("div"); voile.className = "voile";
@@ -852,7 +852,7 @@ function ouvrirFiche(id){
   f.innerHTML = `<div class="prise"><div class="poignee"></div><div class="fiche-barre">
       <button class="rond x" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <span class="src">${esc(a.source || "")}${a.date ? " · " + quand(a) : ""}</span>
-      <a class="rond" href="${esc(a.url)}" target="_blank" rel="noopener" aria-label="Ouvrir l'annonce dans un nouvel onglet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 16 16 8M9 8h7v7"/></svg></a></div></div>
+      <a class="rond" href="${esc(lien)}" target="_blank" rel="noopener" aria-label="Ouvrir l'annonce dans un nouvel onglet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 16 16 8M9 8h7v7"/></svg></a></div></div>
     <div class="fiche-defile">
       <div class="ico fiche-ico">${forme(p.forme, p.c)}<span aria-hidden="true">${esc(a.emoji || "✨")}</span></div>
       <h2>${esc(a.titre)}</h2>
@@ -865,7 +865,7 @@ function ouvrirFiche(id){
     </div>
     <div class="fiche-pied">
       ${envoyee ? `<span class="envoye-le">✉️ Message envoyé ${ilya(suivi[id].envoye)}</span>` : `<button class="btn noir" data-act="envoi">✉️ J'ai envoyé un message</button>`}
-      <a class="btn rose" href="${esc(a.url)}" target="_blank" rel="noopener">Voir l'annonce ↗</a>
+      <a class="btn rose" href="${esc(lien)}" target="_blank" rel="noopener">${esc(a.origine ? boutonOrigine(a.origine) : "Voir l'annonce")} ↗</a>
       ${envoyee ? `<button class="btn texte-seul" data-act="annuler">Annuler l'envoi</button>` : etatDe(id) === "ecarte" ? `<button class="btn texte-seul" data-act="remettre">Remettre dans Consultées</button>` : `<button class="btn texte-seul" data-act="ecarter">Pas pour moi</button>`}
     </div>`;
   document.body.append(voile, f); document.body.style.overflow = "hidden"; document.body.classList.add("voile-ouvert");
@@ -912,7 +912,7 @@ function animerSortie(){
 }
 function envoyer(id, bouton){
   const a = parId[id];
-  marquer(id, "envoye", { envoye: Date.now(), fiche: a ? { titre: a.titre, entreprise: a.entreprise, url: a.url, source: a.source, annonceur: a.annonceur, emoji: a.emoji, besoin: a.besoin, lieu: a.lieu, date: a.date, au_jour: a.au_jour } : suivi[id].fiche });
+  marquer(id, "envoye", { envoye: Date.now(), fiche: a ? { titre: a.titre, entreprise: a.entreprise, url: a.origine || a.url, source: a.source, annonceur: a.annonceur, emoji: a.emoji, besoin: a.besoin, lieu: a.lieu, date: a.date, au_jour: a.au_jour } : suivi[id].fiche });
   const r = bouton.getBoundingClientRect(), env = listes().envoyees, auj = envoyesLe(new Date()), total = env.length, sem = env.filter(x => Date.now() - x.envoye < 7 * 864e5).length;
   Son.fete(); confettis(r.left + r.width / 2, r.top + r.height / 2); try { navigator.vibrate && navigator.vibrate([14, 50, 22]); } catch {}
   tampon("Envoyé !", sem === 1 ? "premier de la semaine 🌱" : `${sem}e message cette semaine`);
@@ -1052,6 +1052,14 @@ function ouvrirReglages(){
 }
 
 /* ── tour LinkedIn ─────────────────────────────────────── */
+const SITES = { "collective.work": "Collective.work", "free-work.com": "Free-Work", "linkedin.com": "LinkedIn", "indeed.com": "Indeed", "fr.indeed.com": "Indeed",
+  "lnkd.in": "LinkedIn", "hellowork.com": "HelloWork", "welcometothejungle.com": "Welcome to the Jungle", "malt.fr": "Malt", "francetravail.fr": "France Travail", "candidat.francetravail.fr": "France Travail" };
+function boutonOrigine(url){
+  let h = ""; try { h = new URL(url).hostname.replace(/^www\./, ""); } catch {}
+  if (SITES[h]) return "Voir sur " + SITES[h];
+  if (/(^|\.)(tally\.so|typeform\.com|forms\.gle)$|^docs\.google\.com$/.test(h)) return "Ouvrir le formulaire de candidature";
+  return "Voir l'annonce d'origine";
+}
 const jourLocal = () => new Date().toLocaleDateString("sv");
 function tour(){ const t = store.get("linkedin", null); return t && t.jour === jourLocal() ? t : { jour: jourLocal(), faits: {} }; }
 function majLinkedin(){

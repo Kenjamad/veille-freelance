@@ -14,7 +14,7 @@ import sys
 import time
 import unicodedata
 from pathlib import Path
-from urllib.parse import quote, quote_plus
+from urllib.parse import parse_qsl, quote, quote_plus, urlencode, urlsplit, urlunsplit
 
 import requests
 import yaml
@@ -160,6 +160,25 @@ def source_mission_freelances():
                 contrat="Freelance", via=via, publiee=date_relative(morceaux[-1]), au_jour=au_jour(morceaux[-1]),
                 tout_garder=tout))
     return annonces
+
+
+def lien_origine(url):
+    """Mission-freelances regroupe des annonces d'autres sites (Collective.work, Free-Work, LinkedIn…).
+    Son lien gratuit « Postuler directement » redirige vers l'annonce d'origine : on le suit une fois."""
+    m = re.search(r"-([0-9a-f]{8})/?$", url)
+    if not m:
+        return ""
+    try:
+        time.sleep(0.4)
+        r = SESSION.get(f"https://www.mission-freelances.fr/r/{m.group(1)}", timeout=15, allow_redirects=False)
+    except requests.RequestException:
+        return ""
+    cible = r.headers.get("Location", "")
+    if r.status_code not in (301, 302, 303, 307, 308) or not cible.startswith("http") or "mission-freelances.fr" in cible:
+        return ""
+    morceaux = urlsplit(cible)
+    requete = [(k, v) for k, v in parse_qsl(morceaux.query, keep_blank_values=True) if not k.lower().startswith("utm_")]
+    return urlunsplit(morceaux._replace(query=urlencode(requete)))
 
 
 def source_codeur():
@@ -621,13 +640,13 @@ def relire(affichees, conso_mois):
 def creneau_du_moment(etat):
     """Renvoie l'identifiant du créneau à traiter maintenant, ou None.
 
-    GitHub lance le robot à deux heures UTC possibles pour chaque créneau (heure d'été
-    et d'hiver) ; seul le passage qui tombe dans la fenêtre de l'heure de Paris travaille."""
+    GitHub lance le robot plusieurs fois autour de chaque créneau (il en saute parfois) ;
+    le premier lancement entre h - 15 min et h + 1 h 30, heure de Paris, travaille, les suivants ne font rien."""
     from zoneinfo import ZoneInfo
     local = MAINTENANT.astimezone(ZoneInfo("Europe/Paris"))
     heure = local.hour + local.minute / 60
     for h in (CONFIG.get("notifications") or {}).get("heures", [9, 17]):
-        if h - 0.5 <= heure < h + 1.5:
+        if h - 0.25 <= heure < h + 1.5:
             ident = f"{local:%Y-%m-%d}-{h}"
             return None if ident in etat.get("creneaux", []) else ident
     return None
@@ -827,7 +846,8 @@ def main():
         if not a["garder"] or (a["tournage_sur_place"] and not a["dans_zone"]):
             continue
         retenues.append(dict(
-            id=a["id"], url=a["url"], titre=a["titre"], entreprise=a.get("entreprise", ""),
+            id=a["id"], url=a["url"], origine=lien_origine(a["url"]) if a["source"] == "Mission-freelances" else "",
+            titre=a["titre"], entreprise=a.get("entreprise", ""),
             lieu=a.get("lieu", ""), contrat=a.get("contrat", ""), budget=a.get("budget", ""),
             source=a["source"], via=a.get("via", ""), competence=a["competence"], besoin=a["besoin"],
             annonceur=a["annonceur"], pepite=a["pepite"], raison=a["raison"], emoji=a["emoji"],
@@ -841,6 +861,8 @@ def main():
                 s["nouvelles"] += 1
 
     affichees = [a for a in retenues + affichees if date_iso(a["date"]) >= limite]
+    for a in [a for a in affichees if a.get("source") == "Mission-freelances" and "origine" not in a][:80]:
+        a["origine"] = lien_origine(a["url"])  # annonces trouvées avant l'ajout du lien direct
     affichees.sort(key=lambda a: a["date"], reverse=True)
     oubli = (MAINTENANT - dt.timedelta(days=120)).isoformat()
     vues = {k: v for k, v in vues.items() if v >= oubli}

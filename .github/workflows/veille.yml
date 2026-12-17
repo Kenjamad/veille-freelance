@@ -2,10 +2,11 @@ name: Veille freelance
 
 on:
   schedule:
-    # Heures en UTC. Deux lancements par créneau (heure d'été et d'hiver) :
-    # le robot ne travaille que sur celui qui tombe vers 9 h ou 17 h à Paris.
-    # GitHub peut décaler un lancement de quelques minutes.
-    - cron: "3 7,8,15,16 * * *"
+    # Heures en UTC, couvrant l'heure d'été et d'hiver. GitHub retarde ou saute parfois
+    # des lancements programmés (surtout en début d'heure) : on en prévoit plusieurs par
+    # créneau, à des minutes calmes. Le premier qui tombe vers 9 h ou 17 h à Paris fait
+    # le passage, les autres s'arrêtent tout de suite.
+    - cron: "13,33,53 6,7,8,9,14,15,16,17 * * *"
   workflow_dispatch: # bouton « Run workflow » pour lancer un passage à la main
     inputs:
       relecture:
@@ -26,6 +27,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main # dernier état, même si un passage vient de se terminer
 
       - uses: actions/setup-python@v5
         with:
