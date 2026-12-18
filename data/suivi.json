@@ -99,10 +99,10 @@
   }
  },
  "c0be40f82eae": {
-  "etat": "envoye",
-  "maj": 1797609392030,
+  "etat": "vu",
+  "maj": 1797620707989,
   "vu": 1797609383290,
-  "envoye": 1797609392030,
+  "envoye": null,
   "fiche": {
    "titre": "LEAD DESIGNER UX/UI",
    "entreprise": "",
@@ -114,7 +114,8 @@
    "lieu": "Brussels",
    "date": "2026-12-17T08:40:55.483958+00:00",
    "au_jour": true
-  }
+  },
+  "msg": null
  },
  "433d2a020edd": {
   "etat": "vu",
