@@ -120,5 +120,24 @@
   "etat": "vu",
   "maj": 1797620670320,
   "vu": 1797620670320
+ },
+ "82f265fcc186": {
+  "etat": "envoye",
+  "maj": 1797620698946,
+  "vu": 1797620697390,
+  "envoye": 1797620698946,
+  "msg": null,
+  "fiche": {
+   "titre": "Product Designer Senior orienté Product Management - Finance & Corporate",
+   "entreprise": "",
+   "url": "https://www.collective.work/jobs/fr/product-designer-senior-oriente-product-management-finance-and-corporate-cfqa?application=direct",
+   "source": "Mission-freelances",
+   "annonceur": "intermediaire",
+   "emoji": "💻",
+   "besoin": "freelance",
+   "lieu": "Paris",
+   "date": "2026-12-18T17:47:23.733663+00:00",
+   "au_jour": true
+  }
  }
 }
