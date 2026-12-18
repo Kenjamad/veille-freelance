@@ -4,3 +4,4 @@ lxml>=5
 PyYAML>=6
 requests>=2.31
 trafilatura>=2
+cryptography>=42

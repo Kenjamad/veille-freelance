@@ -303,6 +303,22 @@ svg{display:block}
 .btn.texte-seul{background:transparent;color:var(--ink-2);padding:13px 12px}
 .btn.texte-seul:hover{color:var(--ink)}
 .envoye-le{flex:1 1 100%;font-weight:600}
+/* message de réponse */
+.msg-zone{margin-top:26px;border-radius:24px;padding:16px 16px 14px;background:var(--sable);scroll-margin-top:12px}
+.msg-zone h3{margin:0;font-size:19px}
+.msg-aide{margin:4px 0 12px;font-size:13.5px;color:var(--ink-2);line-height:1.45}
+.msg-texte{display:block;width:100%;box-sizing:border-box;min-height:230px;resize:vertical;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);
+  border-radius:16px;padding:13px 14px;font:inherit;font-size:15px;line-height:1.55;outline:none;transition:border-color .2s,box-shadow .2s}
+.msg-texte:focus{border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--rose) 55%,transparent)}
+.msg-trous{margin-top:10px;font-size:13.5px;font-weight:500;border-radius:12px;padding:8px 12px;background:color-mix(in srgb,var(--jaune) 60%,transparent);color:var(--ink)}
+.msg-trous b{font-weight:700}
+.msg-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.msg-actions .btn{padding:10px 16px;font-size:14px}
+.btn.jaune{background:var(--jaune);color:var(--sur-pastel)}
+.msg-info{font-size:12.5px;color:var(--ink-2);margin-left:auto}
+.msg-envoye{white-space:pre-wrap;font-size:15px;line-height:1.55;background:var(--surface);border-radius:16px;padding:13px 14px;border:1.5px dashed var(--line)}
+button.tag{border:0;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.appris ul{margin:8px 0 0;padding-left:18px;display:grid;gap:5px;color:var(--ink-2)}
 @media (max-width:899px){ .fiche-pied .btn{flex:1 1 auto} .fiche-pied .btn.noir{flex-basis:100%;order:-1} .fiche-defile{padding:6px 18px 20px} .fiche h2{font-size:23px} }
 
 /* ── stats ── */
@@ -652,6 +668,10 @@ const PAROLES = {
   envoi3: ["Trois aujourd'hui ?! Je fais une petite danse, ne regarde pas.", "Trois messages. On appelle ça une lancée."],
   envoi5: ["Cinq messages aujourd'hui. Tu es une machine. Une machine très élégante.", "Cinq ! Je n'ai pas assez de pattes pour applaudir."],
   palier: ["<b>{t} messages</b> depuis le début. J'ai envie de pleurer (de joie).", "<b>{t} messages</b> au compteur ! On encadre ça ?"],
+  copie: ["Copié ! Plus qu'à coller sur l'annonce.", "C'est dans ton presse-papier. Colle, envoie, et reviens me dire."],
+  copieTrous: ["Copié ! Mais il reste un trou entre crochets à compléter 👀", "Copié. Pense au passage entre crochets avant d'envoyer !"],
+  copieKo: ["Je n'arrive pas à copier ici. Sélectionne le texte et copie-le à la main."],
+  reecrit: ["Envoyé ✉️ Et je garde ta version : demain, Claude l'étudie pour que mes brouillons te ressemblent plus.", "Noté ✍️ Ta réécriture est rangée. Les prochains brouillons vont s'en inspirer.", "J'apprends ton style, message après message. Bientôt tu n'auras presque plus rien à changer."],
   jetonKo: ["Ta synchro téléphone-ordi est en pause : ton jeton GitHub a expiré ou a été refusé. Passe dans Réglages (le point rose) pour en refaire un."],
   tourFini: ["Tour LinkedIn bouclé ! Tu as fait le tour du quartier en 5 minutes.", "Toutes les recherches faites. LinkedIn n'a plus de secret pour toi aujourd'hui.", "Tour terminé{p}. Je te garde une place au chaud pour demain."],
   ecarter: ["Pas pour toi ? Hop. On ne regrette rien.", "Bien vu. On garde ton énergie pour les bonnes.", "Ouste ! Suivante."],
@@ -838,6 +858,70 @@ function rendre(opt = {}){
   v.innerHTML = chipsBesoin(src) + chipsProfil(src) + `<div class="layout"><div class="liste${calme}">${listeHTML(l, "vues") || `<div class="vide"><b>Aucune annonce consultée ici</b>Quand tu ouvres une annonce, elle arrive dans cet onglet.</div>`}${pied}</div></div>`;
 }
 
+/* ── message de réponse ────────────────────────────────── */
+// Le robot prépare un brouillon par annonce. Hugo le réécrit ici, le copie et l'envoie lui-même sur la plateforme :
+// rien ne part d'ici. Quand il dit l'avoir envoyé, sa version revient au robot, chiffrée, pour apprendre son style.
+const echapRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const avecPrenom = t => { const p = prenom(); return (t || "").replace(/\{prenom\}/g, p).replace(/\n+\s*$/, ""); };
+const sansPrenom = t => { const p = prenom(); return p ? (t || "").replace(new RegExp(`(^|[^\\p{L}])${echapRe(p)}(?![\\p{L}])`, "gu"), "$1{prenom}") : (t || ""); };
+const masquer = t => (t || "").replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, "[email]").replace(/(^|[^\w])(\+\d{2}[ .]?|0)[1-9]([ .-]?\d{2}){4}(?!\w)/g, "$1[téléphone]");
+const trous = t => [...new Set(((t || "").match(/\[[^\]\n]{2,60}\]/g) || []))];
+const brouillonSecours = a => `Bonjour,\n\n[Rebondis ici sur un point précis de l'annonce « ${a.titre} ».]\n\nJe suis directeur artistique freelance à Toulouse : identité visuelle, social ads, web, motion, photo et vidéo. [1 ou 2 projets proches de leur besoin.]\n\nMes projets sont sur byhus.co. On s'appelle 15 minutes pour en parler ?\n\n{prenom}`;
+const brouillonDe = a => a.brouillon || brouillonSecours(a);
+const editions = () => store.get("brouillons", {});
+function garderEdition(id, texte){ const e = editions(); if (texte === null) delete e[id]; else e[id] = { t: texte, maj: Date.now() };
+  const ids = Object.keys(e).sort((x, y) => e[y].maj - e[x].maj); ids.slice(60).forEach(i => delete e[i]); store.set("brouillons", e); }
+const envoyesIci = () => store.get("envoyes", {});
+function garderEnvoye(id, texte){ const e = envoyesIci(); if (texte === null) delete e[id]; else e[id] = { t: texte, maj: Date.now() };
+  const ids = Object.keys(e).sort((x, y) => e[y].maj - e[x].maj); ids.slice(80).forEach(i => delete e[i]); store.set("envoyes", e); }
+async function chiffrer(objet){
+  if (!D.cle || !(window.crypto && crypto.subtle)) return null;
+  try {
+    const octets = u => { let b = ""; for (let i = 0; i < u.length; i += 32768) b += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(b); };
+    const pub = await crypto.subtle.importKey("spki", Uint8Array.from(atob(D.cle), c => c.charCodeAt(0)), { name: "RSA-OAEP", hash: "SHA-256" }, false, ["encrypt"]);
+    const k = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt"]), iv = crypto.getRandomValues(new Uint8Array(12));
+    const c = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k, new TextEncoder().encode(JSON.stringify(objet))));
+    const ek = new Uint8Array(await crypto.subtle.encrypt({ name: "RSA-OAEP" }, pub, await crypto.subtle.exportKey("raw", k)));
+    return { k: octets(ek), iv: octets(iv), c: octets(c) };
+  } catch { return null; }
+}
+async function copierTexte(t){
+  try { await navigator.clipboard.writeText(t); return true; } catch {}
+  const ta = document.createElement("textarea"); ta.value = t; ta.style.cssText = "position:fixed;opacity:0;top:0"; document.body.append(ta); ta.select();
+  let ok = false; try { ok = document.execCommand("copy"); } catch {} ta.remove(); return ok;
+}
+const nbMots = t => (t.match(/[\p{L}\p{N}’'-]+/gu) || []).length;
+function zoneMessage(a, envoyee){
+  if (envoyee) {
+    const t = (envoyesIci()[a.id] || {}).t;
+    return t ? `<section class="msg-zone" id="msg-zone"><h3>Ton message envoyé</h3><p class="msg-aide">Gardé sur cet appareil.</p><div class="msg-envoye">${esc(t)}</div>
+      <div class="msg-actions"><button class="btn jaune" data-act="copier-envoye">📋 Copier</button></div></section>` : "";
+  }
+  const ed = editions()[a.id], texte = ed ? ed.t : avecPrenom(brouillonDe(a));
+  return `<section class="msg-zone" id="msg-zone"><h3>✍️ Ton message</h3>
+    <p class="msg-aide">${a.brouillon ? "Brouillon préparé par Claude à partir de ton profil et de l'annonce." : "Le brouillon de Claude arrive au prochain passage du robot. En attendant, voici une trame."} Réécris-le à ta façon : le robot n'envoie rien. Copie, colle sur l'annonce, envoie, puis appuie sur « J'ai envoyé un message ». Ta version m'apprend ton style pour les suivants.</p>
+    <textarea class="msg-texte" aria-label="Ton message de réponse" spellcheck="true">${esc(texte)}</textarea>
+    <div class="msg-trous" hidden></div>
+    <div class="msg-actions"><button class="btn jaune" data-act="copier">📋 Copier le message</button><button class="btn texte-seul" data-act="revenir" ${ed ? "" : "hidden"}>↺ Revenir au brouillon</button><span class="msg-info"></span></div>
+  </section>`;
+}
+function brancherMessage(f, a){
+  const ta = $(".msg-texte", f); if (!ta) return;
+  const etat = ouverte.msg = { touche: !!editions()[a.id], copie: false };
+  const ajuster = () => { ta.style.height = "auto"; ta.style.height = Math.max(230, ta.scrollHeight + 4) + "px"; };
+  const maj = () => {
+    const t = trous(ta.value), z = $(".msg-trous", f);
+    z.hidden = !t.length; z.innerHTML = t.length ? `À compléter avant d'envoyer : ${t.map(x => `<b>${esc(x)}</b>`).join(", ")}` : "";
+    $(".msg-info", f).textContent = nbMots(ta.value) + " mots";
+  };
+  let minuteur = null;
+  ta.addEventListener("input", () => { ajuster(); maj(); etat.touche = true; $("[data-act=revenir]", f).hidden = false;
+    clearTimeout(minuteur); minuteur = setTimeout(() => garderEdition(a.id, ta.value), 400); });
+  etat.revenir = () => { clearTimeout(minuteur); garderEdition(a.id, null); ta.value = avecPrenom(brouillonDe(a)); etat.touche = false; etat.copie = false;
+    $("[data-act=revenir]", f).hidden = true; ajuster(); maj(); };
+  requestAnimationFrame(ajuster); maj();
+}
+
 /* ── fiche détaillée ───────────────────────────────────── */
 let ouverte = null;
 function ouvrirFiche(id){
@@ -856,12 +940,13 @@ function ouvrirFiche(id){
     <div class="fiche-defile">
       <div class="ico fiche-ico">${forme(p.forme, p.c)}<span aria-hidden="true">${esc(a.emoji || "✨")}</span></div>
       <h2>${esc(a.titre)}</h2>
-      <div class="tags"><span class="tag">${forme(p.forme, p.c2)}${p.nom}</span><span class="tag ligne">${a.besoin === "recrutement" ? "💼 Recrute" : "✨ Cherche un freelance"}</span>${a.pepite ? `<span class="tag noir">🔥 Pépite</span>` : ""}</div>
+      <div class="tags"><span class="tag">${forme(p.forme, p.c2)}${p.nom}</span><span class="tag ligne">${a.besoin === "recrutement" ? "💼 Recrute" : "✨ Cherche un freelance"}</span>${a.pepite ? `<span class="tag noir">🔥 Pépite</span>` : ""}${envoyee ? "" : `<button class="tag" style="--c:var(--jaune)" data-act="aller-msg">✍️ ${a.brouillon ? "Message prêt" : "Ton message"} ↓</button>`}</div>
       <div class="meta">${meta}</div>
       ${a.trie && a.resume ? `<div class="encart" style="--c:var(--jaune)">${forme("croix", "--jaune-2", "deco")}${forme("croix", "--jaune-2", "deco")}<small>En bref</small><p>${esc(a.resume)}</p></div>` : ""}
       ${a.pepite && a.raison ? `<div class="encart" style="--c:var(--rose)">${forme("coeur", "--rose-2", "deco")}<small>Pourquoi c'est une pépite</small><p>${esc(a.raison)}</p></div>` : ""}
       <h3 class="sous-titre">L'annonce</h3>
       <div class="texte">${a.texte ? esc(a.texte) : '<span class="texte-vide">Le texte complet n\'est plus disponible ici. Ouvre l\'annonce pour la relire.</span>'}</div>
+      ${zoneMessage(a, envoyee)}
     </div>
     <div class="fiche-pied">
       ${envoyee ? `<span class="envoye-le">✉️ Message envoyé ${ilya(suivi[id].envoye)}</span>` : `<button class="btn noir" data-act="envoi">✉️ J'ai envoyé un message</button>`}
@@ -871,6 +956,7 @@ function ouvrirFiche(id){
   document.body.append(voile, f); document.body.style.overflow = "hidden"; document.body.classList.add("voile-ouvert");
   requestAnimationFrame(() => { voile.classList.add("ouvert"); f.classList.add("ouvert"); });
   ouverte = { f, voile, id, origine: document.activeElement };
+  brancherMessage(f, a);
   $(".x", f).focus({ preventScroll: true });
   if (!mobile()) { if (a.pepite && Math.random() < .7) { M.dire("ouvrirPepite"); M.humeur("o", 1500); M.sauter(); } else if (Math.random() < .3) { M.dire("ouvrir"); M.humeur("o", 1200); } }
   voile.addEventListener("click", () => fermerFiche());
@@ -881,7 +967,18 @@ function ouvrirFiche(id){
     if (act === "envoi") { b.disabled = true; envoyer(id, b); }
     if (act === "ecarter") { marquer(id, "ecarte"); Son.ecarter(); M.dire("ecarter"); fermerFiche(true); }
     if (act === "remettre") { marquer(id, "vu"); fermerFiche(true); }
-    if (act === "annuler") { marquer(id, "vu", { envoye: null }); fermerFiche(true); }
+    if (act === "annuler") { marquer(id, "vu", { envoye: null, msg: null }); garderEnvoye(id, null); fermerFiche(true); }
+    if (act === "aller-msg") { $("#msg-zone", f).scrollIntoView({ behavior: reduit ? "auto" : "smooth", block: "start" }); setTimeout(() => { const ta = $(".msg-texte", f); if (ta && !mobile()) ta.focus({ preventScroll: true }); }, reduit ? 0 : 450); }
+    if (act === "copier" || act === "copier-envoye") {
+      const ta = $(".msg-texte", f), t = ta ? ta.value : (envoyesIci()[id] || {}).t || "";
+      copierTexte(t).then(ok => {
+        if (!ok) { M.dire("copieKo"); return; }
+        if (ouverte && ouverte.msg) ouverte.msg.copie = true;
+        const lbl = b.textContent; b.textContent = "✓ Copié"; setTimeout(() => { if (b.isConnected) b.textContent = lbl; }, 1600); Son.boing();
+        if (act === "copier") M.dire(trous(t).length ? "copieTrous" : "copie");
+      });
+    }
+    if (act === "revenir") ouverte.msg.revenir();
   });
   // glisser vers le bas pour fermer (mobile)
   const prise = $(".prise", f); let y0 = null, dy = 0;
@@ -910,15 +1007,31 @@ function animerSortie(){
     if (ui.onglet === "avoir" && parties.length && !listes().avoir.some(a => a.besoin === "freelance")) setTimeout(() => { M.dire("toutVu"); M.humeur("joie", 1600); M.sauter(); }, 300);
   }, parties.length ? 480 : 0);
 }
-function envoyer(id, bouton){
-  const a = parId[id];
-  marquer(id, "envoye", { envoye: Date.now(), fiche: a ? { titre: a.titre, entreprise: a.entreprise, url: a.origine || a.url, source: a.source, annonceur: a.annonceur, emoji: a.emoji, besoin: a.besoin, lieu: a.lieu, date: a.date, au_jour: a.au_jour } : suivi[id].fiche });
+async function envoyer(id, bouton){
+  const a = parId[id], ta = ouverte && ouverte.f && $(".msg-texte", ouverte.f), m = ouverte && ouverte.msg;
+  // On n'apprend que d'un message vraiment utilisé : copié ou réécrit ici.
+  const final = ta && m && (m.copie || m.touche) ? ta.value.trim() : "";
+  const brouillon = a ? brouillonDe(a) : "", reecrit = !!final && final.replace(/\s+/g, " ") !== avecPrenom(brouillon).replace(/\s+/g, " ");
+  let msg = null;
+  if (final) { garderEnvoye(id, final); garderEdition(id, null);
+    const paquet = await chiffrer({ b: brouillon, f: masquer(sansPrenom(final)), titre: a ? a.titre : "" });
+    if (paquet) msg = { ...paquet, t: Date.now(), m: reecrit ? 1 : 0 }; }
+  marquer(id, "envoye", { envoye: Date.now(), msg, fiche: a ? { titre: a.titre, entreprise: a.entreprise, url: a.origine || a.url, source: a.source, annonceur: a.annonceur, emoji: a.emoji, besoin: a.besoin, lieu: a.lieu, date: a.date, au_jour: a.au_jour } : suivi[id].fiche });
+  allegerSuivi();
   const r = bouton.getBoundingClientRect(), env = listes().envoyees, auj = envoyesLe(new Date()), total = env.length, sem = env.filter(x => Date.now() - x.envoye < 7 * 864e5).length;
   Son.fete(); confettis(r.left + r.width / 2, r.top + r.height / 2); try { navigator.vibrate && navigator.vibrate([14, 50, 22]); } catch {}
   tampon("Envoyé !", sem === 1 ? "premier de la semaine 🌱" : `${sem}e message cette semaine`);
-  const cle = [10, 25, 50, 100, 200].includes(total) ? "palier" : auj === 1 ? "envoi1" : auj === 3 ? "envoi3" : auj === 5 ? "envoi5" : "envoi";
+  const cle = [10, 25, 50, 100, 200].includes(total) ? "palier" : reecrit && Math.random() < .6 ? "reecrit" : auj === 1 ? "envoi1" : auj === 3 ? "envoi3" : auj === 5 ? "envoi5" : "envoi";
   setTimeout(() => fermerFiche(true), 1150);
   setTimeout(() => { M.humeur("joie", 2800); M.sauter(); M.coeurs(8); M.dire(cle, { t: total }, 7000); }, mobile() ? 1500 : 450);
+}
+
+// Les messages chiffrés ne servent qu'à l'apprentissage : on garde seulement les 40 derniers dans le suivi.
+function allegerSuivi(){
+  const avec = Object.entries(suivi).filter(([, r]) => r.msg).sort((x, y) => (y[1].msg.t || 0) - (x[1].msg.t || 0));
+  if (avec.length <= 40) return;
+  for (const [id] of avec.slice(40)) suivi[id] = { ...suivi[id], msg: null, maj: Date.now() };
+  store.set("suivi", suivi); Sync.planifier();
 }
 
 /* ── stats + graphique ─────────────────────────────────── */
@@ -969,7 +1082,19 @@ function statsHTML(){
       <div id="graph"></div>
       <details class="tableau"><summary>Voir les chiffres</summary><table><thead><tr><th>Semaine</th><th>Trouvées</th><th>Consultées</th><th>Envoyées</th></tr></thead><tbody>${lignes}</tbody></table></details>
     </section>
+    ${messagesHTML()}
     ${relectureHTML()}`;
+}
+function messagesHTML(){
+  const R = D.messages || {}, envoyes = Object.values(suivi).filter(r => r.etat === "envoye" && r.msg), reecrits = envoyes.filter(r => r.msg.m).length;
+  const synchro = Sync.jeton ? "" : " Pour que le robot les voie, active la synchro dans Réglages sur l'appareil où tu écris.";
+  const regles = R.regles || [], faits = R.faits || [];
+  return `<section class="boite sable relecture appris" style="margin-top:14px"><h2>Tes messages</h2>
+    <p>${envoyes.length ? `${envoyes.length} message${pl(envoyes.length)} envoyé${pl(envoyes.length)} depuis la page, dont ${reecrits} réécrit${pl(reecrits)} à ta façon.` : "Quand tu envoies un message depuis une fiche, ta version revient au robot, chiffrée."} Chaque jour, Claude compare tes réécritures aux brouillons et en tire des règles pour les suivants.${synchro}</p>
+    ${R.bilan ? `<p class="bilan">${esc(R.bilan)}</p><p>${R.date ? "Mis à jour " + ilya(R.date) + " · " : ""}${R.appris || 0} message${pl(R.appris || 0)} étudié${pl(R.appris || 0)}</p>` : ""}
+    ${regles.length ? `<details class="tableau"><summary>Ce que les brouillons ont appris (${regles.length} règle${pl(regles.length)})</summary><ul>${regles.map(l => `<li>${esc(l)}</li>`).join("")}</ul></details>` : ""}
+    ${faits.length ? `<details class="tableau"><summary>Ce que tu as ajouté sur toi (${faits.length})</summary><ul>${faits.map(l => `<li>${esc(l)}</li>`).join("")}</ul></details>` : ""}
+  </section>`;
 }
 function dessinerGraph(){
   const box = $("#graph"); if (!box || !stats) return; const s = stats;

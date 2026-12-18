@@ -2,11 +2,11 @@ name: Veille freelance
 
 on:
   schedule:
-    # Heures en UTC, couvrant l'heure d'été et d'hiver. GitHub retarde ou saute parfois
-    # des lancements programmés (surtout en début d'heure) : on en prévoit plusieurs par
-    # créneau, à des minutes calmes. Le premier qui tombe vers 9 h ou 17 h à Paris fait
-    # le passage, les autres s'arrêtent tout de suite.
-    - cron: "13,33,53 6,7,8,9,14,15,16,17 * * *"
+    # Heures en UTC. GitHub retarde ou saute souvent les lancements programmés, parfois
+    # de plusieurs heures : on en prévoit trois par heure, à des minutes calmes, de 6 h à
+    # 22 h environ à Paris. Le premier lancement après 9 h (ou 17 h) fait le passage du
+    # créneau, même en retard ; tous les autres s'arrêtent en quelques secondes.
+    - cron: "7,27,47 5-20 * * *"
   workflow_dispatch: # bouton « Run workflow » pour lancer un passage à la main
     inputs:
       relecture:
@@ -24,7 +24,7 @@ concurrency:
 jobs:
   veille:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:

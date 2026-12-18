@@ -3,7 +3,9 @@
 
 À chaque passage : lit les plateformes, garde les annonces qui contiennent
 un mot-clé de config.yml, les fait trier par Claude Haiku (si une clé API
-est fournie), met à jour la page docs/index.html et envoie une notif ntfy.
+est fournie), prépare un brouillon de réponse pour chacune (messages.md),
+met à jour la page docs/index.html et envoie une notif ntfy.
+Le robot n'envoie jamais rien aux annonceurs : Hugo relit, corrige et envoie lui-même.
 """
 import datetime as dt
 import hashlib
@@ -573,7 +575,7 @@ def lire_suivi():
         return {}
 
 
-def relire(affichees, conso_mois):
+def relire(affichees, conso_mois, suivi=None):
     """Relit les annonces de la semaine. Renvoie la liste corrigée, ou None si la relecture n'a pas pu se faire."""
     cle = os.environ.get("ANTHROPIC_API_KEY", "").strip()
     if not cle:
@@ -582,7 +584,7 @@ def relire(affichees, conso_mois):
     a_relire = [a for a in affichees if a.get("vue_le", a["date"]) >= semaine][:250]
     if not a_relire:
         return None
-    suivi = lire_suivi()
+    suivi = lire_suivi() if suivi is None else suivi
     noms = {"ecarte": "pas pour moi", "envoye": "message envoyé", "vu": "ouverte"}
     envoi = dict(
         regles_actuelles=lire_json(DATA / "lecons.json", []),
@@ -635,21 +637,313 @@ def relire(affichees, conso_mois):
     return [a for a in affichees if a["id"] not in retirees]
 
 
+# ── Messages de réponse ─────────────────────────────────────────────────────
+# Haiku prépare un brouillon de réponse pour chaque annonce, à partir de messages.md.
+# Hugo le réécrit dans la page avant de l'envoyer lui-même (le robot n'envoie rien).
+# Sa version finale revient chiffrée dans le suivi : Opus en tire des règles une fois
+# par jour (data/messages_lecons.json), et ses derniers messages servent d'exemples.
+
+BASE_MESSAGES = RACINE / "messages.md"
+EMAIL = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+")
+TELEPHONE = re.compile(r"(?<!\w)(\+\d{2}[ .]?|0)[1-9]([ .-]?\d{2}){4}(?!\w)")
+
+
+def b64e(o):
+    import base64
+    return base64.b64encode(o).decode()
+
+
+def b64d(s):
+    import base64
+    return base64.b64decode(s)
+
+
+def masquer(texte):
+    """Retire les coordonnées : elles n'ont rien à faire dans un apprentissage."""
+    return TELEPHONE.sub("[téléphone]", EMAIL.sub("[email]", texte or ""))
+
+
+def cle_messages():
+    """Paire de clés qui protège les messages d'Hugo dans le suivi (lisible par tous sur GitHub).
+
+    La page chiffre avec la clé publique. La clé privée est rangée dans data/, elle-même chiffrée
+    avec une clé tirée du secret ANTHROPIC_API_KEY : seul le robot peut la relire. Si la clé API
+    change, une nouvelle paire est créée ; les règles déjà apprises restent.
+    Renvoie (clé privée, clé publique en base64), ou (None, "") sans clé API."""
+    secret = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+    if not secret:
+        return None, ""
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+    k = HKDF(algorithm=hashes.SHA256(), length=32, salt=b"veille-freelance", info=b"messages").derive(secret.encode())
+    empreinte = hashlib.sha256(k).hexdigest()[:12]
+    chemin = DATA / "cle_messages.json"
+    enr = lire_json(chemin, {})
+    if enr.get("empreinte") == empreinte:
+        try:
+            der = AESGCM(k).decrypt(b64d(enr["iv"]), b64d(enr["prive"]), None)
+            return serialization.load_der_private_key(der, None), enr["publique"]
+        except Exception:  # abîmée : on en refait une
+            log("Clé des messages illisible : une nouvelle est créée.")
+    elif enr:
+        log("La clé API a changé : nouvelle clé pour les messages (les anciens ne seront plus relus).")
+    prive = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    der = prive.private_bytes(serialization.Encoding.DER, serialization.PrivateFormat.PKCS8, serialization.NoEncryption())
+    publique = b64e(prive.public_key().public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo))
+    iv = os.urandom(12)
+    ecrire_json(chemin, dict(empreinte=empreinte, publique=publique, iv=b64e(iv),
+                             prive=b64e(AESGCM(k).encrypt(iv, der, None)), creee=MAINTENANT.isoformat()))
+    return prive, publique
+
+
+def messages_de_hugo(suivi, prive):
+    """Les messages qu'Hugo a envoyés depuis la page : [{id, b (brouillon), f (final), t, fiche}], du plus ancien au plus récent."""
+    if not prive:
+        return []
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.asymmetric import padding
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    oaep = padding.OAEP(mgf=padding.MGF1(algorithm=hashes.SHA256()), algorithm=hashes.SHA256(), label=None)
+    sortie = []
+    for ident, v in (suivi or {}).items():
+        m = (v or {}).get("msg")
+        if not isinstance(m, dict) or v.get("etat") != "envoye":
+            continue
+        try:
+            cle = prive.decrypt(b64d(m["k"]), oaep)
+            contenu = json.loads(AESGCM(cle).decrypt(b64d(m["iv"]), b64d(m["c"]), None))
+        except Exception:  # chiffré avec une ancienne clé, ou abîmé
+            continue
+        final = masquer(str(contenu.get("f", ""))).strip()
+        if final:
+            sortie.append(dict(id=ident, b=masquer(str(contenu.get("b", ""))).strip(), f=final,
+                               t=m.get("t") or v.get("envoye") or 0, fiche=v.get("fiche") or {}))
+    return sorted(sortie, key=lambda x: x["t"])
+
+
+def comparable(texte):
+    return re.sub(r"\s+", " ", texte or "").strip()
+
+
+def version_brouillons():
+    """Change dès que la base ou les règles apprises changent : les brouillons pas encore lus sont alors refaits."""
+    lecons = lire_json(DATA / "messages_lecons.json", {})
+    contenu = BASE_MESSAGES.read_text(encoding="utf-8") + json.dumps([lecons.get("regles"), lecons.get("faits")], ensure_ascii=False)
+    return hashlib.sha1(contenu.encode()).hexdigest()[:8]
+
+
+def consigne_redaction(exemples):
+    lecons = lire_json(DATA / "messages_lecons.json", {})
+    morceaux = [
+        "Tu prépares des brouillons de réponse à des annonces, pour le directeur artistique freelance décrit ci-dessous. "
+        "Il relira et corrigera chaque brouillon, puis l'enverra lui-même : écris le message qu'il aurait envie d'envoyer, "
+        "prêt à partir sauf les trous entre crochets.",
+        "<base>\n" + BASE_MESSAGES.read_text(encoding="utf-8").strip() + "\n</base>",
+    ]
+    if lecons.get("regles"):
+        morceaux.append("Règles tirées de ses réécritures. En cas de conflit, elles passent avant la base :\n"
+                        + "\n".join(f"- {r}" for r in lecons["regles"]))
+    if lecons.get("faits"):
+        morceaux.append("Faits qu'il a ajoutés lui-même dans ses messages, à utiliser quand ils servent :\n"
+                        + "\n".join(f"- {f}" for f in lecons["faits"]))
+    if exemples:
+        morceaux.append("Ses derniers messages réellement envoyés, après sa réécriture. Imite ce style (longueur, ton, tournures) "
+                        "sans les recopier :\n\n" + "\n\n".join(
+                            f"<exemple annonce=\"{esc_attr(e['fiche'].get('titre', ''))}\">\n{e['f']}\n</exemple>" for e in exemples))
+    morceaux.append("Pour chaque annonce reçue, renvoie son id exact et le message : texte brut, paragraphes séparés par une ligne vide, "
+                    "et {prenom} seul sur la dernière ligne.")
+    return "\n\n".join(morceaux)
+
+
+def esc_attr(s):
+    return str(s).replace('"', "'").replace("\n", " ")[:120]
+
+
+SCHEMA_MESSAGES = {
+    "type": "object", "additionalProperties": False, "required": ["messages"],
+    "properties": {"messages": {"type": "array", "items": {
+        "type": "object", "additionalProperties": False, "required": ["id", "message"],
+        "properties": {"id": {"type": "string"}, "message": {"type": "string"}}}}},
+}
+
+
+def rediger(annonces, conso, exemples):
+    """Prépare un brouillon par annonce. Renvoie {id: message}. Les échecs laissent simplement l'annonce sans brouillon."""
+    cle = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+    if not cle or not annonces or PROBLEME_CLE:
+        return {}
+    import anthropic
+    from concurrent.futures import ThreadPoolExecutor
+    client = anthropic.Anthropic(api_key=cle, timeout=180, max_retries=3)
+    systeme = consigne_redaction(exemples)
+
+    def lot(liste):
+        envoi = [dict(id=a["id"], titre=a["titre"], annonceur=a.get("entreprise", ""), type_annonceur=a.get("annonceur", ""),
+                      besoin=a.get("besoin", ""), competence=a.get("competence", ""), lieu=a.get("lieu", ""),
+                      contrat=a.get("contrat", ""), budget=a.get("budget", ""),
+                      plateforme=a["source"] + (f" (via {a['via']})" if a.get("via") else ""),
+                      texte=nettoyer(a.get("texte") or a.get("resume", ""), 2500)) for a in liste]
+        try:
+            rep = client.messages.create(
+                model=MODELE, max_tokens=16000, system=systeme,
+                output_config={"effort": "medium", "format": {"type": "json_schema", "schema": SCHEMA_MESSAGES}},
+                messages=[{"role": "user", "content": json.dumps(envoi, ensure_ascii=False)}],
+            )
+        except anthropic.APIError as e:
+            log(f"Brouillons en échec sur un lot ({type(e).__name__}: {e})")
+            return 0, 0, {}
+        if rep.stop_reason != "end_turn":
+            log(f"Brouillons incomplets sur un lot ({rep.stop_reason})")
+            return rep.usage.input_tokens, rep.usage.output_tokens, {}
+        try:
+            texte = next(b.text for b in rep.content if b.type == "text")
+            recus = {m["id"]: m["message"] for m in json.loads(texte)["messages"]}
+        except (StopIteration, KeyError, json.JSONDecodeError):
+            recus = {}
+        return rep.usage.input_tokens, rep.usage.output_tokens, recus
+
+    lots = [annonces[i:i + 5] for i in range(0, len(annonces), 5)]
+    brouillons, ids = {}, {a["id"] for a in annonces}
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for entree, sortie, recus in pool.map(lot, lots):
+            conso["entree"] += entree
+            conso["sortie"] += sortie
+            for ident, message in recus.items():
+                message = re.sub(r"\n{3,}", "\n\n", (message or "").replace("\r", "")).strip()
+                if ident not in ids or len(message) < 40:
+                    continue
+                if "{prenom}" not in message:
+                    message += "\n\n{prenom}"
+                brouillons[ident] = message[:3000]
+    return brouillons
+
+
+SCHEMA_APPRENTISSAGE = {
+    "type": "object", "additionalProperties": False, "required": ["regles", "faits", "bilan"],
+    "properties": {"regles": {"type": "array", "items": {"type": "string"}},
+                   "faits": {"type": "array", "items": {"type": "string"}},
+                   "bilan": {"type": "string"}},
+}
+
+
+def consigne_apprentissage():
+    return f"""Un petit modèle prépare des brouillons de réponse à des annonces pour Hugo, directeur artistique freelance. Hugo réécrit chaque brouillon à sa façon avant de l'envoyer. Ton travail : comprendre ce qu'il change, pour que les prochains brouillons soient plus proches de ce qu'il aurait écrit.
+
+Voici la base que reçoit le petit modèle :
+
+<base>
+{BASE_MESSAGES.read_text(encoding="utf-8").strip()}
+</base>
+
+Tu reçois les règles et les faits actuels, puis ses derniers envois : pour chacun, l'annonce, le brouillon et le message qu'il a vraiment envoyé (envoye_tel_quel = true s'il n'a presque rien changé : c'est le signe que ce type de brouillon lui convient).
+
+Renvoie :
+- regles : la liste complète des règles de style à donner au petit modèle, 15 au maximum, 200 caractères maximum chacune. Pars des règles actuelles : garde celles qui restent vraies, fusionne, reformule, retire celles que ses envois contredisent. Ajoute une règle pour ce qu'il change de façon répétée ou nette : longueur, ouverture, ton, tournures qu'il supprime ou ajoute, structure, façon de présenter ses références, de conclure. Des règles générales et concrètes, avec un exemple court si ça aide (« Ouvre par… plutôt que… »), pas des remarques sur une annonce précise, et rien que la base dise déjà.
+- faits : les informations stables sur lui qu'il a ajoutées dans ses messages et qui ne sont pas dans la base (une référence client, une compétence, un outil, une façon de présenter son offre), 12 au maximum, 160 caractères maximum chacune. Pars des faits actuels.
+- bilan : une phrase en français pour Hugo, 180 caractères maximum, qui dit ce que tu as compris de ses réécritures, en le tutoyant.
+
+Ce fichier de règles est public : n'y mets jamais de tarif, de TJM, de date de disponibilité, de coordonnée, de nom de famille, ni rien de confidentiel sur un client ou une conversation. Les tarifs et disponibilités restent des trous entre crochets à compléter par Hugo."""
+
+
+def apprendre(envois, conso_mois):
+    """Met à jour data/messages_lecons.json à partir des derniers envois d'Hugo. Renvoie True si c'est fait."""
+    cle = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+    if not cle or not envois:
+        return False
+    lecons = lire_json(DATA / "messages_lecons.json", {})
+    annonces = {a["id"]: a for a in lire_json(DATA / "annonces.json", [])}
+    envoi = dict(regles_actuelles=lecons.get("regles", []), faits_actuels=lecons.get("faits", []), envois=[
+        dict(annonce=dict(titre=e["fiche"].get("titre") or annonces.get(e["id"], {}).get("titre", ""),
+                          plateforme=e["fiche"].get("source", ""), besoin=e["fiche"].get("besoin", ""),
+                          type_annonceur=e["fiche"].get("annonceur", ""),
+                          resume=annonces.get(e["id"], {}).get("resume", "")),
+             brouillon=e["b"], envoye=e["f"], envoye_tel_quel=comparable(e["b"]) == comparable(e["f"]))
+        for e in envois[-15:]])
+    import anthropic
+    client = anthropic.Anthropic(api_key=cle, timeout=600, max_retries=2)
+    try:
+        rep = client.beta.messages.create(
+            model=RELECTEUR, max_tokens=12000, system=consigne_apprentissage(),
+            betas=["server-side-fallback-2026-07-01"], fallbacks="default",
+            output_config={"effort": "medium", "format": {"type": "json_schema", "schema": SCHEMA_APPRENTISSAGE}},
+            messages=[{"role": "user", "content": json.dumps(envoi, ensure_ascii=False)}],
+        )
+    except anthropic.APIError as e:
+        log(f"Apprentissage des messages impossible ({type(e).__name__}: {e})")
+        return False
+    dollars = (rep.usage.input_tokens * PRIX_RELECTEUR[0] + rep.usage.output_tokens * PRIX_RELECTEUR[1]) / 1e6
+    conso_mois["apprentissage"] = conso_mois.get("apprentissage", 0.0) + dollars
+    log(f"Apprentissage des messages : {rep.usage.input_tokens} tokens lus, {rep.usage.output_tokens} écrits, {dollars:.2f} $")
+    if rep.stop_reason != "end_turn":
+        log(f"Apprentissage incomplet ({rep.stop_reason}) : rien n'est changé.")
+        return False
+    try:
+        verdict = json.loads(next(b.text for b in rep.content if b.type == "text"))
+    except (StopIteration, json.JSONDecodeError):
+        return False
+    # le fichier est public : jamais de prix, même si le modèle en propose un
+    argent = re.compile(r"\d[\d\s.,]*\s*(€|k€|eur\b|euros?\b|chf\b|\$)|\b(tjm|tarif|taux journalier)\b[^.]*\d", re.I)
+    propre = lambda liste, n, t: [masquer(x).strip()[:t] for x in liste if x.strip() and not argent.search(x)][:n]
+    ecrire_json(DATA / "messages_lecons.json", dict(
+        date=MAINTENANT.isoformat(), regles=propre(verdict["regles"], 15, 220), faits=propre(verdict["faits"], 12, 180),
+        bilan=masquer(verdict["bilan"]).strip()[:240], appris=lecons.get("appris", 0) + len(envois), cout=round(dollars, 3)))
+    return True
+
+
+def preparer_messages(affichees, etat, suivi, prive, conso, conso_mois):
+    """Apprend des derniers envois (une fois par jour au plus) puis prépare les brouillons qui manquent."""
+    envois = messages_de_hugo(suivi, prive)
+    deja = set(etat.get("messages_appris", []))
+    nouveaux = [e for e in envois if e["id"] not in deja]
+    from zoneinfo import ZoneInfo
+    jour = MAINTENANT.astimezone(ZoneInfo("Europe/Paris")).date().isoformat()
+    if nouveaux and etat.get("apprentissage") != jour:
+        reecrits = [e for e in nouveaux if comparable(e["b"]) != comparable(e["f"])]
+        if not reecrits or apprendre(nouveaux, conso_mois):
+            etat["apprentissage"] = jour
+            etat["messages_appris"] = (etat.get("messages_appris", []) + [e["id"] for e in nouveaux])[-400:]
+            if not reecrits:  # envoyés tels quels : rien à corriger, on compte juste
+                lecons = lire_json(DATA / "messages_lecons.json", {})
+                lecons["appris"] = lecons.get("appris", 0) + len(nouveaux)
+                ecrire_json(DATA / "messages_lecons.json", lecons)
+    exemples = envois[-4:]
+    version = version_brouillons()
+    etats = {i: (v or {}).get("etat") for i, v in (suivi or {}).items()}
+    sans = [a for a in affichees if not a.get("brouillon") and etats.get(a["id"]) not in ("ecarte", "envoye")][:120]
+    perimes = [a for a in affichees if a.get("brouillon") and a.get("brouillon_v") != version
+               and etats.get(a["id"], "nouveau") == "nouveau"][:60]
+    a_faire = sans + perimes
+    if not a_faire:
+        return
+    log(f"Brouillons : {len(sans)} à écrire, {len(perimes)} à refaire…")
+    avant = dict(conso)
+    brouillons = rediger(a_faire, conso, exemples)
+    for a in a_faire:
+        if a["id"] in brouillons:
+            a["brouillon"], a["brouillon_v"] = brouillons[a["id"]], version
+    log(f"Brouillons : {len(brouillons)} prêts ({conso['entree'] - avant['entree']} tokens lus, {conso['sortie'] - avant['sortie']} écrits)")
+
+
 # ── Créneaux 9 h / 17 h ─────────────────────────────────────────────────────
 
 def creneau_du_moment(etat):
     """Renvoie l'identifiant du créneau à traiter maintenant, ou None.
 
-    GitHub lance le robot plusieurs fois autour de chaque créneau (il en saute parfois) ;
-    le premier lancement entre h - 15 min et h + 1 h 30, heure de Paris, travaille, les suivants ne font rien."""
+    GitHub lance le robot plusieurs fois par heure, mais il retarde ou saute souvent ces lancements,
+    parfois de plusieurs heures. Le premier lancement après h - 15 min (heure de Paris) fait donc le
+    passage du créneau h, même en retard, jusqu'au créneau suivant (le dernier de la journée se
+    rattrape jusqu'à 22 h). Les lancements suivants ne font rien."""
     from zoneinfo import ZoneInfo
     local = MAINTENANT.astimezone(ZoneInfo("Europe/Paris"))
     heure = local.hour + local.minute / 60
-    for h in (CONFIG.get("notifications") or {}).get("heures", [9, 17]):
-        if h - 0.25 <= heure < h + 1.5:
-            ident = f"{local:%Y-%m-%d}-{h}"
-            return None if ident in etat.get("creneaux", []) else ident
-    return None
+    heures = sorted((CONFIG.get("notifications") or {}).get("heures", [9, 17]))
+    dus = [h for h in heures if heure >= h - 0.25]
+    if not dus or (dus[-1] == heures[-1] and heure >= 22):
+        return None
+    ident = f"{local:%Y-%m-%d}-{dus[-1]}"
+    return None if ident in etat.get("creneaux", []) else ident
 
 
 # ── Notifications ───────────────────────────────────────────────────────────
@@ -701,11 +995,15 @@ def liens_linkedin():
             for nom, requete in (CONFIG.get("linkedin") or {}).items()]
 
 
-def ecrire_page(annonces, sources, stats, conso_mois, tri_actif):
+def ecrire_page(annonces, sources, stats, conso_mois, tri_actif, cle=""):
     page = CONFIG.get("page") or {}
+    lecons = lire_json(DATA / "messages_lecons.json", {})
     donnees = dict(
         maj=MAINTENANT.isoformat(), annonces=annonces, sources=sources, linkedin=liens_linkedin(),
-        tri_actif=tri_actif, cout_mois=round(conso_mois.get("dollars", 0) + conso_mois.get("relecture", 0), 3), stats=stats,
+        tri_actif=tri_actif, stats=stats,
+        cout_mois=round(sum(conso_mois.get(k, 0) for k in ("dollars", "relecture", "apprentissage")), 3),
+        cle=cle, messages=dict(regles=lecons.get("regles", []), faits=lecons.get("faits", []), bilan=lecons.get("bilan", ""),
+                               date=lecons.get("date", ""), appris=lecons.get("appris", 0)),
         relecture=lire_json(DATA / "relecture.json", None),
         depot=os.environ.get("GITHUB_REPOSITORY", ""), jours=int(page.get("jours_affiches", 14)),
         prenom=str(page.get("prenom") or "").strip(),
@@ -748,7 +1046,7 @@ def relecture_seule(etat):
     ecrire_json(DATA / "annonces.json", corrigees)
     ecrire_json(DATA / "etat.json", etat)
     ecrire_page(corrigees, sources, lire_json(DATA / "stats.json", {}), conso_mois,
-                bool(os.environ.get("ANTHROPIC_API_KEY", "").strip()))
+                bool(os.environ.get("ANTHROPIC_API_KEY", "").strip()), cle_messages()[1])
 
 
 def main():
@@ -876,17 +1174,25 @@ def main():
     semaine = f"{local.isocalendar().year}-S{local.isocalendar().week:02d}"
     premiere_heure = ((CONFIG.get("notifications") or {}).get("heures") or [9])[0]
     lundi_matin = bool(creneau) and creneau.endswith(f"-{premiere_heure}") and local.weekday() == 0
+    suivi = lire_suivi()
     if lundi_matin and etat.get("relecture") != semaine:
         etat["relecture"] = semaine
-        corrigees = relire(affichees, conso_mois)
+        corrigees = relire(affichees, conso_mois, suivi)
         if corrigees is not None:
             affichees = corrigees
+
+    prive, cle_publique = cle_messages()
+    conso = {"entree": 0, "sortie": 0}
+    preparer_messages(affichees, etat, suivi, prive, conso, conso_mois)
+    conso_mois["entree"] += conso["entree"]
+    conso_mois["sortie"] += conso["sortie"]
+    conso_mois["dollars"] = (conso_mois["entree"] * PRIX_ENTREE + conso_mois["sortie"] * PRIX_SORTIE) / 1e6
 
     ecrire_json(DATA / "vues.json", vues)
     ecrire_json(DATA / "annonces.json", affichees)
     ecrire_json(DATA / "stats.json", stats)
     ecrire_json(DATA / "etat.json", etat)
-    ecrire_page(affichees, sources, stats, conso_mois, tri_actif)
+    ecrire_page(affichees, sources, stats, conso_mois, tri_actif, cle_publique)
     notifier_nouveautes(retenues, premier_passage)
     log(f"Terminé : {len(retenues)} retenues ce passage, {len(affichees)} affichées.")
 
