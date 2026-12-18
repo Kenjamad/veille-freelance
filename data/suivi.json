@@ -122,10 +122,10 @@
   "vu": 1797620670320
  },
  "82f265fcc186": {
-  "etat": "envoye",
-  "maj": 1797620698946,
+  "etat": "vu",
+  "maj": 1797620705896,
   "vu": 1797620697390,
-  "envoye": 1797620698946,
+  "envoye": null,
   "msg": null,
   "fiche": {
    "titre": "Product Designer Senior orienté Product Management - Finance & Corporate",
