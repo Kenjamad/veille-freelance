@@ -81,8 +81,21 @@
   "vu": 1797583821245
  },
  "460d724f799f": {
-  "etat": "vu",
-  "maj": 1797589349648,
-  "vu": 1797589349648
+  "etat": "envoye",
+  "maj": 1797589360559,
+  "vu": 1797589349648,
+  "envoye": 1797589360559,
+  "fiche": {
+   "titre": "Product Designer Senior / Paris XV",
+   "entreprise": "",
+   "url": "https://www.collective.work/jobs/fr/product-designer-senior-paris-xv-xuxn?application=direct",
+   "source": "Mission-freelances",
+   "annonceur": "entreprise",
+   "emoji": "📱",
+   "besoin": "freelance",
+   "lieu": "Paris",
+   "date": "2026-12-17T08:40:55.483958+00:00",
+   "au_jour": true
+  }
  }
 }
