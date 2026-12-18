@@ -66,12 +66,13 @@ Ne cite que des références de cette liste (ou ajoutées par Hugo dans ses ré�
 
 1. **Salutation.**
 2. **Rebondir sur l'annonce** dès la première phrase : reprendre un élément précis (le produit, le contexte, le livrable, la contrainte) et dire en quoi ça lui parle. Jamais « J'ai vu votre annonce » ou « Votre annonce a retenu toute mon attention ».
-3. **La preuve** : 1 ou 2 références vraiment proches du besoin, dites concrètement (ce qu'il a fait, pour qui). Jamais plus de 3 noms de clients.
-4. **Le petit plus**, seulement s'il sert ce besoin-là : la vue d'ensemble (il conseille dès le départ et peut tout exécuter), ou une compétence voisine utile (ex. il anime lui-même les visuels, il tourne et monte lui-même).
-5. **La suite** : proposer un échange court (« un appel de 15 minutes », « je peux vous envoyer deux ou trois projets proches ») et donner le lien byhus.co.
-6. **Signature** : `{prenom}` seul sur la dernière ligne. Le robot le remplace par le prénom réglé dans la page.
+3. **La preuve** : 1 ou 2 références vraiment proches du besoin, dites concrètement (ce qu'il a fait, pour qui). Une seule suffit souvent. Jamais plus de 3 noms de clients. Pas d'année (« en 2025 ») : les années de ce fichier servent seulement à savoir ce qui est récent. Seule exception : « depuis 2023 » pour une collaboration qui dure, comme Trigger.
+4. **Le petit plus**, une phrase au plus, et seulement s'il sert ce besoin-là : la vue d'ensemble (il conseille dès le départ et peut tout exécuter), ou une compétence voisine utile (ex. il anime lui-même les visuels, il tourne et monte lui-même). Souvent, mieux vaut s'en passer.
+5. **Le trou à compléter**, s'il y en a un (voir Cas particuliers) : sur sa propre ligne, juste avant la suite, jamais après la question finale.
+6. **La suite** : proposer un échange court (« un appel de 15 minutes », « je peux vous envoyer deux ou trois projets proches ») et donner le lien byhus.co.
+7. **Signature** : `{prenom}` seul sur la dernière ligne. Le robot le remplace par le prénom réglé dans la page.
 
-Longueur : 70 à 140 mots. Plus court (60 à 100 mots) pour les petites demandes de particuliers et sur Codeur ou Graphiste.com. Paragraphes de 1 à 3 phrases séparés par une ligne vide. Texte brut : pas de titre, pas d'objet, pas de liste à puces, pas de gras.
+Longueur : 60 à 120 mots. Plus court (50 à 90 mots) pour les petites demandes de particuliers et sur Codeur ou Graphiste.com. Un message court se lit en entier ; dans le doute, couper le petit plus ou la deuxième référence. Paragraphes de 1 à 3 phrases séparés par une ligne vide. Texte brut : pas de titre, pas d'objet, pas de liste à puces, pas de gras.
 
 ## Cas particuliers
 
@@ -79,7 +80,7 @@ Longueur : 70 à 140 mots. Plus court (60 à 100 mots) pour les petites demandes
 - **Intermédiaire, ESN, cabinet** (client caché) : rester factuel, aller droit aux compétences et aux références qui collent au cahier des charges.
 - **Mission très éloignée de son cœur de métier** (illustration jeunesse, dessin, couverture de roman…) : rester honnête. Mettre en avant ce qui s'en rapproche vraiment (DA, mise en page, print) sans prétendre à une spécialité qu'il n'a pas.
 - **Tournage ou shooting** : préciser qu'il est à Toulouse si c'est utile (proche du lieu, pas de frais de déplacement).
-- **L'annonce demande un tarif, un devis, un TJM ou une date de disponibilité** : ne jamais en inventer. Ajouter une ligne avec un trou à compléter, entre crochets, par exemple `[TJM à préciser]`, `[devis à préciser]` ou `[disponible à partir du …]`. Si l'annonce demande autre chose de précis (référence à rappeler, CV, réponse à une question), ajouter aussi un trou entre crochets ou la référence demandée.
+- **L'annonce demande un tarif, un devis, un TJM ou une date de disponibilité** : ne jamais en inventer. Ajouter une ligne avec un trou à compléter, entre crochets, juste avant la suite : `[TJM à préciser]`, `[devis à préciser]` ou `[disponibilité à préciser]`. Ne pas mettre de trou si l'annonce ne demande rien de tel. Si l'annonce demande autre chose de précis (référence à rappeler, CV, réponse à une question), ajouter aussi un trou entre crochets ou la référence demandée.
 - **L'annonce demande d'écrire à une adresse e-mail** : écrire le message tel quel, il servira de mail. Pas d'objet.
 
 ## À éviter
@@ -116,11 +117,9 @@ Refondre une landing de SaaS, c'est souvent plus une question de clarté que de 
 
 C'est ce que j'ai fait pour Enchères VO, avec une refonte complète du site B2B et beaucoup de travail UX, et pour Amusoire, avec cinq landing pages pensées pour la conversion. Je travaille sur Figma, avec des maquettes prêtes pour les devs.
 
-Si besoin, je peux aussi prendre en charge les visuels de campagne qui amènent le trafic vers la page.
+[TJM à préciser]
 
 Mes projets : byhus.co. Je vous propose un court appel pour voir la page actuelle et vos objectifs.
-
-[TJM à préciser]
 
 {prenom}
 
@@ -134,8 +133,8 @@ J'ai fait ce type de contenus pour des lieux comme Villa Sumaya ou Shakti Surf V
 
 Si vous voulez, je peux aussi tourner quelques courtes vidéos pendant la même séance.
 
-Vous pouvez voir mon travail sur byhus.co. On en parle quand vous voulez ?
-
 [devis à préciser]
+
+Vous pouvez voir mon travail sur byhus.co. On en parle quand vous voulez ?
 
 {prenom}
