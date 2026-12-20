@@ -4,15 +4,15 @@
   "Codeur": 0,
   "Graphiste.com": 0,
   "Welcome to the Jungle": 0,
-  "HelloWork": 3,
+  "HelloWork": 4,
   "jobup.ch": 0,
   "jobs.ch": 0
  },
  "conso": {
   "2026-12": {
-   "entree": 707914,
-   "sortie": 417194,
-   "dollars": 0.27938840000000004,
+   "entree": 739330,
+   "sortie": 433708,
+   "dollars": 0.290787,
    "relecture": 0.300568
   }
  },
@@ -20,26 +20,27 @@
   "2026-12-17-9",
   "2026-12-18-17",
   "2026-12-19-9",
-  "2026-12-19-17"
+  "2026-12-19-17",
+  "2026-12-20-9"
  ],
  "sources": [
   {
    "nom": "Mission-freelances",
    "ok": true,
    "lues": 72,
-   "nouvelles": 0
+   "nouvelles": 5
   },
   {
    "nom": "Codeur",
    "ok": true,
    "lues": 32,
-   "nouvelles": 1
+   "nouvelles": 3
   },
   {
    "nom": "Graphiste.com",
    "ok": true,
-   "lues": 70,
-   "nouvelles": 3
+   "lues": 67,
+   "nouvelles": 0
   },
   {
    "nom": "Welcome to the Jungle",
@@ -57,7 +58,7 @@
   {
    "nom": "jobup.ch",
    "ok": true,
-   "lues": 136,
+   "lues": 140,
    "nouvelles": 0
   },
   {
