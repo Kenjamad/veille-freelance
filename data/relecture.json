@@ -1,84 +1,94 @@
 {
- "date": "2026-12-16T14:04:43.895381+00:00",
- "relues": 140,
- "bilan": "11 annonces retirées (9 doublons, un poste d'ingénieur vidéo, un poste de développeur .Net) et 3 annonceurs corrigés (2 cabinets de recrutement, 1 agence).",
+ "date": "2026-12-21T12:51:36.642504+00:00",
+ "relues": 186,
+ "bilan": "J'ai retiré 13 doublons (surtout des missions Product Designer relayées plusieurs fois) et une annonce SEO hors créa, et corrigé 2 annonceurs.",
  "retirees": [
   {
-   "titre": "UX & Service Designer Senior – Logiciel PLM (H/F)",
+   "titre": "Senior Graphic Designer 80-100%",
+   "source": "jobs.ch",
+   "raison": "Doublon"
+  },
+  {
+   "titre": "Product Designer Senior orienté Product Management - Finance & Corporate",
    "source": "Mission-freelances",
    "raison": "Doublon"
   },
   {
-   "titre": "Freelance - Senior UX & Service Designer PLM - Lille",
+   "titre": "Product Designer Senior – Product Management & UX/UI",
    "source": "Mission-freelances",
    "raison": "Doublon"
   },
   {
-   "titre": "Senior UX & Service Designer",
+   "titre": "Product Designer Senior – Applications mobiles iOS / Android",
    "source": "Mission-freelances",
    "raison": "Doublon"
   },
   {
-   "titre": "Staff Product Designer – Spécialiste UX/UI, Économie circulaire et IA",
+   "titre": "Product Designer senior : applications mobiles iOS et Android",
    "source": "Mission-freelances",
    "raison": "Doublon"
   },
   {
-   "titre": "Video Editor – Montage vidéo & contenus digitaux",
+   "titre": "Product Designer Senior – Mobile iOS/Android, Figma, Design System, Médias (H/F)",
    "source": "Mission-freelances",
    "raison": "Doublon"
   },
   {
-   "titre": "Video Editor - Raise & Machina Summit - Freelance H/F",
+   "titre": "Product Designer senior – Applications mobiles iOS et Android",
+   "source": "Mission-freelances",
+   "raison": "Doublon"
+  },
+  {
+   "titre": "Senior UX & Service Designer – PLM",
+   "source": "Mission-freelances",
+   "raison": "Doublon"
+  },
+  {
+   "titre": "Designer UX/UI",
+   "source": "Mission-freelances",
+   "raison": "Doublon"
+  },
+  {
+   "titre": "UI Designer (Bordeaux)",
+   "source": "Mission-freelances",
+   "raison": "Doublon"
+  },
+  {
+   "titre": "Recherche webmaster",
+   "source": "Codeur",
+   "raison": "Doublon"
+  },
+  {
+   "titre": "Infographiste H/F",
    "source": "HelloWork",
    "raison": "Doublon"
   },
   {
-   "titre": "Freelance - Monteur Vidéo H/F",
-   "source": "HelloWork",
+   "titre": "Création d’un animée , secanser de série de 30 min",
+   "source": "Graphiste.com",
    "raison": "Doublon"
   },
   {
-   "titre": "Directeur artistique digital – UX/UI et expériences interactives",
-   "source": "Mission-freelances",
-   "raison": "Doublon"
-  },
-  {
-   "titre": "Directeur Artistique Beauté H/F",
-   "source": "HelloWork",
-   "raison": "Doublon"
-  },
-  {
-   "titre": "Ingénieur Vidéo Genetec H/F",
-   "source": "HelloWork",
-   "raison": "Poste technique vidéo (ingénieur vidéosurveillance)"
-  },
-  {
-   "titre": "Ui - Ux Designer H/F",
-   "source": "HelloWork",
-   "raison": "Poste de développeur .Net, pas de créa"
+   "titre": "Actualiser et referencer site créé pour mon asso yoga www.kyzimi.org",
+   "source": "Codeur",
+   "raison": "Mise à jour et référencement de site, hors créa"
   }
  ],
  "reclassees": [
   {
-   "titre": "Motion Designer - Monteur Vidéo - Marseille H/F",
-   "besoin": "recrutement",
+   "titre": "Product Designer Senior / Paris XV",
+   "besoin": "freelance",
    "annonceur": "intermediaire"
   },
   {
-   "titre": "Designer Ux Ui H/F",
-   "besoin": "recrutement",
-   "annonceur": "intermediaire"
-  },
-  {
-   "titre": "DIRECTEUR ARTISTIQUE (H/F)",
-   "besoin": "recrutement",
-   "annonceur": "agence"
+   "titre": "Créations pour mon entreprise d'esthetique",
+   "besoin": "freelance",
+   "annonceur": "entreprise"
   }
  ],
  "lecons": [
   "Juge le poste sur sa description, pas sur son titre : un titre « UX/UI » ou « vidéo » cachant un poste de développeur ou d'ingénieur technique = garder false.",
-  "Si l'annonceur recrute « pour le compte de », « pour un client » ou « vous rejoindrez une PME… », c'est un cabinet : annonceur \"intermediaire\"."
+  "Client anonyme (« pour le compte de », « pour un client », « au sein d'un grand groupe… vous rejoignez ») sans nom d'annonceur = \"intermediaire\"."
  ],
- "cout": 0.301
+ "cout": 0.383
 }
