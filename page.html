@@ -788,7 +788,7 @@ function listeHTML(l, mode){
   if (l.length > ui.limite) h += `<button class="btn rose plus" data-plus>Voir les ${l.length - ui.limite} suivantes</button>`;
   return h;
 }
-const NOMS_PASSAGES = { 9: "Début de matinée", 11: "Fin de matinée", 14: "Début d'après-midi", 17: "Fin d'après-midi" };
+const NOMS_PASSAGES = { 9: "Passage du matin", 17: "Passage du soir" };
 function passagesHTML(){
   const now = new Date(), hNow = now.getHours() + now.getMinutes() / 60, jour = now.toLocaleDateString("sv");
   const fait = h => (D.creneaux || []).includes(`${jour}-${h}`), dernier = [...D.heures].reverse().find(fait);

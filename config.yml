@@ -268,7 +268,7 @@ wttj:
 
 # ── 4. PASSAGES ET NOTIFICATIONS ───────────────────────────────
 # Heures où le robot visite les sites (heure de Paris, heures entières)
-passages: [9, 11, 14, 17]
+passages: [9, 17]
 
 notifications:
   # à quels passages il t'envoie une notif ; elle réunit tout ce qui est nouveau depuis la précédente

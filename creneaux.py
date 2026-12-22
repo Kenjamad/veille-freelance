@@ -18,7 +18,7 @@ RACINE = Path(__file__).resolve().parent
 PARIS = ZoneInfo("Europe/Paris")
 AVANCE = 0.25     # le passage de 9 h peut commencer à 8 h 45
 ATTENTE_MAX = 3   # heures
-PASSAGES = [9, 11, 14, 17]
+PASSAGES = [9, 17]
 
 
 def creneau_du(local, heures, faits):

@@ -1,6 +1,6 @@
 # Veille freelance
 
-Un robot qui passe quatre fois par jour, vers 9 h, 11 h, 14 h et 17 h (heure de Paris), sur les plateformes de missions créa. Il range les nouvelles annonces sur une page web et t'envoie une notif récap à 9 h et 17 h.
+Un robot qui passe deux fois par jour, vers 9 h et 17 h (heure de Paris), sur les plateformes de missions créa. Il range les nouvelles annonces sur une page web et t'envoie une notif récap à chaque passage.
 
 Le robot ne contacte jamais personne et ne se connecte à aucun compte, LinkedIn compris. Les messages, c'est toi.
 
