@@ -240,7 +240,7 @@ exclusions:
   - casting
 
 # ── 3. RECHERCHES SUR LES SITES D'EMPLOI ─────────────────────
-# Sur HelloWork, jobup.ch et jobs.ch, le robot tape ces recherches.
+# Sur jobup.ch et jobs.ch, le robot tape ces recherches.
 # (Mission-freelances, Codeur et Graphiste.com sont lus en entier.)
 recherches:
   - directeur artistique

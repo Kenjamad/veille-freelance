@@ -16,11 +16,13 @@ import sys
 import time
 import unicodedata
 from pathlib import Path
-from urllib.parse import parse_qsl, quote, quote_plus, urlencode, urlsplit, urlunsplit
+from urllib.parse import quote
 
 import requests
 import yaml
 from bs4 import BeautifulSoup
+
+from creneaux import PARIS, creneau_du
 
 RACINE = Path(__file__).resolve().parent
 CONFIG = yaml.safe_load((RACINE / "config.yml").read_text(encoding="utf-8"))
@@ -166,21 +168,10 @@ def source_mission_freelances():
 
 def lien_origine(url):
     """Mission-freelances regroupe des annonces d'autres sites (Collective.work, Free-Work, LinkedIn…).
-    Son lien gratuit « Postuler directement » redirige vers l'annonce d'origine : on le suit une fois."""
+    Son lien gratuit « Postuler directement » (/r/…) mène à l'annonce d'origine. Le site demande aux
+    robots de ne pas suivre ces liens : on met le lien sur la page, et c'est le clic d'Hugo qui le suit."""
     m = re.search(r"-([0-9a-f]{8})/?$", url)
-    if not m:
-        return ""
-    try:
-        time.sleep(0.4)
-        r = SESSION.get(f"https://www.mission-freelances.fr/r/{m.group(1)}", timeout=15, allow_redirects=False)
-    except requests.RequestException:
-        return ""
-    cible = r.headers.get("Location", "")
-    if r.status_code not in (301, 302, 303, 307, 308) or not cible.startswith("http") or "mission-freelances.fr" in cible:
-        return ""
-    morceaux = urlsplit(cible)
-    requete = [(k, v) for k, v in parse_qsl(morceaux.query, keep_blank_values=True) if not k.lower().startswith("utm_")]
-    return urlunsplit(morceaux._replace(query=urlencode(requete)))
+    return f"https://www.mission-freelances.fr/r/{m.group(1)}" if m else ""
 
 
 def source_codeur():
@@ -287,35 +278,6 @@ def _parcourir(o):
             yield from _parcourir(v)
 
 
-def source_hellowork():
-    annonces, deja = [], set()
-    for recherche in CONFIG.get("recherches") or []:
-        url = f"https://www.hellowork.com/fr-fr/emploi/recherche.html?k={quote_plus(recherche)}&st=date"
-        page = BeautifulSoup(telecharger(url), "lxml")
-        for form in page.select('form[action*="hideoffermodalframeview"]'):
-            champ = lambda nom: (form.find("input", {"name": nom}) or {}).get("value", "")
-            ident = champ("offerId")
-            if not ident or ident in deja:
-                continue
-            deja.add(ident)
-            carte = form
-            for _ in range(3):
-                carte = carte.parent
-            lignes = [l.strip() for l in carte.get_text("\n").split("\n") if l.strip()]
-            quand = next((l for l in lignes if l.lower().startswith("il y a") or "hier" in l.lower()
-                          or "aujourd" in l.lower()), "")
-            contrat = next((l for l in lignes if l in ("CDI", "CDD", "Freelance", "Indépendant", "Intérim",
-                                                       "Stage", "Alternance")), "")
-            if contrat in ("Stage", "Alternance"):
-                continue
-            lieu = next((l for l in lignes if re.search(r" - \d{2,3}$", l) or l == "Télétravail"), "")
-            annonces.append(dict(
-                url=f"https://www.hellowork.com/fr-fr/emplois/{ident}.html", titre=champ("title"),
-                entreprise=champ("company") or "(confidentiel)", lieu=lieu, contrat=contrat,
-                publiee=date_relative(quand), au_jour=au_jour(quand)))
-    return annonces
-
-
 def _source_suisse(hote):
     base = ("https://www.jobup.ch/fr/emplois/", "https://www.jobup.ch/fr/emplois/detail/") if hote == "jobup" else \
            ("https://www.jobs.ch/fr/offres-emplois/", "https://www.jobs.ch/fr/offres-emplois/detail/")
@@ -345,7 +307,6 @@ SOURCES = [
     ("Codeur", source_codeur),
     ("Graphiste.com", source_graphiste),
     ("Welcome to the Jungle", source_wttj),
-    ("HelloWork", source_hellowork),
     ("jobup.ch", lambda: _source_suisse("jobup")),
     ("jobs.ch", lambda: _source_suisse("jobs")),
 ]
@@ -386,14 +347,13 @@ MOIS_FR = {m: i + 1 for i, m in enumerate(["janvier", "fevrier", "mars", "avril"
 
 def date_dans_texte(texte):
     """Date de publication écrite sur la page (« Publication : 22 octobre 2024 à 12h10 »), en heure de Paris."""
-    from zoneinfo import ZoneInfo
     m = re.search(r"publi(?:cation|[ée]e?)\s*(?:le|:)?\s*(\d{1,2})(?:er)?\s+([a-zéû]+)\s+(\d{4})(?:\s+[àa]\s+(\d{1,2})\s*[h:]\s*(\d{2}))?",
                   texte or "", re.I)
     if not m or normaliser(m.group(2)) not in MOIS_FR:
         return None
     try:
         return dt.datetime(int(m.group(3)), MOIS_FR[normaliser(m.group(2))], int(m.group(1)),
-                           int(m.group(4) or 12), int(m.group(5) or 0), tzinfo=ZoneInfo("Europe/Paris"))
+                           int(m.group(4) or 12), int(m.group(5) or 0), tzinfo=PARIS)
     except ValueError:
         return None
 
@@ -897,8 +857,7 @@ def preparer_messages(affichees, etat, suivi, prive, conso, conso_mois):
     envois = messages_de_hugo(suivi, prive)
     deja = set(etat.get("messages_appris", []))
     nouveaux = [e for e in envois if e["id"] not in deja]
-    from zoneinfo import ZoneInfo
-    jour = MAINTENANT.astimezone(ZoneInfo("Europe/Paris")).date().isoformat()
+    jour = MAINTENANT.astimezone(PARIS).date().isoformat()
     if nouveaux and etat.get("apprentissage") != jour:
         reecrits = [e for e in nouveaux if comparable(e["b"]) != comparable(e["f"])]
         if not reecrits or apprendre(nouveaux, conso_mois):
@@ -929,21 +888,9 @@ def preparer_messages(affichees, etat, suivi, prive, conso, conso_mois):
 # ── Créneaux 9 h / 17 h ─────────────────────────────────────────────────────
 
 def creneau_du_moment(etat):
-    """Renvoie l'identifiant du créneau à traiter maintenant, ou None.
-
-    GitHub lance le robot plusieurs fois par heure, mais il retarde ou saute souvent ces lancements,
-    parfois de plusieurs heures. Le premier lancement après h - 15 min (heure de Paris) fait donc le
-    passage du créneau h, même en retard, jusqu'au créneau suivant (le dernier de la journée se
-    rattrape jusqu'à 22 h). Les lancements suivants ne font rien."""
-    from zoneinfo import ZoneInfo
-    local = MAINTENANT.astimezone(ZoneInfo("Europe/Paris"))
-    heure = local.hour + local.minute / 60
-    heures = sorted((CONFIG.get("notifications") or {}).get("heures", [9, 17]))
-    dus = [h for h in heures if heure >= h - 0.25]
-    if not dus or (dus[-1] == heures[-1] and heure >= 22):
-        return None
-    ident = f"{local:%Y-%m-%d}-{dus[-1]}"
-    return None if ident in etat.get("creneaux", []) else ident
+    """Identifiant du passage à faire maintenant, ou None (voir creneaux.py)."""
+    heures = (CONFIG.get("notifications") or {}).get("heures", [9, 17])
+    return creneau_du(MAINTENANT.astimezone(PARIS), heures, etat.get("creneaux", []))
 
 
 # ── Notifications ───────────────────────────────────────────────────────────
@@ -953,10 +900,11 @@ def notifier(titre, message, urgent=False):
     if not sujet:
         log(f"(pas de NTFY_TOPIC) notif non envoyée : {titre}")
         return
+    tard = dt.datetime.now(PARIS).hour >= 21  # passage rattrapé tard le soir : notif sans son
     try:
         requests.post("https://ntfy.sh/", timeout=20, json=dict(
             topic=sujet, title=titre, message=message, click=PAGE_URL or None,
-            tags=["sparkles"], priority=4 if urgent else 3))
+            tags=["sparkles"], priority=4 if urgent else 2 if tard else 3))
     except requests.RequestException as e:
         log(f"Notif en échec : {e}")
 
@@ -1008,6 +956,7 @@ def ecrire_page(annonces, sources, stats, conso_mois, tri_actif, cle=""):
         depot=os.environ.get("GITHUB_REPOSITORY", ""), jours=int(page.get("jours_affiches", 14)),
         prenom=str(page.get("prenom") or "").strip(),
         heures=(CONFIG.get("notifications") or {}).get("heures", [9, 17]),
+        creneaux=lire_json(DATA / "etat.json", {}).get("creneaux", [])[-4:],
     )
     gabarit = (RACINE / "page.html").read_text(encoding="utf-8")
     json_page = json.dumps(donnees, ensure_ascii=False).replace("</", "<\\/")
@@ -1073,6 +1022,7 @@ def main():
     premier_passage = not vues
 
     sources, candidates = [], []
+    etat["pannes"] = {nom: etat["pannes"].get(nom, 0) for nom, _ in SOURCES}
     for nom, fonction in SOURCES:
         try:
             lot = fonction()
@@ -1119,8 +1069,7 @@ def main():
 
     conso = {"entree": 0, "sortie": 0}
     tri_actif = trier(nouvelles, conso) if nouvelles else bool(os.environ.get("ANTHROPIC_API_KEY", "").strip())
-    from zoneinfo import ZoneInfo
-    aujourdhui = MAINTENANT.astimezone(ZoneInfo("Europe/Paris")).date().isoformat()
+    aujourdhui = MAINTENANT.astimezone(PARIS).date().isoformat()
     if PROBLEME_CLE and etat.get("alerte_cle") != aujourdhui:
         etat["alerte_cle"] = aujourdhui
         if PROBLEME_CLE[0] == "credit":
@@ -1137,8 +1086,7 @@ def main():
     conso_mois["dollars"] = (conso_mois["entree"] * PRIX_ENTREE + conso_mois["sortie"] * PRIX_SORTIE) / 1e6
     log(f"Haiku : {conso['entree']} tokens lus, {conso['sortie']} écrits")
 
-    from zoneinfo import ZoneInfo
-    jour = MAINTENANT.astimezone(ZoneInfo("Europe/Paris")).strftime("%Y-%m-%d")
+    jour = MAINTENANT.astimezone(PARIS).strftime("%Y-%m-%d")
     retenues = []
     for a in nouvelles:
         if not a["garder"] or (a["tournage_sur_place"] and not a["dans_zone"]):
@@ -1170,7 +1118,7 @@ def main():
         etat["creneaux"] = (etat["creneaux"] + [creneau])[-20:]
     etat["sources"] = sources
 
-    local = MAINTENANT.astimezone(ZoneInfo("Europe/Paris"))
+    local = MAINTENANT.astimezone(PARIS)
     semaine = f"{local.isocalendar().year}-S{local.isocalendar().week:02d}"
     premiere_heure = ((CONFIG.get("notifications") or {}).get("heures") or [9])[0]
     lundi_matin = bool(creneau) and creneau.endswith(f"-{premiere_heure}") and local.weekday() == 0

@@ -2,11 +2,12 @@ name: Veille freelance
 
 on:
   schedule:
-    # Heures en UTC. GitHub retarde ou saute souvent les lancements programmés, parfois
-    # de plusieurs heures : on en prévoit trois par heure, à des minutes calmes, de 6 h à
-    # 22 h environ à Paris. Le premier lancement après 9 h (ou 17 h) fait le passage du
-    # créneau, même en retard ; tous les autres s'arrêtent en quelques secondes.
-    - cron: "7,27,47 5-20 * * *"
+    # Heures en UTC. GitHub retarde ou saute souvent les lancements programmés, parfois de
+    # plusieurs heures. creneaux.py s'en arrange : trop tôt, il attend l'heure ; trop tard, le
+    # robot passe tout de suite ; déjà fait, tout s'arrête en quelques secondes.
+    - cron: "11,41 0-20 * * *"
+  repository_dispatch: # relance par la page ouverte ou par le déclencheur Google
+    types: [passage]
   workflow_dispatch: # bouton « Run workflow » pour lancer un passage à la main
     inputs:
       relecture:
@@ -17,12 +18,27 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: veille
-  cancel-in-progress: false
-
 jobs:
+  heure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    outputs:
+      passer: ${{ steps.heure.outputs.passer }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - id: heure
+        run: python3 creneaux.py
+        env:
+          EVENEMENT: ${{ github.event_name }}
+
   veille:
+    needs: heure
+    if: needs.heure.outputs.passer == 'oui'
+    concurrency: # un seul passage à la fois
+      group: veille
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

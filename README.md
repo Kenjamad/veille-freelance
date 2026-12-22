@@ -6,12 +6,11 @@ Le robot ne contacte jamais personne et ne se connecte à aucun compte, LinkedIn
 
 ## Ce qu'il fait à chaque passage
 
-1. Il lit 7 sources :
+1. Il lit 6 sources :
    - Mission-freelances, qui relaie lui-même LinkedIn, Indeed, France Travail, Free-Work et Collective ;
    - Codeur ;
    - Graphiste.com ;
    - Welcome to the Jungle ;
-   - HelloWork ;
    - jobup.ch ;
    - jobs.ch.
 2. Il garde les annonces qui contiennent un mot-clé de `config.yml`, puis récupère le texte complet de chacune. Il écarte les annonces de plus de 14 jours, même quand un site les republie comme neuves.
@@ -86,7 +85,7 @@ Pour lancer une relecture tout de suite : onglet Actions, *Veille freelance*, *R
 
 Tout est dans `config.yml` : mots-clés, exclusions, recherches, heures des notifs, zone des tournages, durée d'affichage. Ouvre le fichier sur GitHub, clique sur le crayon, modifie, puis enregistre avec *Commit changes*. Le changement compte dès le passage suivant.
 
-Pour changer les heures de passage, modifie `notifications.heures` dans `config.yml` et aussi la ligne `cron` de `.github/workflows/veille.yml`, qui est en heure UTC.
+Pour changer les heures de passage, modifie `notifications.heures` dans `config.yml`.
 
 ## Ce que ça coûte
 
@@ -106,3 +105,13 @@ Tu reçois une notif « Clé API à changer » ou « Plus de crédit », une foi
 
 - **Clé expirée :** crée une nouvelle clé sur platform.claude.com. Sur GitHub, ouvre Settings, *Secrets and variables*, *Actions*, clique sur le crayon à côté de `ANTHROPIC_API_KEY` et colle la nouvelle clé.
 - **Plus de crédit :** recharge quelques euros sur platform.claude.com, rien à changer sur GitHub.
+
+## Si les passages arrivent en retard
+
+GitHub lance les tâches programmées quand il a de la place, parfois avec des heures de retard. Trois choses compensent :
+
+1. Un lancement qui arrive jusqu'à 3 h en avance attend l'heure (`creneaux.py`). Un lancement en retard passe tout de suite.
+2. Si tu ouvres la page alors que le passage n'est pas fait, elle relance le robot elle-même (il faut la synchro active).
+3. Le plus fiable : `declencheur-google.gs` réveille le robot chaque jour depuis ton compte Google. Les 3 étapes sont en haut du fichier.
+
+HelloWork n'est plus lu : le site interdit sa page de recherche aux robots et bloque les visites automatiques. Crée une alerte e-mail sur leur site si tu veux suivre leurs annonces.
