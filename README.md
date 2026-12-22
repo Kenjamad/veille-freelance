@@ -39,7 +39,7 @@ Touche une annonce pour lire son texte sans quitter la page. « Pas pour moi » 
 
 Le bouton **LinkedIn · 24 h**, en haut, ouvre ton tour LinkedIn : une recherche de posts par métier, publiés depuis hier, dans ton propre compte. Chaque recherche faite est cochée pour la journée. Si une recherche ne donne rien sur 24 h, touche « 7 jours ». Les recherches se modifient dans `config.yml`, section 7.
 
-Gribouille, la mascotte, réagit à ce que tu fais. Le son se coupe dans la barre de gauche (ordi) ou dans Réglages (téléphone).
+Gribouille, la mascotte, réagit à ce que tu fais. Le son se coupe dans Réglages (la petite roue en haut à droite).
 
 ## Installation (une seule fois, environ 15 minutes)
 
