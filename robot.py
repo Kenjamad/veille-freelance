@@ -22,7 +22,7 @@ import requests
 import yaml
 from bs4 import BeautifulSoup
 
-from creneaux import PARIS, creneau_du
+from creneaux import PARIS, PASSAGES, creneau_du
 
 RACINE = Path(__file__).resolve().parent
 CONFIG = yaml.safe_load((RACINE / "config.yml").read_text(encoding="utf-8"))
@@ -47,8 +47,13 @@ def log(*a):
     print(*a, file=sys.stderr, flush=True)
 
 
+VISITES = {}  # site -> pages demandées pendant ce passage
+
+
 def telecharger(url):
     time.sleep(0.8)  # on reste poli avec les sites
+    site = url.split("/")[2]
+    VISITES[site] = VISITES.get(site, 0) + 1
     r = SESSION.get(url, timeout=25)
     r.raise_for_status()
     return r.text
@@ -143,6 +148,25 @@ def nettoyer(t, n=600):
     return re.sub(r"\s+", " ", t or "").strip()[:n]
 
 
+# ── Moins de visites ────────────────────────────────────────────────────────
+# Le robot passe plusieurs fois par jour. Pour rester discret, il ne relit pas tout à chaque fois.
+
+DEJA_VUES = set()   # annonces lues aux passages précédents
+LUS = {}            # nom -> date de la dernière lecture complète
+
+
+def identifiant(url):
+    return hashlib.sha1(url.encode()).hexdigest()[:12]
+
+
+def lu_aujourdhui(nom):
+    return LUS.get(nom) == f"{MAINTENANT.astimezone(PARIS):%Y-%m-%d}"
+
+
+def marquer_lu(nom):
+    LUS[nom] = f"{MAINTENANT.astimezone(PARIS):%Y-%m-%d}"
+
+
 # ── Sources ─────────────────────────────────────────────────────────────────
 # Chaque source renvoie une liste de dicts :
 # url, titre, entreprise, lieu, contrat, budget, extrait, contexte, publiee,
@@ -199,8 +223,9 @@ def source_codeur():
                 contrat="Mission", budget=nettoyer(budget.get_text() if budget else "", 60),
                 extrait=nettoyer(desc.get_text() if desc else ""), contexte="Tags : " + ", ".join(tags[:12]),
                 publiee=publiee, au_jour=au_jour(quand)))
-        if plus_ancienne < limite:
-            break
+        adresses = ["https://www.codeur.com" + a["href"].split("?")[0] for a in cartes]
+        if plus_ancienne < limite or any(identifiant(u) in DEJA_VUES for u in adresses):
+            break  # les projets sont du plus récent au plus ancien : la suite est déjà lue
     return annonces
 
 
@@ -213,7 +238,9 @@ CATEGORIES_GRAPHISTE = [
 
 def source_graphiste():
     annonces, deja = [], set()
-    for cat in CATEGORIES_GRAPHISTE:
+    # la première page réunit les derniers projets ; les catégories ne sont relues qu'une fois par jour
+    legere = lu_aujourdhui("Graphiste.com, catégories")
+    for cat in CATEGORIES_GRAPHISTE[:1] if legere else CATEGORIES_GRAPHISTE:
         url = "https://graphiste.com/projects" if cat is None else f"https://graphiste.com/categories/{cat}/projects"
         page = BeautifulSoup(telecharger(url), "lxml")
         for item in page.select("div.list-item"):
@@ -232,6 +259,7 @@ def source_graphiste():
                 contrat="Mission", budget=nettoyer(budget.get_text() if budget else "", 60),
                 extrait=nettoyer(corps.get_text() if corps else ""),
                 publiee=date_iso(quand["data-timeago-date-value"]) if quand else None, tout_garder=True))
+    marquer_lu("Graphiste.com, catégories")
     return annonces
 
 
@@ -310,6 +338,8 @@ SOURCES = [
     ("jobup.ch", lambda: _source_suisse("jobup")),
     ("jobs.ch", lambda: _source_suisse("jobs")),
 ]
+# Surtout des offres d'emploi, qui bougent peu : lues au premier passage de la journée seulement.
+UNE_FOIS_PAR_JOUR = {"Welcome to the Jungle", "jobup.ch", "jobs.ch"}
 SOURCES_FREELANCE = {"Mission-freelances", "Codeur", "Graphiste.com"}
 
 
@@ -889,8 +919,7 @@ def preparer_messages(affichees, etat, suivi, prive, conso, conso_mois):
 
 def creneau_du_moment(etat):
     """Identifiant du passage à faire maintenant, ou None (voir creneaux.py)."""
-    heures = (CONFIG.get("notifications") or {}).get("heures", [9, 17])
-    return creneau_du(MAINTENANT.astimezone(PARIS), heures, etat.get("creneaux", []))
+    return creneau_du(MAINTENANT.astimezone(PARIS), CONFIG.get("passages") or PASSAGES, etat.get("creneaux", []))
 
 
 # ── Notifications ───────────────────────────────────────────────────────────
@@ -955,8 +984,8 @@ def ecrire_page(annonces, sources, stats, conso_mois, tri_actif, cle=""):
         relecture=lire_json(DATA / "relecture.json", None),
         depot=os.environ.get("GITHUB_REPOSITORY", ""), jours=int(page.get("jours_affiches", 14)),
         prenom=str(page.get("prenom") or "").strip(),
-        heures=(CONFIG.get("notifications") or {}).get("heures", [9, 17]),
-        creneaux=lire_json(DATA / "etat.json", {}).get("creneaux", [])[-4:],
+        heures=sorted(CONFIG.get("passages") or PASSAGES),
+        creneaux=lire_json(DATA / "etat.json", {}).get("creneaux", [])[-6:],
     )
     gabarit = (RACINE / "page.html").read_text(encoding="utf-8")
     json_page = json.dumps(donnees, ensure_ascii=False).replace("</", "<\\/")
@@ -1004,13 +1033,14 @@ def main():
     etat = lire_json(DATA / "etat.json", {})
     for cle, defaut in (("pannes", {}), ("conso", {}), ("creneaux", [])):
         etat.setdefault(cle, defaut)
+    etat.setdefault("notifies", list(etat["creneaux"]))
     if os.environ.get("RELECTURE") == "1":
         relecture_seule(etat)
         return
     force = os.environ.get("EVENEMENT", "") in ("workflow_dispatch", "") or "--force" in sys.argv
     creneau = creneau_du_moment(etat)
     if not force and creneau is None:
-        log("Pas de créneau à traiter maintenant (9 h / 17 h, heure de Paris) : rien à faire.")
+        log("Aucun passage à faire maintenant.")
         return
     filtre = Filtre(CONFIG)
     jours = int((CONFIG.get("page") or {}).get("jours_affiches", 14))
@@ -1023,9 +1053,17 @@ def main():
 
     sources, candidates = [], []
     etat["pannes"] = {nom: etat["pannes"].get(nom, 0) for nom, _ in SOURCES}
+    LUS.update(etat.get("lus") or {})
+    DEJA_VUES.update(vues)
+    precedentes = {x["nom"]: x for x in etat.get("sources") or []}
     for nom, fonction in SOURCES:
+        if nom in UNE_FOIS_PAR_JOUR and lu_aujourdhui(nom):
+            sources.append({**precedentes.get(nom, dict(nom=nom, ok=True, lues=0)), "nouvelles": 0})
+            continue
         try:
             lot = fonction()
+            if nom in UNE_FOIS_PAR_JOUR:
+                marquer_lu(nom)
             log(f"{nom} : {len(lot)} annonces lues")
             sources.append(dict(nom=nom, ok=True, lues=len(lot), nouvelles=0))
             etat["pannes"][nom] = 0
@@ -1043,7 +1081,7 @@ def main():
 
     nouvelles, ce_passage = [], set()
     for a in candidates:
-        a["id"] = hashlib.sha1(a["url"].encode()).hexdigest()[:12]
+        a["id"] = identifiant(a["url"])
         if a["id"] in ce_passage or a["id"] in vues:
             continue
         ce_passage.add(a["id"])
@@ -1116,14 +1154,13 @@ def main():
     stats = {k: v for k, v in sorted(stats.items()) if k >= un_an}
     if creneau:
         etat["creneaux"] = (etat["creneaux"] + [creneau])[-20:]
-    etat["sources"] = sources
+    etat["sources"], etat["lus"] = sources, LUS
 
     local = MAINTENANT.astimezone(PARIS)
     semaine = f"{local.isocalendar().year}-S{local.isocalendar().week:02d}"
-    premiere_heure = ((CONFIG.get("notifications") or {}).get("heures") or [9])[0]
-    lundi_matin = bool(creneau) and creneau.endswith(f"-{premiere_heure}") and local.weekday() == 0
+    lundi = bool(creneau) and local.weekday() == 0
     suivi = lire_suivi()
-    if lundi_matin and etat.get("relecture") != semaine:
+    if lundi and etat.get("relecture") != semaine:
         etat["relecture"] = semaine
         corrigees = relire(affichees, conso_mois, suivi)
         if corrigees is not None:
@@ -1136,12 +1173,21 @@ def main():
     conso_mois["sortie"] += conso["sortie"]
     conso_mois["dollars"] = (conso_mois["entree"] * PRIX_ENTREE + conso_mois["sortie"] * PRIX_SORTIE) / 1e6
 
+    # La notif de 9 h ou 17 h réunit les annonces trouvées depuis la précédente.
+    en_attente = set(etat.get("a_notifier", [])) | {a["id"] for a in retenues}
+    creneau_notif = creneau_du(local, (CONFIG.get("notifications") or {}).get("heures", [9, 17]), etat.get("notifies", []))
+    if creneau_notif:
+        etat["notifies"] = (etat.get("notifies", []) + [creneau_notif])[-10:]
+    etat["a_notifier"] = [] if creneau_notif else sorted(en_attente)
+
     ecrire_json(DATA / "vues.json", vues)
     ecrire_json(DATA / "annonces.json", affichees)
     ecrire_json(DATA / "stats.json", stats)
     ecrire_json(DATA / "etat.json", etat)
     ecrire_page(affichees, sources, stats, conso_mois, tri_actif, cle_publique)
-    notifier_nouveautes(retenues, premier_passage)
+    if creneau_notif or premier_passage:
+        notifier_nouveautes([a for a in affichees if a["id"] in en_attente], premier_passage)
+    log("Pages demandées : " + ", ".join(f"{site} {n}" for site, n in sorted(VISITES.items())))
     log(f"Terminé : {len(retenues)} retenues ce passage, {len(affichees)} affichées.")
 
 

@@ -266,11 +266,14 @@ wttj:
   - photographe
   - directeur-de-creation
 
-# ── 4. NOTIFICATIONS TÉLÉPHONE ───────────────────────────────
+# ── 4. PASSAGES ET NOTIFICATIONS ───────────────────────────────
+# Heures où le robot visite les sites (heure de Paris, heures entières)
+passages: [9, 11, 14, 17]
+
 notifications:
-  # heures de passage du robot (heure de Paris) ; une notif récap à chacune
+  # à quels passages il t'envoie une notif ; elle réunit tout ce qui est nouveau depuis la précédente
   heures: [9, 17]
-  # recap   = une notif à chaque passage s'il y a du nouveau en freelance
+  # recap   = une notif s'il y a du nouveau en freelance
   # pepites = une notif seulement s'il y a au moins une pépite 🔥
   # aucune  = pas de notif (tu regardes la page quand tu veux)
   mode: recap

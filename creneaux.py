@@ -1,4 +1,4 @@
-"""Heures de passage du robot (9 h et 17 h, heure de Paris).
+"""Heures de passage du robot (ligne « passages » de config.yml, heure de Paris).
 
 GitHub lance les tâches programmées quand il peut : souvent des heures en retard, parfois jamais.
 Lancé seul (python creneaux.py), ce fichier décide si le robot doit passer :
@@ -18,6 +18,7 @@ RACINE = Path(__file__).resolve().parent
 PARIS = ZoneInfo("Europe/Paris")
 AVANCE = 0.25     # le passage de 9 h peut commencer à 8 h 45
 ATTENTE_MAX = 3   # heures
+PASSAGES = [9, 11, 14, 17]
 
 
 def creneau_du(local, heures, faits):
@@ -42,8 +43,8 @@ def main():
     passer = True
     if os.environ.get("EVENEMENT") != "workflow_dispatch":
         config = (RACINE / "config.yml").read_text(encoding="utf-8")
-        m = re.search(r"^\s*heures:\s*\[([^\]]*)\]", config, re.M)
-        heures = [int(h) for h in re.findall(r"\d+", m.group(1))] if m else [9, 17]
+        m = re.search(r"^passages:\s*\[([^\]]*)\]", config, re.M)
+        heures = [int(h) for h in re.findall(r"\d+", m.group(1))] if m else PASSAGES
         try:
             faits = json.loads((RACINE / "data/etat.json").read_text(encoding="utf-8")).get("creneaux", [])
         except (FileNotFoundError, json.JSONDecodeError):

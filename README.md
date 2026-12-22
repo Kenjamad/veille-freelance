@@ -1,6 +1,6 @@
 # Veille freelance
 
-Un robot qui passe deux fois par jour, vers 9 h et 17 h (heure de Paris), sur les plateformes de missions créa. Il range les nouvelles annonces sur une page web et t'envoie une notif récap à chaque passage.
+Un robot qui passe quatre fois par jour, vers 9 h, 11 h, 14 h et 17 h (heure de Paris), sur les plateformes de missions créa. Il range les nouvelles annonces sur une page web et t'envoie une notif récap à 9 h et 17 h.
 
 Le robot ne contacte jamais personne et ne se connecte à aucun compte, LinkedIn compris. Les messages, c'est toi.
 
@@ -85,7 +85,9 @@ Pour lancer une relecture tout de suite : onglet Actions, *Veille freelance*, *R
 
 Tout est dans `config.yml` : mots-clés, exclusions, recherches, heures des notifs, zone des tournages, durée d'affichage. Ouvre le fichier sur GitHub, clique sur le crayon, modifie, puis enregistre avec *Commit changes*. Le changement compte dès le passage suivant.
 
-Pour changer les heures de passage, modifie `notifications.heures` dans `config.yml`.
+Pour changer les heures de passage, modifie `passages` dans `config.yml` (et les heures de `declencheur-google.gs`). Les heures des notifs sont juste en dessous.
+
+Pour visiter les sites le moins possible, le robot s'arrête dès qu'il retombe sur des annonces déjà lues. Il ne lit les sites d'offres d'emploi et les catégories de Graphiste.com qu'une fois par jour.
 
 ## Ce que ça coûte
 
@@ -108,10 +110,9 @@ Tu reçois une notif « Clé API à changer » ou « Plus de crédit », une foi
 
 ## Si les passages arrivent en retard
 
-GitHub lance les tâches programmées quand il a de la place, parfois avec des heures de retard. Trois choses compensent :
+GitHub lance les tâches programmées quand il a de la place, parfois avec des heures de retard. Deux choses compensent :
 
 1. Un lancement qui arrive jusqu'à 3 h en avance attend l'heure (`creneaux.py`). Un lancement en retard passe tout de suite.
-2. Si tu ouvres la page alors que le passage n'est pas fait, elle relance le robot elle-même (il faut la synchro active).
-3. Le plus fiable : `declencheur-google.gs` réveille le robot chaque jour depuis ton compte Google. Les 3 étapes sont en haut du fichier.
+2. Le plus fiable : `declencheur-google.gs` réveille le robot chaque jour depuis ton compte Google. Les 3 étapes sont en haut du fichier.
 
 HelloWork n'est plus lu : le site interdit sa page de recherche aux robots et bloque les visites automatiques. Crée une alerte e-mail sur leur site si tu veux suivre leurs annonces.

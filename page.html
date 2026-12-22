@@ -677,8 +677,6 @@ const PAROLES = {
   ecarter: ["Pas pour toi ? Hop. On ne regrette rien.", "Bien vu. On garde ton énergie pour les bonnes.", "Ouste ! Suivante."],
   toutVu: ["Plus rien à voir ! Je vais m'allonger sur ton clavier.", "Zéro annonce en attente. Respect.", "Tout traité. Tu peux aller créer tranquille."],
   relance: ["Certains attendent de tes nouvelles depuis une semaine. Une petite relance ? Je crois en toi."],
-  relanceRobot: ["Le passage a pris du retard : je viens de relancer le robot. Il en a pour 5 minutes environ."],
-  robotRevenu: ["Le robot est revenu ! Recharge la page pour voir ses trouvailles."],
   stats: ["Regarde-moi ces barres ! C'est toi qui as fait ça.", "Chaque barre verte, c'est un « j'ose ». J'adore le vert."],
   statsVide: ["Les barres attendent ton premier message. Pas de pression. (Un peu.)"],
   caresse: ["Hihi, ça chatouille.", "Je suis Gribouille. Je mange des annonces et je recrache des opportunités.", "Répondre vite, c'est ton super-pouvoir.", "Je ne dors jamais. Enfin si, entre 17 h et 9 h.", "Si tu as cinq minutes, il y a sûrement une annonce qui t'attend.", "Encore ! Encore !", "Je tourne sur moi-même quand je réfléchis. Là, je réfléchis à toi."],
@@ -790,53 +788,21 @@ function listeHTML(l, mode){
   if (l.length > ui.limite) h += `<button class="btn rose plus" data-plus>Voir les ${l.length - ui.limite} suivantes</button>`;
   return h;
 }
+const NOMS_PASSAGES = { 9: "Début de matinée", 11: "Fin de matinée", 14: "Début d'après-midi", 17: "Fin d'après-midi" };
 function passagesHTML(){
-  const now = new Date(), maj = new Date(D.maj), memeJour = maj.toDateString() === now.toDateString();
-  const hm = d => d.getHours() + d.getMinutes() / 60, hMaj = hm(maj), hNow = hm(now);
+  const now = new Date(), hNow = now.getHours() + now.getMinutes() / 60, jour = now.toLocaleDateString("sv");
+  const fait = h => (D.creneaux || []).includes(`${jour}-${h}`), dernier = [...D.heures].reverse().find(fait);
   const total = (D.sources || []).reduce((s, x) => s + (x.nouvelles || 0), 0);
-  const dernier = memeJour ? [...D.heures].reverse().find(h => hMaj >= h - .5) : null;
   const ligneNow = `<div class="tl-now"><span>${now.toTimeString().slice(0, 5)}</span><i></i></div>`;
   let html = "", place = false;
-  D.heures.forEach((h, i) => {
+  D.heures.forEach(h => {
     if (!place && hNow < h) { html += ligneNow; place = true; }
-    const fait = memeJour && hMaj >= h - .5, avenir = !fait && hNow < h + 1.5;
-    const info = fait ? (h === dernier ? `${total} nouvelle${pl(total)} annonce${pl(total)} lue${pl(total)}` : "fait ✓") : avenir ? "à venir" : "pas encore passé";
-    html += `<div class="tl-item ${fait ? "fait" : avenir ? "" : "saute"}"><span class="tl-h">${hh(h)}</span><div class="tl-carte"><b>${i === 0 ? "Passage du matin" : "Passage du soir"}</b><span>${info}</span></div></div>`;
+    const info = h === dernier ? `${total} nouvelle${pl(total)} annonce${pl(total)}` : fait(h) ? "fait ✓" : h < dernier ? "rattrapé au suivant" : hNow < h ? "à venir" : "en retard, il arrive";
+    html += `<div class="tl-item ${fait(h) ? "fait" : hNow < h ? "" : "saute"}"><span class="tl-h">${hh(h)}</span><div class="tl-carte"><b>${NOMS_PASSAGES[h] || "Passage"}</b><span>${info}</span></div></div>`;
   });
   if (!place) html += ligneNow;
-  return `<section class="boite sable"><h2>Aujourd'hui</h2><div class="tl">${html}</div>${Relance.pret ? '<div class="liens"><button class="btn rose" onclick="location.reload()">Voir les nouvelles annonces</button></div>' : ""}</section>`;
+  return `<section class="boite sable"><h2>Aujourd'hui</h2><div class="tl">${html}</div></section>`;
 }
-/* ── passage en retard : la page relance le robot ──────── */
-const Relance = {
-  enCours: false,
-  // le passage dû maintenant (heure de Paris) et pas encore fait, 10 min après l'heure ; sinon null
-  du(t = new Date()){
-    const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(t).map(x => [x.type, x.value]));
-    const h = [...D.heures].sort((a, b) => a - b).filter(x => +p.hour + p.minute / 60 >= x + 1 / 6).pop();
-    if (h === undefined) return null;
-    const id = `${p.year}-${p.month}-${p.day}-${h}`;
-    return (D.creneaux || []).includes(id) ? null : id;
-  },
-  async verifier(){
-    const id = this.du(); if (!id || this.enCours || !Sync.jeton || Sync.statut !== "ok" || !D.depot || !D.creneaux) return;
-    const avant = store.get("relance", {}), recente = avant.id === id && Date.now() - avant.t < 20 * 6e4;
-    this.enCours = true;
-    if (!recente) {
-      const r = await fetch(`https://api.github.com/repos/${D.depot}/dispatches`, { method: "POST", headers: Sync.entetes(), body: JSON.stringify({ event_type: "passage" }) }).catch(() => null);
-      if (!r || !r.ok) { this.enCours = false; return; }
-      store.set("relance", { id, t: Date.now() });
-    }
-    M.dire("relanceRobot", {}, 9000); this.attendre(id, recente ? avant.t : Date.now());
-  },
-  // la nouvelle page est en ligne dès qu'elle contient ce passage
-  attendre(id, debut){
-    setTimeout(async () => {
-      const html = await fetch(location.pathname + "?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "").catch(() => "");
-      if (html.includes(`"${id}"`)) { this.enCours = false; this.pret = true; rendre({ calme: true }); M.dire("robotRevenu", {}, 9000); return; }
-      if (Date.now() - debut < 20 * 6e4) this.attendre(id, debut); else this.enCours = false;
-    }, 40000);
-  },
-};
 function coteHTML(){
   return `<aside class="cote">${passagesHTML()}
     <section class="boite"><h2>Malt</h2><p>Les projets Malt arrivent dans ton espace : garde tes notifs Malt actives et ta dispo à jour.</p>
@@ -1286,9 +1252,9 @@ $$(".b-son").forEach(b => b.onclick = () => { Son.actif = !Son.actif; store.set(
 $$(".b-reglages").forEach(b => b.onclick = ouvrirReglages);
 $$(".b-li").forEach(b => b.onclick = ouvrirLinkedin);
 let largeur = innerWidth; addEventListener("resize", () => { if (ui.onglet === "stats" && Math.abs(innerWidth - largeur) > 20) { largeur = innerWidth; dessinerGraph(); } });
-document.addEventListener("visibilitychange", () => { if (!document.hidden && Sync.jeton) Sync.demarrer().then(() => Relance.verifier()); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && Sync.jeton) Sync.demarrer(); });
 
-majBoutonSon(); majLinkedin(); rendre(); Sync.demarrer().then(() => Relance.verifier());
+majBoutonSon(); majLinkedin(); rendre(); Sync.demarrer();
 setInterval(() => { if (!ouverte) hero(); }, 6e4);
 setTimeout(() => {
   const f = listes().avoir.filter(a => a.besoin === "freelance"), k = f.filter(a => a.pepite).length, h = new Date().getHours();
