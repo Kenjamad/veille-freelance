@@ -1,0 +1,23 @@
+name: Essai Apify (test séparé)
+on:
+  push:
+    branches: [essai-linkedin]
+    paths: [plan_apify.json]
+permissions:
+  contents: read
+concurrency: { group: essai-apify, cancel-in-progress: false }
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: main, path: robot, persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q -r robot/requirements.txt
+      - run: python essai_apify.py
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

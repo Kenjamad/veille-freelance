@@ -1,0 +1,12 @@
+{
+ "actuels": true,
+ "taches": [
+  {"nom": "phrases · graphiste", "q": "\"cherche un graphiste\" OR \"recherche un graphiste\" OR \"cherche graphiste\" OR \"recherche graphiste\""},
+  {"nom": "phrases · DA", "q": "\"cherche un directeur artistique\" OR \"recherche un directeur artistique\" OR \"cherche un DA\" OR \"recherche DA\""},
+  {"nom": "phrases · motion", "q": "\"cherche un motion designer\" OR \"recherche un motion designer\" OR \"cherche motion designer\" OR \"recherche motion designer\""},
+  {"nom": "phrases · web/UI", "q": "\"cherche un webdesigner\" OR \"recherche un webdesigner\" OR \"cherche un designer\" OR \"recherche un designer\""},
+  {"nom": "phrases · monteur", "q": "\"cherche un monteur\" OR \"recherche un monteur\" OR \"cherche monteur\" OR \"recherche monteur\""},
+  {"nom": "phrases · freelance", "q": "\"cherche un freelance\" OR \"recherche un freelance\" OR \"cherchons un freelance\" OR \"recherchons un freelance\""},
+  {"nom": "témoin · 7 jours", "q": "\"creative community\" freelances 2027", "quand": "PAST_WEEK", "max": 20}
+ ]
+}
