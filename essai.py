@@ -17,6 +17,8 @@ def corps(t):
     q = t["q"] + (f" after:{JOUR - dt.timedelta(days=7)}" if t.get("after") else "")
     b = proto.request_body(MODELE, q, JOUR, t.get("pays", "FR"))
     if t.get("domaines"): b["tools"][0]["allowed_domains"] = t["domaines"]
+    if t.get("libre"): del b["tools"][0]["allowed_domains"]
+    if t.get("recent"): b["tools"][0].update(type="web_search_20260318", allowed_callers=["direct"])
     if t.get("consigne"): b["system"] = PLAN["consignes"][t["consigne"]]
     if t.get("reglage"): b["max_tokens"] = 6000; b["output_config"] = {"effort": "low"}
     return b

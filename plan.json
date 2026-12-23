@@ -2,47 +2,142 @@
  "consignes": {},
  "taches": [
   {
-   "nom": "temoin",
-   "q": "\"agrandir la creative community\" \"2027\" \"freelances\""
+   "nom": "midi-agences-after",
+   "q": "\"freelances\" \"direction artistique\" agence renfort créatif",
+   "after": true,
+   "reglage": true,
+   "pays": "FR"
   },
   {
-   "nom": "matin-DA-after",
-   "q": "\"directeur artistique\" freelance \"recherche\"",
-   "after": true
+   "nom": "midi-ads-after",
+   "q": "\"video editor\" freelance social ads France looking for",
+   "after": true,
+   "reglage": true,
+   "pays": "FR"
   },
   {
-   "nom": "matin-animation-after",
-   "q": "\"motion designer\" freelance \"cherche\"",
-   "after": true
+   "nom": "midi-web-after",
+   "q": "\"webdesigner\" freelance cherche Figma Framer",
+   "after": true,
+   "reglage": true,
+   "pays": "FR"
   },
   {
-   "nom": "matin-identite-after",
-   "q": "\"graphiste\" freelance identité visuelle branding",
-   "after": true
+   "nom": "midi-suisse-after",
+   "q": "Suisse romande Genève Lausanne mandat graphiste freelance recherche",
+   "after": true,
+   "reglage": true,
+   "pays": "CH"
   },
   {
-   "nom": "matin-montage-after",
-   "q": "\"monteur vidéo\" freelance \"recherche\" social media",
-   "after": true
+   "nom": "soir-creation-after",
+   "q": "\"DA\" \"freelance\" renfort studio créatif social media",
+   "after": true,
+   "reglage": true,
+   "pays": "FR"
   },
   {
-   "nom": "matin-DA-sans",
-   "q": "\"directeur artistique\" freelance \"recherche\"",
+   "nom": "soir-montage-after",
+   "q": "\"monteur\" \"freelance\" collaboration régulière distanciel",
+   "after": true,
+   "reglage": true,
+   "pays": "FR"
+  },
+  {
+   "nom": "soir-agences-after",
+   "q": "\"directrice artistique\" freelance \"recrute\" agence portfolio",
+   "after": true,
+   "reglage": true,
+   "pays": "FR"
+  },
+  {
+   "nom": "soir-design-after",
+   "q": "\"designer\" freelance recherche branding UI France Suisse",
+   "after": true,
+   "reglage": true,
+   "pays": "FR"
+  },
+  {
+   "nom": "temoin-autrice",
+   "q": "Julia Sanchez agrandir la creative community 2027 freelances",
    "reglage": true
   },
   {
-   "nom": "matin-animation-sans",
-   "q": "\"motion designer\" freelance \"cherche\"",
+   "nom": "temoin-mots",
+   "q": "Pour 2027 on cherche à agrandir la creative community freelances",
    "reglage": true
   },
   {
-   "nom": "matin-identite-sans",
-   "q": "\"graphiste\" freelance identité visuelle branding",
+   "nom": "temoin-libre",
+   "q": "linkedin Julia Sanchez pour 2027 on cherche à agrandir la creative community freelances",
+   "libre": true,
    "reglage": true
   },
   {
-   "nom": "matin-montage-sans",
-   "q": "\"monteur vidéo\" freelance \"recherche\" social media",
+   "nom": "naturel-DA",
+   "q": "on cherche un directeur artistique freelance mission décembre 2026",
+   "reglage": true
+  },
+  {
+   "nom": "naturel-motion",
+   "q": "je cherche un motion designer freelance pour janvier 2027",
+   "reglage": true
+  },
+  {
+   "nom": "naturel-graphiste",
+   "q": "recherche graphiste freelance 2026 vos recos sont les bienvenues",
+   "reglage": true
+  },
+  {
+   "nom": "recent-DA",
+   "q": "on cherche un directeur artistique freelance mission décembre 2026",
+   "recent": true,
+   "reglage": true
+  },
+  {
+   "nom": "recent-graphiste",
+   "q": "nouveau post recherche graphiste freelance cette semaine",
+   "recent": true,
+   "reglage": true
+  },
+  {
+   "nom": "domaine-entier",
+   "q": "recherche directeur artistique freelance décembre 2026",
+   "domaines": [
+    "linkedin.com"
+   ],
+   "reglage": true
+  },
+  {
+   "nom": "domaine-fr",
+   "q": "recherche graphiste freelance décembre 2026",
+   "domaines": [
+    "fr.linkedin.com"
+   ],
+   "reglage": true
+  },
+  {
+   "nom": "libre-DA",
+   "q": "linkedin post recherche directeur artistique freelance décembre 2026",
+   "libre": true,
+   "reglage": true
+  },
+  {
+   "nom": "libre-motion",
+   "q": "mission freelance motion designer publiée cette semaine France",
+   "libre": true,
+   "reglage": true
+  },
+  {
+   "nom": "libre-suisse",
+   "q": "mandat graphiste freelance Suisse romande décembre 2026",
+   "libre": true,
+   "reglage": true
+  },
+  {
+   "nom": "libre-social",
+   "q": "agence cherche graphiste freelance social ads mission janvier 2027",
+   "libre": true,
    "reglage": true
   }
  ]
