@@ -1,0 +1,18 @@
+name: Essai LinkedIn (test séparé)
+on:
+  push:
+    branches: [essai-linkedin]
+    paths: [plan.json]
+permissions:
+  contents: read
+concurrency: { group: essai-linkedin, cancel-in-progress: false }
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 veille_linkedin.py
+      - run: python3 essai.py
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

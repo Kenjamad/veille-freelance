@@ -1,0 +1,49 @@
+{
+ "consignes": {},
+ "taches": [
+  {
+   "nom": "temoin",
+   "q": "\"agrandir la creative community\" \"2027\" \"freelances\""
+  },
+  {
+   "nom": "matin-DA-after",
+   "q": "\"directeur artistique\" freelance \"recherche\"",
+   "after": true
+  },
+  {
+   "nom": "matin-animation-after",
+   "q": "\"motion designer\" freelance \"cherche\"",
+   "after": true
+  },
+  {
+   "nom": "matin-identite-after",
+   "q": "\"graphiste\" freelance identité visuelle branding",
+   "after": true
+  },
+  {
+   "nom": "matin-montage-after",
+   "q": "\"monteur vidéo\" freelance \"recherche\" social media",
+   "after": true
+  },
+  {
+   "nom": "matin-DA-sans",
+   "q": "\"directeur artistique\" freelance \"recherche\"",
+   "reglage": true
+  },
+  {
+   "nom": "matin-animation-sans",
+   "q": "\"motion designer\" freelance \"cherche\"",
+   "reglage": true
+  },
+  {
+   "nom": "matin-identite-sans",
+   "q": "\"graphiste\" freelance identité visuelle branding",
+   "reglage": true
+  },
+  {
+   "nom": "matin-montage-sans",
+   "q": "\"monteur vidéo\" freelance \"recherche\" social media",
+   "reglage": true
+  }
+ ]
+}
