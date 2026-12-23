@@ -9,9 +9,9 @@
  },
  "conso": {
   "2026-12": {
-   "entree": 800367,
-   "sortie": 465973,
-   "dollars": 0.3130232,
+   "entree": 828335,
+   "sortie": 478494,
+   "dollars": 0.3220805,
    "relecture": 0.68308
   }
  },
@@ -24,7 +24,8 @@
   "2026-12-20-17",
   "2026-12-21-9",
   "2026-12-22-9",
-  "2026-12-22-17"
+  "2026-12-22-17",
+  "2026-12-23-9"
  ],
  "sources": [
   {
@@ -36,31 +37,31 @@
   {
    "nom": "Codeur",
    "ok": true,
-   "lues": 31,
-   "nouvelles": 0
+   "lues": 34,
+   "nouvelles": 1
   },
   {
    "nom": "Graphiste.com",
    "ok": true,
-   "lues": 67,
-   "nouvelles": 0
+   "lues": 68,
+   "nouvelles": 5
   },
   {
    "nom": "Welcome to the Jungle",
    "ok": true,
-   "lues": 83,
-   "nouvelles": 0
+   "lues": 84,
+   "nouvelles": 1
   },
   {
    "nom": "jobup.ch",
    "ok": true,
-   "lues": 140,
+   "lues": 142,
    "nouvelles": 0
   },
   {
    "nom": "jobs.ch",
    "ok": true,
-   "lues": 152,
+   "lues": 148,
    "nouvelles": 0
   }
  ],
@@ -74,13 +75,14 @@
   "2026-12-20-17",
   "2026-12-21-9",
   "2026-12-22-9",
-  "2026-12-22-17"
+  "2026-12-22-17",
+  "2026-12-23-9"
  ],
  "lus": {
-  "Graphiste.com, catégories": "2026-12-22",
-  "Welcome to the Jungle": "2026-12-22",
-  "jobup.ch": "2026-12-22",
-  "jobs.ch": "2026-12-22"
+  "Graphiste.com, catégories": "2026-12-23",
+  "Welcome to the Jungle": "2026-12-23",
+  "jobup.ch": "2026-12-23",
+  "jobs.ch": "2026-12-23"
  },
  "a_notifier": []
 }
