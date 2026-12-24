@@ -84,6 +84,14 @@ L'onglet **Agences** réunit les agences, studios et sociétés de production vu
 
 Le robot n'écrit jamais à une agence. « Chercher son site » ouvre une recherche Google avec son nom, rien de plus. Tes choix suivent la synchro. Une agence reste un an après sa dernière annonce, et plus longtemps si tu l'as contactée.
 
+## Une mission publiée sur plusieurs sites
+
+Quand la même mission est publiée à plusieurs endroits, tu n'as qu'une fiche, avec l'étiquette « Sur 2 sites ». Elle liste tous les chemins pour répondre, le moins cher en premier.
+
+- Le robot repère les annonces qui se ressemblent, et Claude Haiku dit une seule fois si c'est la même mission. Dans le doute, il les laisse séparées.
+- Ce que tu fais sur une fiche vaut pour toutes ses parutions. Si la même mission revient sur un autre site, elle ne repasse pas dans « À voir » et ne déclenche pas de notification.
+- Aucune annonce n'est supprimée. Si deux missions différentes ont été réunies, « Séparer » leur rend chacune leur fiche, pour de bon.
+
 ## Les annonces écartées
 
 Le robot garde pendant 30 jours tout ce qu'il n'a pas retenu, avec la raison (`docs/rejets.json`). C'est dans l'onglet Stats :

@@ -368,6 +368,7 @@ button.tag{border:0;font:inherit;font-size:.7812rem;font-weight:600;cursor:point
 .critere i u{display:block;height:100%;background:var(--s1);border-radius:0 .25rem .25rem 0}
 .critere span:last-child{text-align:right;white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
 .fine{font-size:.8125rem;color:var(--ink-2);margin:.625rem 0 0}
+.separer{background:none;border:0;padding:.375rem 0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:.1875rem;cursor:pointer}
 .etat{flex:none;border:var(--trait) dashed color-mix(in srgb,var(--ink) 35%,transparent);background:none;color:var(--ink);border-radius:62.4375rem;padding:.5rem .875rem;font:inherit;font-weight:600;font-size:.875rem;cursor:pointer;min-height:2.5rem}
 .etat:disabled{background:var(--olive);color:var(--sur-pastel);border:var(--trait) solid var(--olive);cursor:default}
 .ctl{margin-top:.875rem}
@@ -642,7 +643,14 @@ const hh = h => String(h).padStart(2, "0") + ":00";
 
 /* ── suivi (vu / envoyé), local + synchro GitHub ───────── */
 let suivi = store.get("suivi", {});
-const etatDe = id => (suivi[id] && suivi[id].etat) || "nouveau";
+/* une mission publiée à plusieurs endroits n'a qu'une fiche : ce que tu fais sur une parution vaut pour toutes */
+const separee = id => !!suivi["sep-" + id] && suivi["sep-" + id].etat === "separe";
+const memes = id => { const a = parId[id]; return !a || !a.connues || separee(id) ? [id] : a.connues.filter(x => x === id || !separee(x)); };
+const cachee = a => !!a.double && !!parId[a.double] && !separee(a.id) && !separee(a.double);
+const voies = a => a.parutions ? a.parutions.filter(x => parId[x] && (x === a.id || !separee(x))).map(x => parId[x]) : [a]; // la moins chère d'abord
+/* la ligne de suivi qui compte : un envoi l'emporte, sinon ton choix le plus récent */
+const ligneDe = id => memes(id).filter(x => suivi[x]).sort((x, y) => (suivi[y].etat === "envoye") - (suivi[x].etat === "envoye") || (suivi[y].maj || 0) - (suivi[x].maj || 0))[0] || id;
+const etatDe = id => (suivi[ligneDe(id)] || {}).etat || "nouveau";
 function fusion(a, b){ const r = { ...a }; for (const [id, v] of Object.entries(b || {})) if (!r[id] || (v.maj || 0) > (r[id].maj || 0)) r[id] = v; return r; }
 function marquer(id, etat, extra = {}){
   const avant = suivi[id] || {};
@@ -687,16 +695,16 @@ const Sync = {
 /* ── données dérivées ──────────────────────────────────── */
 const A = D.annonces, parId = Object.fromEntries(A.map(a => [a.id, a]));
 const precedente = (() => { let p = sessionStorage.getItem("veille.precedente"); if (p === null) { p = String(store.get("visite", 0)); sessionStorage.setItem("veille.precedente", p); } store.set("visite", Date.now()); return Number(p); })();
-const estNeuve = a => precedente > 0 && new Date(a.vue_le).getTime() > precedente;
+const estNeuve = a => precedente > 0 && memes(a.id).every(x => parId[x] && new Date(parId[x].vue_le).getTime() > precedente);
 const listes = () => ({
-  avoir: A.filter(a => etatDe(a.id) === "nouveau"),
-  vues: A.filter(a => etatDe(a.id) === "vu"),
-  ecartees: A.filter(a => etatDe(a.id) === "ecarte"),
+  avoir: A.filter(a => !cachee(a) && etatDe(a.id) === "nouveau"),
+  vues: A.filter(a => !cachee(a) && etatDe(a.id) === "vu"),
+  ecartees: A.filter(a => !cachee(a) && etatDe(a.id) === "ecarte"),
   envoyees: Object.entries(suivi).filter(([, r]) => r.etat === "envoye" && r.envoye)
     .map(([id, r]) => ({ ...(r.fiche || {}), ...(parId[id] || {}), id, envoye: r.envoye })).filter(a => a.titre).sort((a, b) => b.envoye - a.envoye),
 });
 const ui = { onglet: "avoir", vue: "annonces", aoGros: false, aoNon: false, agNon: false, besoin: "freelance", profil: "tous", ecartees: false, limite: 40, gratuit: false, distance: false, suisse: false, tri: store.get("tri", "note"), bas: false, rej: "", rejN: 12, rejQ: "" };
-const gratuite = a => !!a.cout && (a.cout.k === "gratuit" || a.cout.k === "direct");
+const coutDe = a => voies(a)[0].cout, gratuite = a => { const c = coutDe(a); return !!c && (c.k === "gratuit" || c.k === "direct"); };
 const filtrer = (l, besoin = ui.besoin, p = ui.profil) => l.filter(a => a.besoin === besoin && (p === "tous" || profil(a).f === p)
   && (!ui.gratuit || besoin !== "freelance" || gratuite(a)) && (!ui.distance || a.presence === "distance") && (!ui.suisse || a.suisse));
 /* note sur 100 : elle ne sert qu'aux annonces freelance */
@@ -768,6 +776,7 @@ const PAROLES = {
   jetonKo: ["Ta synchro téléphone-ordi est en pause : ton jeton GitHub a expiré ou a été refusé. Passe dans Réglages (le point rose) pour en refaire un."],
   synchroOk: ["C'est branché ! Ton téléphone et ton ordi se racontent tout, maintenant."],
   tourFini: ["Tour LinkedIn bouclé ! Tu as fait le tour du quartier en 5 minutes.", "Toutes les recherches faites. LinkedIn n'a plus de secret pour toi aujourd'hui.", "Tour terminé{p}. Je te garde une place au chaud pour demain."],
+  separer: ["Séparées ! Chacune a sa fiche, maintenant."],
   ecarter: ["Pas pour toi ? Hop. On ne regrette rien.", "Bien vu. On garde ton énergie pour les bonnes.", "Ouste ! Suivante."],
   toutVu: ["Plus rien à voir ! Je vais m'allonger sur ton clavier.", "Zéro annonce en attente. Respect.", "Tout traité. Tu peux aller créer tranquille."],
   agence: ["Une agence de plus qui connaît ton nom. Ça compte, même sans mission tout de suite.", "Noté ! Si elle ne répond pas d'ici une semaine, je te le rappelle dans l'onglet Agences.", "Belle prise de contact. Les bons réseaux commencent comme ça."],
@@ -777,7 +786,7 @@ const PAROLES = {
 };
 /* et comment il bouge en le disant (sinon : un saut de joie) */
 const REACTIONS = { agence: "fete", envoi: "fete", envoi1: "fete", envoi3: "fete", envoi5: "fete", palier: "fete", reecrit: "fete", tourFini: "fete", toutVu: "fete",
-  ouvrir: "curieux", ouvrirPepite: "surprise", copie: "surprise", copieTrous: "curieux", copieKo: "curieux", ecarter: "curieux", relance: "curieux", jetonKo: "curieux" };
+  ouvrir: "curieux", ouvrirPepite: "surprise", copie: "surprise", copieTrous: "curieux", copieKo: "curieux", ecarter: "curieux", separer: "surprise", relance: "curieux", jetonKo: "curieux" };
 const alea = (a, b) => a + Math.random() * (b - a), sleep = ms => new Promise(r => setTimeout(r, ms));
 const occupe = () => document.body.classList.contains("voile-ouvert");
 
@@ -847,7 +856,7 @@ function phrases(){
   const X = listes(), f = X.avoir.filter(a => a.besoin === "freelance"), n = f.length, r = X.avoir.length - n, pep = f.filter(a => a.pepite), neuves = f.filter(estNeuve), pepNeuves = pep.filter(estNeuve);
   const env = X.envoyees, auj = envoyesLe(now), sem = semaineCourante().reduce((s, d) => s + envoyesLe(d), 0), age = a => joursDepuis(a.envoye);
   const attente = env.filter(a => age(a) >= 1 && age(a) < 7), relances = env.filter(a => age(a) >= 7 && age(a) <= 21);
-  const lues = X.vues.filter(a => { const j = joursDepuis(suivi[a.id].vu || 0); return a.besoin === "freelance" && j >= 1 && j <= 10; });
+  const lues = X.vues.filter(a => { const j = joursDepuis((suivi[ligneDe(a.id)] || {}).vu || 0); return a.besoin === "freelance" && j >= 1 && j <= 10; });
   const absent = precedente ? joursDepuis(precedente) : 0, li = D.linkedin || [], faits = li.filter(l => tour().faits[l.nom]).length;
   const L = [], dit = (poids, cle, txt) => L.push([poids, cle, txt]);
 
@@ -875,7 +884,7 @@ function phrases(){
     dit(5, "rien1", "Rien de neuf pour l'instant. Je monte la garde."); dit(4, "rien2", "Calme plat. J'en profite pour jongler."); dit(4, "rien3", "Tout est vu. Tu vas plus vite que les recruteurs.");
     if (r) dit(4, "recrute", `Côté freelance, tout est vu. Il reste ${r} offre${pl(r)} de recrutement si tu as un peu de temps.`);
   }
-  if (lues.length) { const a = hasard(lues); dit(4, "lue-" + a.id, `Tu avais ouvert « ${court(a.titre)} » ${jourRelatif(suivi[a.id].vu)}. Elle te trotte encore dans la tête ?`); }
+  if (lues.length) { const a = hasard(lues); dit(4, "lue-" + a.id, `Tu avais ouvert « ${court(a.titre)} » ${jourRelatif(suivi[ligneDe(a.id)].vu)}. Elle te trotte encore dans la tête ?`); }
   if (lues.length >= 4) dit(2, "lues", `${b(lues.length + " annonces")} lues, sans message pour l'instant. Choisis-en une, une seule, et on l'écrit ensemble.`);
 
   /* tes messages */
@@ -972,13 +981,16 @@ function tampon(titre, sous){
 }
 
 /* ── rendu ─────────────────────────────────────────────── */
+const nomVoie = a => a.source + (a.via ? " · via " + a.via : ""), budgetDe = a => a.budget || (voies(a).find(x => x.budget) || {}).budget || "";
+const paruesSur = a => { const v = voies(a), n = new Set(v.map(x => x.via || x.source)).size; return n > 1 ? `Sur ${n} sites` : `Publiée ${v.length} fois`; };
 function carte(a, i, mode){
   const pres = presenceDe(a), lieu = [a.lieu || a.lieu_client, /t[ée]l[ée]travail|distance/i.test(a.lieu || "") ? "" : pres.toLowerCase()].filter(Boolean).join(", ");
-  const p = profil(a), infos = [a.entreprise, lieu.charAt(0).toUpperCase() + lieu.slice(1), a.budget].filter(Boolean).map(esc).join(" · "), pep = a.pepite && mode !== "envoyees";
+  const p = profil(a), infos = [a.entreprise, lieu.charAt(0).toUpperCase() + lieu.slice(1), budgetDe(a)].filter(Boolean).map(esc).join(" · "), pep = a.pepite && mode !== "envoyees";
   const coin = mode === "envoyees" ? `✉️ ${ilya(a.envoye)}` : `${mode === "avoir" && estNeuve(a) ? '<i class="neuf" title="Nouvelle depuis ta dernière visite"></i>' : ""}${quand(a)}`;
   const relance = mode === "envoyees" && Date.now() - a.envoye > 7 * 864e5 ? `<span class="tag" style="--c:var(--jaune)">👋 relance ?</span>` : "";
   const n = mode === "envoyees" ? null : noteDe(a), plus = mode === "envoyees" ? "" : (a.recup ? '<span class="tag multi">Récupérée</span>' : "") + (a.suisse ? '<span class="tag ligne">🇨🇭 Suisse</span>' : "") + (a.allemand ? '<span class="tag abo">Allemand demandé</span>' : "")
-    + (a.besoin === "freelance" && a.cout ? `<span class="tag ${gratuite(a) ? "gratuit" : a.cout.k === "abonnement" ? "abo" : "ligne"}">${esc(a.cout.c)}</span>` : "");
+    + (a.besoin === "freelance" && a.cout ? `<span class="tag ${gratuite(a) ? "gratuit" : coutDe(a).k === "abonnement" ? "abo" : "ligne"}">${esc(coutDe(a).c)}</span>` : "")
+    + (voies(a).length > 1 ? `<span class="tag multi">${paruesSur(a)}</span>` : "");
   return `<article class="carte${pep ? " pepite" : ""}" style="${couleurs(a)};--i:${Math.min(i, 12)}" tabindex="0" role="button" data-id="${esc(a.id)}" aria-label="${esc(a.titre)}">
     ${pep ? forme("etoile", "--rose", "coin") : ""}
     <div class="gauche"><div class="ico">${forme(p.forme, p.c)}<span aria-hidden="true">${esc(a.emoji || "✨")}</span></div>${n === null ? "" : `<span class="score${n >= EN_TETE ? " haut" : n >= A_REGARDER ? " moyen" : ""}" title="Note d'intérêt sur 100" aria-label="Note : ${n} sur 100">${n}</span>`}</div>
@@ -1268,11 +1280,13 @@ function brancherMessage(f, a){
 
 /* ── fiche détaillée ───────────────────────────────────── */
 const CRITERES = [["competences", "Compétences", 25], ["recurrence", "Récurrence", 20], ["budget", "Budget", 20], ["prospect", "Client", 15], ["lieu", "Lieu", 10], ["contact", "Contact", 10]];
-function repondreHTML(a, lien, envoyee){
-  if (a.besoin !== "freelance" || envoyee || !a.cout) return "";
+function repondreHTML(a, envoyee){
+  const l = voies(a);
+  if (envoyee || !a.cout || (a.besoin !== "freelance" && l.length < 2)) return "";
   const n = noteDe(a), N = a.notes || {};
   return `<h3 class="sous-titre">Pour répondre</h3>
-    <a class="voie${gratuite(a) ? " libre" : ""}" href="${esc(lien)}" target="_blank" rel="noopener"><div><b>${esc(a.source + (a.via ? " · via " + a.via : ""))}</b><small>${esc(a.cout.t)}</small></div><span aria-hidden="true">↗</span></a>
+    ${l.map(x => `<a class="voie${x.cout.k === "gratuit" || x.cout.k === "direct" ? " libre" : ""}" href="${esc(x.origine || x.url)}" target="_blank" rel="noopener"><div><b>${esc(nomVoie(x))}</b><small>${esc([x.cout.t, l.length > 1 && x.budget ? "budget " + x.budget.charAt(0).toLowerCase() + x.budget.slice(1) : "", l.length > 1 && x.date ? ("publiée " + quand(x)).replace(/ /g, "\u00a0") : ""].filter(Boolean).join(" · "))}</small></div><span aria-hidden="true">↗</span></a>`).join("")}
+    ${l.length > 1 ? `<p class="fine">Même mission, publiée ${l.length} fois. Le chemin le moins cher est en premier. <button class="separer" data-act="separer">Ce n'est pas la même ? Séparer</button></p>` : ""}
     ${n === null ? "" : `<div class="note-tete"><strong>${n}</strong><span>sur 100</span></div>
     <div class="rangee">${CRITERES.map(([k, nom, mx]) => `<div class="critere"><span>${nom}</span><i><u style="width:${(N[k] || 0) / mx * 100}%"></u></i><span>${N[k] || 0} / ${mx}</span></div>`).join("")}</div>
     <p class="fine">${!a.budget && N.budget === 10 ? "Budget non indiqué : compté au milieu, sans pénalité. " : ""}${a.allemand ? "Allemand demandé : la note est plafonnée à 45. " : ""}Claude donne les quatre premières notes en lisant l'annonce. Le lieu et le contact suivent une règle fixe.</p>`}`;
@@ -1280,11 +1294,12 @@ function repondreHTML(a, lien, envoyee){
 let ouverte = null;
 function ouvrirFiche(id){
   const a = parId[id] || (suivi[id] && suivi[id].fiche && { ...suivi[id].fiche, id }); if (!a || !a.titre) return;
+  if (etatDe(id) === "envoye" ? (suivi[id] || {}).etat !== "envoye" : cachee(a)) return ouvrirFiche(etatDe(id) === "envoye" ? ligneDe(id) : a.double);
   if (etatDe(id) === "nouveau") marquer(id, "vu");
   Son.ouvrir();
-  const p = profil(a), envoyee = etatDe(id) === "envoye", lien = a.origine || a.url;
+  const p = profil(a), envoyee = etatDe(id) === "envoye", mieux = voies(a)[0], lien = mieux.origine || mieux.url;
   const client = a.lieu_client || a.lieu || "Lieu non précisé", lieux = a.presence ? [["Client", client + (a.suisse && !/suisse/i.test(client) ? ", Suisse" : "")], ["Toi", presenceDe(a) || "Présence à demander"]] : [["Lieu", a.lieu]];
-  const meta = [["Annonceur", a.entreprise], ...lieux, ["Contrat", a.contrat], ["Budget", a.budget], ["Publiée", a.date ? quand(a) : ""], ["Trouvée sur", a.source ? a.source + (a.via ? " · via " + a.via : "") : ""]]
+  const meta = [["Annonceur", a.entreprise], ...lieux, ["Contrat", a.contrat], ["Budget", budgetDe(a)], ["Publiée", a.date ? quand(a) : ""], ["Trouvée sur", a.source ? voies(a).map(nomVoie).filter((x, i, l) => l.indexOf(x) === i).join(", ") : ""]]
     .filter(([, v]) => v).map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join("");
   const voile = document.createElement("div"); voile.className = "voile";
   const f = document.createElement("section"); f.className = "fiche"; f.setAttribute("role", "dialog"); f.setAttribute("aria-modal", "true"); f.setAttribute("aria-label", a.titre); f.style.cssText = couleurs(a);
@@ -1299,14 +1314,14 @@ function ouvrirFiche(id){
       <div class="meta">${meta}</div>
       ${a.trie && a.resume ? `<div class="encart" style="--c:var(--jaune)">${forme("croix", "--jaune-2", "deco")}${forme("croix", "--jaune-2", "deco")}<small>En bref</small><p>${esc(a.resume)}</p></div>` : ""}
       ${a.pepite && a.raison ? `<div class="encart" style="--c:var(--rose)">${forme("coeur", "--rose-2", "deco")}<small>Pourquoi c'est une pépite</small><p>${esc(a.raison)}</p></div>` : ""}
-      ${repondreHTML(a, lien, envoyee)}
+      ${repondreHTML(a, envoyee)}
       <h3 class="sous-titre">L'annonce</h3>
       <div class="texte">${a.texte ? esc(a.texte) : a.recup && !a.notes ? '<span class="texte-vide">Tu viens de la récupérer. Au prochain passage, le robot ajoute son texte, sa note et un brouillon de message.</span>' : '<span class="texte-vide">Le texte complet n\'est plus disponible ici. Ouvre l\'annonce pour la relire.</span>'}</div>
       ${zoneMessage(a, envoyee)}
     </div>
     <div class="fiche-pied">
       ${envoyee ? `<span class="envoye-le">✉️ Message envoyé ${ilya(suivi[id].envoye)}</span>` : `<button class="btn noir" data-act="envoi">✉️ J'ai envoyé un message</button>`}
-      <a class="btn rose" href="${esc(lien)}" target="_blank" rel="noopener">${esc(a.origine ? boutonOrigine(a.origine, a.via) : "Voir l'annonce")} ↗</a>
+      <a class="btn rose" href="${esc(lien)}" target="_blank" rel="noopener">${esc(mieux.origine ? boutonOrigine(mieux.origine, mieux.via) : "Voir l'annonce")} ↗</a>
       ${envoyee ? `<button class="btn texte-seul" data-act="annuler">Annuler l'envoi</button>` : etatDe(id) === "ecarte" ? `<button class="btn texte-seul" data-act="remettre">Remettre dans Consultées</button>` : `<button class="btn texte-seul" data-act="ecarter">Pas pour moi</button>`}
     </div>`;
   document.body.append(voile, f); document.body.style.overflow = "hidden"; document.body.classList.add("voile-ouvert");
@@ -1324,6 +1339,7 @@ function ouvrirFiche(id){
     if (act === "ecarter") { marquer(id, "ecarte"); Son.ecarter(); M.dire("ecarter"); fermerFiche(true); }
     if (act === "remettre") { marquer(id, "vu"); fermerFiche(true); }
     if (act === "annuler") { marquer(id, "vu", { envoye: null, msg: null }); garderEnvoye(id, null); fermerFiche(true); }
+    if (act === "separer") { for (const x of a.parutions) if (x !== id) suivi["sep-" + x] = { etat: "separe", maj: Date.now() }; store.set("suivi", suivi); Sync.planifier(); Son.boing(); M.dire("separer"); fermerFiche(true); }
     if (act === "aller-msg") { $("#msg-zone", f).scrollIntoView({ behavior: reduit ? "auto" : "smooth", block: "start" }); setTimeout(() => { const ta = $(".msg-texte", f); if (ta && !mobile()) ta.focus({ preventScroll: true }); }, reduit ? 0 : 450); }
     if (act === "copier" || act === "copier-envoye") {
       const ta = $(".msg-texte", f), t = ta ? ta.value : (envoyesIci()[id] || {}).t || "";
