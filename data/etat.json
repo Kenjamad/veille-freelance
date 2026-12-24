@@ -5,13 +5,14 @@
   "Graphiste.com": 0,
   "Welcome to the Jungle": 0,
   "jobup.ch": 0,
-  "jobs.ch": 0
+  "jobs.ch": 0,
+  "LinkedIn": 0
  },
  "conso": {
   "2026-12": {
-   "entree": 883419,
-   "sortie": 505719,
-   "dollars": 0.34120140000000004,
+   "entree": 904590,
+   "sortie": 514333,
+   "dollars": 0.3476255,
    "relecture": 0.68308
   }
  },
@@ -45,14 +46,14 @@
   {
    "nom": "Graphiste.com",
    "ok": true,
-   "lues": 69,
-   "nouvelles": 2
+   "lues": 21,
+   "nouvelles": 0
   },
   {
    "nom": "Welcome to the Jungle",
    "ok": true,
    "lues": 87,
-   "nouvelles": 5
+   "nouvelles": 0
   },
   {
    "nom": "jobup.ch",
@@ -65,6 +66,12 @@
    "ok": true,
    "lues": 128,
    "nouvelles": 0
+  },
+  {
+   "nom": "LinkedIn",
+   "ok": true,
+   "lues": 19,
+   "nouvelles": 3
   }
  ],
  "relecture": "2026-S52",
@@ -86,5 +93,9 @@
   "jobup.ch": "2026-12-24",
   "jobs.ch": "2026-12-24"
  },
- "a_notifier": []
+ "a_notifier": [
+  "18c1b14a49e3",
+  "5155324ee915",
+  "55adfe8d2f73"
+ ]
 }
