@@ -365,3 +365,48 @@ cout_reponse:
   Graphiste.com:
     type: abonnement
     detail: Abonnement dès 31,90 € HT par mois, sans commission
+
+# ── 10. APPELS D'OFFRES PUBLICS ──────────────────────────────
+# Lus une fois par jour sur BOAMP (France) et Simap (Suisse), les deux
+# portails officiels, gratuits. Mets actif: false pour arrêter.
+appels_offres:
+  actif: true
+
+  # BOAMP : mots cherchés dans l'objet du marché.
+  mots:
+    - graphisme
+    - graphique
+    - graphiste
+    - identité visuelle
+    - charte graphique
+    - webdesign
+    - motion design
+    - direction artistique
+    - audiovisuelle
+    - vidéo
+    - photographie
+    - supports de communication
+    - campagne de communication
+    - refonte site internet
+
+  # Un avis qui contient un de ces mots dans son objet est ignoré.
+  exclure:
+    - vidéoprotection
+    - vidéosurveillance
+    - vidéo-protection
+    - vidéo-surveillance
+    - mobilier urbain
+    - matériel audiovisuel
+
+  # Les deux portails : codes européens des marchés (CPV).
+  codes:
+    - "79822500"   # conception graphique
+    - "79340000"   # publicité et marketing
+    - "79341400"   # campagnes publicitaires
+    - "79413000"   # conseil en marketing
+    - "79415200"   # conseil en design
+    - "79416000"   # communication et relations publiques
+    - "79930000"   # design spécialisé
+    - "79961000"   # photographie
+    - "92111000"   # production vidéo
+    - "72413000"   # conception de sites web
