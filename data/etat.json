@@ -4,13 +4,15 @@
   "Codeur": 0,
   "Graphiste.com": 0,
   "Welcome to the Jungle": 0,
-  "LinkedIn": 0
+  "LinkedIn": 0,
+  "BOAMP": 0,
+  "Simap": 0
  },
  "conso": {
   "2026-12": {
-   "entree": 1132438,
-   "sortie": 677516,
-   "dollars": 0.4520018,
+   "entree": 1243104,
+   "sortie": 725907,
+   "dollars": 0.4872639,
    "relecture": 0.68308
   }
  },
@@ -34,21 +36,21 @@
    "ok": true,
    "lues": 72,
    "nouvelles": 0,
-   "ok_le": "2026-12-24T10:21:14.280879+00:00"
+   "ok_le": "2026-12-24T10:41:18.303928+00:00"
   },
   {
    "nom": "Codeur",
    "ok": true,
    "lues": 35,
-   "nouvelles": 2,
-   "ok_le": "2026-12-24T10:21:14.280879+00:00"
+   "nouvelles": 0,
+   "ok_le": "2026-12-24T10:41:18.303928+00:00"
   },
   {
    "nom": "Graphiste.com",
    "ok": true,
    "lues": 1,
-   "nouvelles": 1,
-   "ok_le": "2026-12-24T10:21:14.280879+00:00"
+   "nouvelles": 0,
+   "ok_le": "2026-12-24T10:41:18.303928+00:00"
   },
   {
    "nom": "Welcome to the Jungle",
@@ -61,7 +63,21 @@
    "ok": true,
    "lues": 20,
    "nouvelles": 0,
-   "ok_le": "2026-12-24T10:21:14.280879+00:00"
+   "ok_le": "2026-12-24T10:41:18.303928+00:00"
+  },
+  {
+   "nom": "BOAMP",
+   "ok": true,
+   "lues": 122,
+   "nouvelles": 0,
+   "ok_le": "2026-12-24T10:41:18.303928+00:00"
+  },
+  {
+   "nom": "Simap",
+   "ok": true,
+   "lues": 7,
+   "nouvelles": 0,
+   "ok_le": "2026-12-24T10:41:18.303928+00:00"
   }
  ],
  "relecture": "2026-S52",
@@ -81,7 +97,9 @@
   "Graphiste.com, catégories": "2026-12-24",
   "Welcome to the Jungle": "2026-12-24",
   "jobup.ch": "2026-12-24",
-  "jobs.ch": "2026-12-24"
+  "jobs.ch": "2026-12-24",
+  "BOAMP": "2026-12-24",
+  "Simap": "2026-12-24"
  },
  "a_notifier": [
   "18c1b14a49e3",
@@ -90,5 +108,6 @@
   "55adfe8d2f73",
   "79847004e5ef",
   "88e62bd5cb0b"
- ]
+ ],
+ "appels": true
 }

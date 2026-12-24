@@ -27,6 +27,16 @@
   "LinkedIn": {
    "lues": 2,
    "tri": 2
+  },
+  "BOAMP": {
+   "lues": 120,
+   "gardees": 41,
+   "tri": 79
+  },
+  "Simap": {
+   "lues": 5,
+   "gardees": 2,
+   "tri": 3
   }
  }
 }
