@@ -23,7 +23,8 @@ Le robot ne contacte jamais personne et ne se connecte à aucun compte, LinkedIn
    - pour une annonce écartée, la raison, et s'il a hésité.
 
    Les tournages photo et vidéo sur place ne sont gardés que s'ils sont à Toulouse et alentours (environ 1 h de route). Le montage et le motion à distance sont gardés partout.
-4. Il met à jour la page et t'envoie la notif. Les pépites passent en tête.
+4. Une fois par jour, il lit aussi les **appels d'offres publics** (voir plus bas).
+5. Il met à jour la page et t'envoie la notif. Les pépites passent en tête.
 
 Le lundi matin, il fait en plus une **relecture** (voir plus bas).
 
@@ -32,6 +33,7 @@ Sans clé API, le robot fonctionne quand même : il trie alors par mots-clés se
 ## La page
 
 - **À voir** : les annonces que tu n'as pas encore ouvertes. En haut, choisis « Cherchent un freelance » ou « Recrutent », puis filtre par profil. Les annonces freelance sont rangées par note : « À contacter en premier » (65 et plus), « À regarder » (50 à 64), puis « Bas de pile », replié. Le bouton « Tri » les remet par date. Trois filtres en plus : « Candidature gratuite », « À distance », « Suisse ».
+- **À voir, côté Appels d'offres** : les marchés publics ouverts en France et en Suisse (voir plus bas).
 - **Consultées** : celles que tu as ouvertes ou dont tu as cliqué « Voir l'annonce ».
 - **Envoyées** : celles où tu as cliqué « J'ai envoyé un message ».
 - **Stats** : annonces trouvées, consultées et messages envoyés, semaine par semaine, plus l'état des sources, ce que devient chaque annonce lue et le journal des annonces écartées.
@@ -54,6 +56,22 @@ Gribouille, la mascotte, réagit à ce que tu fais. Le son se coupe dans Réglag
 | Contact : 10 en direct, 8 si c'est gratuit, 6 si on ne sait pas, 2 avec un abonnement | 10 | règle fixe |
 
 Si l'annonce demande l'allemand, la note est plafonnée à 45. Si tu t'abonnes à un site (Codeur, Graphiste.com…), ajoute son nom dans `config.yml`, section 9 : ses annonces remontent au passage suivant.
+
+## Les appels d'offres publics
+
+Une fois par jour, le robot lit les deux portails officiels, par leurs accès publics, sans compte ni clé :
+- **BOAMP** (France) : les avis dont l'objet contient un de tes mots, ou classés dans un des codes de `config.yml`, section 10 ;
+- **Simap** (Suisse) : les mêmes codes. L'avis est lu en français quand il existe.
+
+Claude Haiku lit chaque nouvel avis une seule fois et le range :
+- **À ta taille** : surtout de la création, une personne seule peut tenir le marché ;
+- **À étudier** : il faut un partenaire, ou un seul des lots est pour toi ;
+- **Plutôt pour une équipe** : replié, avec tout en bas les avis où l'allemand est exigé ;
+- **Écartés** : impression seule, achat d'espaces, fourniture… La raison est écrite, et « Garder » rattrape une erreur.
+
+« Garder » épingle un avis en haut de la vue, « Pas pour moi » l'enlève. Les deux suivent la synchro. Un avis disparaît à sa date limite, passe dans les écartés s'il est annulé, et porte ⚠️ s'il a été rectifié. Les montants et la taille viennent d'une lecture automatique : vérifie toujours l'avis officiel avant de te lancer. Le robot ne dépose jamais de dossier.
+
+La notif ajoute une ligne 📑 quand un nouvel avis est à ta portée. Pour tout arrêter : `actif: false` dans `config.yml`, section 10.
 
 ## Les annonces écartées
 

@@ -322,6 +322,30 @@ svg{display:block}
 .msg-envoye{white-space:pre-wrap;font-size:.9375rem;line-height:1.55;background:var(--surface);border-radius:1rem;padding:.8125rem .875rem;border:var(--trait) dashed var(--line)}
 button.tag{border:0;font:inherit;font-size:.7812rem;font-weight:600;cursor:pointer}
 .appris ul{margin:.5rem 0 0;padding-left:1.125rem;display:grid;gap:.3125rem;color:var(--ink-2)}
+/* ── appels d'offres ── */
+.seg{display:inline-flex;gap:.1875rem;background:var(--sable);border-radius:62.4375rem;padding:.25rem;margin:1.125rem 0 0;max-width:100%}
+.seg button{border:0;background:none;border-radius:62.4375rem;padding:.5625rem 1rem;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap;color:var(--ink-2);min-height:2.625rem}
+.seg button[aria-pressed="true"]{background:var(--noir);color:var(--sur-noir)}
+.seg b{font-weight:600;opacity:.65;font-size:.8125rem;margin-left:.1875rem}
+.seg+.tuiles{margin-top:.875rem}
+.vue-titre{margin:1.5rem 0 0;font-size:1.1875rem}
+.vue-intro{margin:.375rem 0 0;color:var(--ink-2);max-width:66ch}
+.vue-ao>.groupe{margin-top:1.5rem}
+.fiches{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,22rem),1fr));margin-top:.875rem}
+.ao{background:var(--sable);border-radius:1.375rem;padding:1.0625rem 1.125rem;display:flex;flex-direction:column;gap:.5rem;min-width:0;overflow-wrap:anywhere}
+.ao h3{margin:0;font-size:1.0625rem;line-height:1.3}
+.ao p{margin:0;font-size:.875rem;color:var(--ink-2)}
+.ao .haut-ao{display:flex;justify-content:space-between;align-items:flex-start;gap:.75rem;font-size:.8125rem;font-weight:600}
+.ao .haut-ao span:first-child{color:var(--ink-2);font-weight:500;padding-top:.1875rem}
+.ao .delai{flex:none;background:var(--surface);border-radius:62.4375rem;padding:.1875rem .625rem;white-space:nowrap}
+.ao .delai.vite{background:var(--rose);color:var(--sur-pastel)}
+.ao .bas-ao{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:auto;padding-top:.375rem}
+.ao .tags{margin:0}
+.verdict{display:inline-block;border-radius:62.4375rem;padding:.1875rem .625rem;font-size:.7812rem;font-weight:600;white-space:nowrap;color:var(--sur-pastel)}
+.v-oui{background:var(--olive)}.v-mail{background:var(--jaune)}.v-non{background:var(--sable-2);color:var(--ink)}.v-stop{background:var(--rose)}
+.etat[aria-pressed="true"]{background:var(--olive);color:var(--sur-pastel);border:var(--trait) solid var(--olive)}
+.vue-ao>.plus{margin-top:1rem}.insec{white-space:nowrap}
+@media (max-width:899px){ .seg{display:flex}.seg button{flex:1 1 auto;padding:.5rem .375rem;font-size:.875rem} }
 /* ── note sur 100, coût pour répondre, journal des rejets ── */
 .gauche{flex:none;width:3.375rem;display:flex;flex-direction:column;align-items:center;gap:.375rem}
 .score{display:grid;place-items:center;min-width:2.5rem;height:1.625rem;border-radius:62.4375rem;font-weight:700;font-size:.9375rem;letter-spacing:-.02em;background:var(--sable-2);color:var(--ink)}
@@ -670,7 +694,7 @@ const listes = () => ({
   envoyees: Object.entries(suivi).filter(([, r]) => r.etat === "envoye" && r.envoye)
     .map(([id, r]) => ({ ...(r.fiche || {}), ...(parId[id] || {}), id, envoye: r.envoye })).filter(a => a.titre).sort((a, b) => b.envoye - a.envoye),
 });
-const ui = { onglet: "avoir", besoin: "freelance", profil: "tous", ecartees: false, limite: 40, gratuit: false, distance: false, suisse: false, tri: store.get("tri", "note"), bas: false, rej: "", rejN: 12, rejQ: "" };
+const ui = { onglet: "avoir", vue: "annonces", aoGros: false, aoNon: false, besoin: "freelance", profil: "tous", ecartees: false, limite: 40, gratuit: false, distance: false, suisse: false, tri: store.get("tri", "note"), bas: false, rej: "", rejN: 12, rejQ: "" };
 const gratuite = a => !!a.cout && (a.cout.k === "gratuit" || a.cout.k === "direct");
 const filtrer = (l, besoin = ui.besoin, p = ui.profil) => l.filter(a => a.besoin === besoin && (p === "tous" || profil(a).f === p)
   && (!ui.gratuit || besoin !== "freelance" || gratuite(a)) && (!ui.distance || a.presence === "distance") && (!ui.suisse || a.suisse));
@@ -1031,6 +1055,47 @@ function coteHTML(){
       <div class="liens"><a class="lien-p" href="https://www.malt.fr/" target="_blank" rel="noopener">Ouvrir Malt ↗</a></div></section>
   </aside>`;
 }
+/* ── appels d'offres : lus sur BOAMP et Simap, triés par taille ── */
+const TAILLES = { seul: ["À ta taille", "v-oui"], etudier: ["À étudier", "v-mail"], plusieurs: ["Plutôt à plusieurs", "v-non"], allemand: ["Allemand exigé", "v-stop"] };
+const cleAO = a => "ao-" + (a.c || a.id);
+// la date limite se lit telle qu'elle est écrite sur l'avis, sans conversion d'heure
+const jourAO = a => new Date(a.f.slice(0, 10) + "T12:00:00");
+function resteAO(a){ const n = new Date(); n.setHours(12, 0, 0, 0); return Math.round((jourAO(a) - n) / 864e5); }
+const ouverts = () => (D.appels || []).filter(a => resteAO(a) >= 0);
+function pilesAO(){
+  const p = { garde: [], seul: [], etudier: [], gros: [], non: [] };
+  for (const a of ouverts()) { const e = etatDe(cleAO(a));
+    (e === "garde" ? p.garde : e === "ecarte" || !a.g ? p.non : a.v === "seul" ? p.seul : a.v === "etudier" ? p.etudier : p.gros).push(a); }
+  p.gros.sort((x, y) => (x.v === "allemand") - (y.v === "allemand") || x.f.localeCompare(y.f));
+  return p;
+}
+function segHTML(nf){
+  if (!ouverts().length) return "";
+  const p = pilesAO(), b = (k, l, n) => `<button data-vue="${k}" aria-pressed="${ui.vue === k}">${l} <b>${n}</b></button>`;
+  return `<div class="seg" role="group" aria-label="Ce que tu regardes">${b("annonces", "Annonces", nf)}${b("ao", "Appels d'offres", p.garde.length + p.seul.length + p.etudier.length)}</div>`;
+}
+const jourCourt = d => d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+function ficheAO(a){
+  const j = resteAO(a), k = esc(cleAO(a)), garde = etatDe(cleAO(a)) === "garde", t = TAILLES[a.v];
+  return `<article class="ao"><div class="haut-ao"><span>${esc(a.s)} · ${esc(a.l)}</span><span class="delai${j <= 21 ? " vite" : ""}">${j ? "J-" + j : "Aujourd'hui"} · ${jourCourt(jourAO(a))}</span></div>
+    <h3>${esc(a.t)}</h3><p>${esc(a.q)}</p><p>${esc(a.d || "Écarté par le robot : " + (a.m || "hors créa") + ".")}</p>
+    <div class="tags">${t ? `<span class="verdict ${t[1]}">${t[0]}</span>` : ""}<span class="tag ligne">${esc(a.b || "Budget non précisé")}</span>${a.n ? `<span class="tag ligne">${esc(a.n)}</span>` : ""}${a.r ? `<span class="tag ligne">⚠️ Rectifié le ${jourCourt(new Date(a.r + "T12:00:00"))}, vérifie la date</span>` : ""}</div>
+    <div class="bas-ao"><a class="lien-p" href="${esc(lienSur(a.u))}" target="_blank" rel="noopener">Voir l'avis ↗</a><button class="etat" data-ao="${k}" data-etat="${garde ? "nouveau" : "garde"}" aria-pressed="${garde}">${garde ? "Gardé ✓" : "Garder"}</button>${garde ? "" : `<button class="btn texte-seul" data-ao="${k}" data-etat="ecarte">Pas pour moi</button>`}</div></article>`;
+}
+function aoHTML(){
+  const p = pilesAO(), n = p.seul.length + p.etudier.length + p.garde.length, lu = (D.sources || []).filter(x => x.nom === "BOAMP" || x.nom === "Simap").map(x => x.ok_le).filter(Boolean).sort()[0];
+  const bloc = (nom, l) => l.length ? `<div class="groupe"><h2>${nom}</h2><span>${l.length}</span></div><div class="fiches">${l.map(ficheAO).join("")}</div>` : "";
+  let h = `<h2 class="vue-titre">${n ? `${n} marché${pl(n)} public${pl(n)} à ta portée` : "Aucun marché public à ta portée en ce moment"}</h2>
+    <p class="vue-intro">De vrais avis, lus${lu ? " " + ilya(lu) : ""} sur les portails officiels français (BOAMP) et suisse (Simap), gratuits à consulter. Un dossier prend du temps à monter : ceux qu'une personne seule peut tenir passent en premier. Vérifie toujours la date limite et les pièces demandées sur l'avis.</p>`;
+  h += bloc("Gardés", p.garde) + bloc("À ta taille", p.seul) + bloc("À étudier", p.etudier);
+  if (p.gros.length) h += ui.aoGros ? bloc("Plutôt pour une équipe", p.gros) : `<button class="btn rose plus" data-aogros>Voir ${p.gros.length > 1 ? `les ${p.gros.length} marchés` : "le marché"} plutôt pour une équipe</button>`;
+  if (p.non.length) h += ui.aoNon ? `<div class="groupe"><h2>Écartés</h2><span>${p.non.length}</span></div><ul class="rej">${p.non.map(a => `<li><div><a href="${esc(lienSur(a.u))}" target="_blank" rel="noopener">${esc(a.t)}</a><small>${esc(a.s + " · " + a.l)} · <span class="insec">J-${resteAO(a)}</span> · <b>${esc(a.g ? "Écarté par toi" : a.m)}</b></small></div><button class="etat" data-ao="${esc(cleAO(a))}" data-etat="garde">Garder</button></li>`).join("")}</ul>`
+    : `<button class="btn texte-seul plus" data-aonon>Voir ${p.non.length > 1 ? `les ${p.non.length} avis écartés` : "l'avis écarté"}, avec la raison</button>`;
+  return `<div class="vue-ao">${h}</div>`;
+}
+function classerAO(cle, etat){ // jamais compté dans « consultées » : ce ne sont pas des annonces
+  suivi[cle] = { etat, maj: Date.now() }; store.set("suivi", suivi); Sync.planifier(); Son.tic(); rendre({ calme: true });
+}
 function prochainPassage(){ const h = new Date().getHours() + new Date().getMinutes() / 60, p = D.heures.find(x => x > h); return p !== undefined ? `vers ${p} h` : `demain vers ${D.heures[0]} h`; }
 function hero(){
   const L = listes(), h = $("#hero"), p = prenom(), date = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
@@ -1077,7 +1142,9 @@ function rendre(opt = {}){
     const chR = src.filter(a => a.suisse && a.besoin === "recrutement").length;
     const vide = ui.suisse && ui.besoin === "freelance" ? `<div class="vide"><b>Aucune mission freelance suisse ici</b>${chR ? `Il y a ${chR} poste${pl(chR)} salarié${pl(chR)} dans « Recrutent ».` : "Le robot continue de chercher."}</div>`
       : `<div class="vide"><b>${src.length ? "Rien dans ce filtre" : "Rien à voir pour l'instant"}</b>${src.length ? "Essaie un autre profil ou enlève un filtre." : `Le robot repasse ${prochainPassage()}.`}</div>`;
-    v.innerHTML = `<div class="tuiles">${tuile("freelance", "--jaune", "--jaune-2", "croix", "Cherchent un freelance", nf, "à contacter en priorité")}${tuile("recrutement", "--pervenche", "--pervenche-2", "etoile", "Recrutent", src.length - nf, "si tu as du temps")}${tuileSemaine()}</div>`
+    const seg = segHTML(nf);
+    if (seg && ui.vue === "ao") { v.innerHTML = seg + aoHTML(); return; }
+    v.innerHTML = seg + `<div class="tuiles">${tuile("freelance", "--jaune", "--jaune-2", "croix", "Cherchent un freelance", nf, "à contacter en priorité")}${tuile("recrutement", "--pervenche", "--pervenche-2", "etoile", "Recrutent", src.length - nf, "si tu as du temps")}${tuileSemaine()}</div>`
       + chipsProfil(src) + chipsFiltres(src) + `<div class="layout avec-cote"><div class="liste${calme}">${listeNotee(l) || vide}</div>${coteHTML()}</div>`;
     return;
   }
@@ -1345,7 +1412,7 @@ function controleHTML(){
     return `<div class="ctl-l"><div><b>${esc(nom)}</b><small>${lues} lue${pl(lues)}, ${g} gardée${pl(g)}${src.ok_le ? " · " + (src.ok ? "réussi " : "en panne, réussi ") + ilya(src.ok_le) : ""}</small></div>
       <div><div class="pile" style="width:${Math.max(2, lues / max * 100)}%" title="${g} gardée${pl(g)} sur ${lues}">${g ? `<i class="g" style="width:${g / lues * 100}%"></i>` : ""}${lues > g ? '<i class="p" style="flex:1"></i>' : ""}</div><small>${detail}</small></div></div>`; }).join("");
   return `<section class="boite sable" style="margin-top:.875rem"><h2>Contrôle des sources</h2>
-    <p>Depuis le ${new Date(C.depuis + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long" })} : ${tot.toLocaleString("fr-FR")} annonce${pl(tot)} nouvelle${pl(tot)} lue${pl(tot)}, ${gar} gardée${pl(gar)}. Chaque annonce compte une seule fois.</p>
+    <p>Depuis le ${new Date(C.depuis + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long" })} : ${tot.toLocaleString("fr-FR")} annonce${pl(tot)} nouvelle${pl(tot)} lue${pl(tot)}, ${gar} gardée${pl(gar)}${S.some(([n]) => n === "BOAMP") ? ", appels d'offres compris" : ""}. Chaque annonce compte une seule fois.</p>
     <div class="leg"><span><i style="background:var(--s1)"></i>Gardées</span><span><i style="background:var(--sable-2)"></i>Écartées</span></div><div class="ctl">${lignes}</div></section>`;
 }
 const FILTRES_REJETS = [["relire", "À relire", x => x.q], ["tri", "Écartées par Claude", x => !["mots", "exclu"].includes(x.e)], ["tout", "Toutes", () => true]];
@@ -1529,6 +1596,11 @@ $("#vue").addEventListener("click", e => {
   if (p) { ui.profil = p.dataset.profil; ui.limite = 40; Son.tic(); rendre(); return; }
   if (go) { allerA(go.dataset.aller); return; }
   const f = e.target.closest("[data-f]"), rj = e.target.closest("[data-rej]"), rc = e.target.closest("[data-recup]");
+  const vu = e.target.closest("[data-vue]"), ao = e.target.closest("[data-ao]");
+  if (vu) { ui.vue = vu.dataset.vue; Son.tic(); rendre(); return; }
+  if (ao) { classerAO(ao.dataset.ao, ao.dataset.etat); return; }
+  if (e.target.closest("[data-aogros]")) { ui.aoGros = true; rendre({ calme: true }); return; }
+  if (e.target.closest("[data-aonon]")) { ui.aoNon = true; rendre({ calme: true }); return; }
   if (f) { ui[f.dataset.f] = !ui[f.dataset.f]; ui.limite = 40; Son.tic(); rendre(); return; }
   if (e.target.closest("[data-tri]")) { ui.tri = ui.tri === "note" ? "date" : "note"; store.set("tri", ui.tri); ui.limite = 40; Son.tic(); rendre(); return; }
   if (e.target.closest("[data-bas]")) { ui.bas = true; rendre({ calme: true }); return; }
