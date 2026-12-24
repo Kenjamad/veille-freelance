@@ -2,7 +2,7 @@ name: Essai Apify (test séparé)
 on:
   push:
     branches: [essai-linkedin]
-    paths: [plan_apify.json]
+    paths: [essai_final.py, nouveau/**]
 permissions:
   contents: read
 concurrency: { group: essai-apify, cancel-in-progress: false }
@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -q -r robot/requirements.txt
-      - run: python essai_apify.py
+      - run: python essai_final.py
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
