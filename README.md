@@ -116,10 +116,10 @@ Ton prénom, ton jeton et tes clés n'y sont jamais.
 
 ## Les posts LinkedIn
 
-À chaque passage, le robot demande à Apify les posts publics des dernières 24 h qui contiennent tes phrases (« cherche un graphiste », etc.). Il n'ouvre pas LinkedIn lui-même et n'utilise aucun compte LinkedIn. Haiku écarte ensuite les freelances qui se présentent, les missions hors de France, Suisse, Belgique et Luxembourg, et les pages qui cachent le client.
+À chaque passage, le robot demande à Apify les posts publics des dernières 24 h qui contiennent tes phrases : « cherche un graphiste », mais aussi « recherchons », « recrute » avec freelance, les appels à portfolios et les appels aux créatifs. Il n'ouvre pas LinkedIn lui-même et n'utilise aucun compte LinkedIn. Haiku écarte ensuite les freelances qui se présentent, le travail bénévole ou payé en visibilité, les missions hors de France, Suisse, Belgique et Luxembourg, et les pages qui cachent le client.
 
 - **Coût** : 0,0007 $ par post reçu, pris sur les 5 $ offerts chaque mois par Apify. Quand ils sont épuisés, cette source s'arrête jusqu'au mois suivant, sans rien facturer.
-- **Réglages** : les recherches, les pages à ignorer et l'interrupteur `actif` sont dans `config.yml`, section 8.
+- **Réglages** : les recherches, les pages à ignorer et l'interrupteur `actif` sont dans `config.yml`, section 8. Les phrases déjà essayées sans résultat y sont notées.
 - **Vie privée** : le nom des personnes qui publient, leur e-mail et leur téléphone ne sont pas enregistrés. Le lien « Voir l'annonce » mène au post.
 - **Si la source tombe en panne** : tu reçois une notif après 3 échecs. Le plus souvent, la clé Apify a expiré : crée-en une nouvelle et remplace le secret `APIFY_TOKEN`.
 
