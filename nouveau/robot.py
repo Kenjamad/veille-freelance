@@ -1036,7 +1036,7 @@ def lire_agences(annonces, conso):
         try:
             rep = client.messages.create(
                 model=MODELE, max_tokens=16000, system=consigne_agences(),
-                output_config={"effort": "low", "format": {"type": "json_schema", "schema": schema}},
+                output_config={"effort": "medium", "format": {"type": "json_schema", "schema": schema}},
                 messages=[{"role": "user", "content": json.dumps(envoi, ensure_ascii=False)}])
             conso["entree"] += rep.usage.input_tokens
             conso["sortie"] += rep.usage.output_tokens
