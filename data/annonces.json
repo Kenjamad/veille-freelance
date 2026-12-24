@@ -89,7 +89,15 @@
    "c": "Gratuit",
    "t": "Gratuit, avec un compte candidat"
   },
-  "note": 73
+  "note": 73,
+  "connues": [
+   "2382d41ad3b1",
+   "267c5cae19fa"
+  ],
+  "parutions": [
+   "2382d41ad3b1",
+   "267c5cae19fa"
+  ]
  },
  {
   "id": "0a3f4822943d",
@@ -320,7 +328,12 @@
    "c": "Coût à vérifier",
    "t": "Conditions pas encore vérifiées sur Collective.work"
   },
-  "note": 61
+  "note": 61,
+  "connues": [
+   "037022263628",
+   "258b87e62a62"
+  ],
+  "double": "037022263628"
  },
  {
   "id": "037022263628",
@@ -366,7 +379,15 @@
    "c": "Gratuit",
    "t": "Gratuit et sans commission"
   },
-  "note": 63
+  "note": 63,
+  "connues": [
+   "037022263628",
+   "258b87e62a62"
+  ],
+  "parutions": [
+   "037022263628",
+   "258b87e62a62"
+  ]
  },
  {
   "id": "a7a50133e7dd",
@@ -1337,7 +1358,15 @@
    "c": "Abonnement",
    "t": "Abonnement dès 31,90 € HT par mois, sans commission"
   },
-  "note": 44
+  "note": 44,
+  "connues": [
+   "ca5bc3490e8c",
+   "d6fa0fe5bf1b"
+  ],
+  "parutions": [
+   "d6fa0fe5bf1b",
+   "ca5bc3490e8c"
+  ]
  },
  {
   "id": "fb8c1814e9ed",
@@ -1429,7 +1458,12 @@
    "c": "Abonnement + 4 %",
    "t": "Abonnement dès 31,90 € HT par mois, plus 4 % de commission"
   },
-  "note": 39
+  "note": 39,
+  "connues": [
+   "ca5bc3490e8c",
+   "d6fa0fe5bf1b"
+  ],
+  "double": "d6fa0fe5bf1b"
  },
  {
   "id": "024754f4ecb3",
@@ -4246,7 +4280,15 @@
    "c": "Gratuit",
    "t": "Gratuit, avec un compte candidat"
   },
-  "note": 66
+  "note": 66,
+  "connues": [
+   "1254466d68a0",
+   "3cb2a1f9a1b4"
+  ],
+  "parutions": [
+   "1254466d68a0",
+   "3cb2a1f9a1b4"
+  ]
  },
  {
   "id": "500aea139bd8",
@@ -4338,7 +4380,12 @@
    "c": "Gratuit",
    "t": "Gratuit, avec un compte candidat"
   },
-  "note": 72
+  "note": 72,
+  "connues": [
+   "2382d41ad3b1",
+   "267c5cae19fa"
+  ],
+  "double": "2382d41ad3b1"
  },
  {
   "id": "d6e61a33a92f",
@@ -5211,7 +5258,12 @@
    "c": "Gratuit",
    "t": "Gratuit, avec un compte candidat"
   },
-  "note": 77
+  "note": 77,
+  "connues": [
+   "1254466d68a0",
+   "3cb2a1f9a1b4"
+  ],
+  "double": "1254466d68a0"
  },
  {
   "id": "8d2718ec2559",
