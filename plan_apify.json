@@ -1,157 +1,115 @@
 {
  "taches": [
   {
-   "nom": "un · nous",
-   "q": "\"recherchons un graphiste\" OR \"recherchons une graphiste\" OR \"cherchons un graphiste\" OR \"cherchons une graphiste\" OR \"besoin d'un graphiste\"",
+   "nom": "portfolio + freelance",
+   "q": "\"portfolio\" AND \"freelance\" AND (\"recherche\" OR \"cherche\" OR \"recherchons\")",
    "tri": "RELEVANCE",
    "quand": "PAST_WEEK",
    "max": 25
   },
   {
-   "nom": "inclusif",
-   "q": "\"un(e) graphiste\" OR \"un·e graphiste\" OR \"un.e graphiste\" OR \"un ou une graphiste\" OR \"un/une graphiste\"",
+   "nom": "book + freelance",
+   "q": "\"book\" AND \"freelance\" AND (\"recherche\" OR \"cherche\" OR \"recherchons\")",
    "tri": "RELEVANCE",
    "quand": "PAST_WEEK",
    "max": 25
   },
   {
-   "nom": "DA · nous",
-   "q": "\"recherchons un directeur artistique\" OR \"cherchons un directeur artistique\" OR \"recherchons un DA\" OR \"cherchons un DA\" OR \"besoin d'un DA\"",
+   "nom": "recrute + freelance créa",
+   "q": "\"recrute\" AND \"freelance\" AND (\"créatif\" OR \"graphiste\" OR \"directeur artistique\")",
    "tri": "RELEVANCE",
    "quand": "PAST_WEEK",
    "max": 25
   },
   {
-   "nom": "designer · nous",
-   "q": "\"cherchons un designer\" OR \"besoin d'un designer\" OR \"recherche un webdesigner\" OR \"recherchons un webdesigner\" OR \"besoin d'un webdesigner\"",
+   "nom": "DA + freelance",
+   "q": "\"direction artistique\" AND \"freelance\" AND (\"recherche\" OR \"cherche\" OR \"recherchons\")",
    "tri": "RELEVANCE",
    "quand": "PAST_WEEK",
    "max": 25
   },
   {
-   "nom": "brand / UI",
-   "q": "\"brand designer freelance\" OR \"UI designer freelance\" OR \"webdesigner freelance\" OR \"recherche un brand designer\" OR \"cherche un brand designer\"",
+   "nom": "on cherche",
+   "q": "\"on cherche\" AND \"freelance\" AND (\"créatif\" OR \"graphiste\" OR \"designer\")",
    "tri": "RELEVANCE",
    "quand": "PAST_WEEK",
    "max": 25
   },
   {
-   "nom": "vidéo · nous",
-   "q": "\"recherchons un motion designer\" OR \"cherchons un motion designer\" OR \"recherchons un monteur\" OR \"cherchons un monteur\" OR \"besoin d'un monteur\"",
+   "nom": "TJM",
+   "q": "\"TJM\" AND (\"graphiste\" OR \"directeur artistique\" OR \"motion designer\" OR \"webdesigner\")",
    "tri": "RELEVANCE",
    "quand": "PAST_WEEK",
    "max": 25
   },
   {
-   "nom": "renfort",
-   "q": "\"renfort créatif\" OR \"renfort graphique\" OR \"renfort créa\" OR \"renfort en graphisme\" OR \"renfort DA\"",
+   "nom": "montage + freelance",
+   "q": "\"montage\" AND \"freelance\" AND (\"recherche\" OR \"cherche\" OR \"recherchons\")",
    "tri": "RELEVANCE",
    "quand": "PAST_WEEK",
    "max": 25
   },
   {
-   "nom": "portfolio · vous",
-   "q": "\"envoyez votre portfolio\" OR \"envoyez-moi votre portfolio\" OR \"envoyez vos portfolios\" OR \"partagez votre portfolio\" OR \"envoyez-nous votre portfolio\"",
+   "nom": "graphic designer FR",
+   "q": "\"graphic designer\" AND \"freelance\" AND (\"recherche\" OR \"recherchons\" OR \"cherche\")",
    "tri": "RELEVANCE",
    "quand": "PAST_WEEK",
    "max": 25
   },
   {
-   "nom": "portfolio · tu",
-   "q": "\"envoie ton portfolio\" OR \"envoie-moi ton portfolio\" OR \"envoyez-moi vos portfolios\" OR \"vos books\" OR \"ton book\"",
+   "nom": "illustration",
+   "q": "\"recherche un illustrateur\" OR \"cherche un illustrateur\" OR \"recherche une illustratrice\" OR \"cherche une illustratrice\" OR \"recherchons un illustrateur\"",
    "tri": "RELEVANCE",
    "quand": "PAST_WEEK",
    "max": 25
   },
   {
-   "nom": "vivier",
-   "q": "\"pool de freelances\" OR \"vivier de freelances\" OR \"base de freelances\" OR \"réseau de créatifs\" OR \"carnet de freelances\"",
+   "nom": "logo",
+   "q": "\"logo\" AND \"devis\" AND (\"recherche\" OR \"cherche\" OR \"besoin\")",
    "tri": "RELEVANCE",
    "quand": "PAST_WEEK",
    "max": 25
   },
   {
-   "nom": "recommander",
-   "q": "\"recommander un graphiste\" OR \"connaissez un graphiste\" OR \"connaissez-vous un graphiste\" OR \"un bon graphiste\" OR \"une bonne graphiste\"",
+   "nom": "prestataire",
+   "q": "\"prestataire\" AND (\"graphisme\" OR \"identité visuelle\" OR \"graphiste\") AND \"recherche\"",
    "tri": "RELEVANCE",
    "quand": "PAST_WEEK",
    "max": 25
   },
   {
-   "nom": "quelqu'un pour",
-   "q": "\"quelqu'un pour refaire\" OR \"quelqu'un pour créer\" OR \"besoin d'un logo\" OR \"refaire notre logo\" OR \"refonte de notre charte\"",
+   "nom": "community créa",
+   "q": "\"nouveaux talents\" AND \"freelance\" AND (\"créatif\" OR \"créatifs\" OR \"design\")",
    "tri": "RELEVANCE",
    "quand": "PAST_WEEK",
    "max": 25
   },
   {
-   "nom": "mission créa",
-   "q": "\"mission freelance\" AND \"graphiste\"",
+   "nom": "mois · Suisse graphiste",
+   "q": "(\"Genève\" OR \"Lausanne\" OR \"Suisse romande\") AND (\"recherche\" OR \"cherche\") AND \"graphiste\"",
    "tri": "RELEVANCE",
-   "quand": "PAST_WEEK",
+   "quand": "PAST_MONTH",
    "max": 25
   },
   {
-   "nom": "mission design",
-   "q": "\"mission freelance\" AND \"designer\"",
+   "nom": "mois · Suisse freelance",
+   "q": "\"Suisse\" AND \"freelance\" AND (\"graphiste\" OR \"designer\" OR \"directeur artistique\")",
    "tri": "RELEVANCE",
-   "quand": "PAST_WEEK",
+   "quand": "PAST_MONTH",
    "max": 25
   },
   {
-   "nom": "appel à créatifs",
-   "q": "\"appel aux créatifs\" OR \"appel aux graphistes\" OR \"appel aux freelances\" OR \"avis aux graphistes\" OR \"avis aux freelances\"",
+   "nom": "mois · Suisse indépendant",
+   "q": "(\"graphiste indépendant\" OR \"graphiste indépendante\" OR \"mandat\") AND \"Suisse romande\"",
    "tri": "RELEVANCE",
-   "quand": "PAST_WEEK",
+   "quand": "PAST_MONTH",
    "max": 25
   },
   {
-   "nom": "créas pub",
-   "q": "\"créas Meta\" OR \"créas ads\" OR \"créas publicitaires\" OR \"créa ads\" OR \"créas statiques\"",
+   "nom": "mois · anglais",
+   "q": "\"French-speaking\" AND \"freelance\" AND (\"designer\" OR \"art director\")",
    "tri": "RELEVANCE",
-   "quand": "PAST_WEEK",
-   "max": 25
-  },
-  {
-   "nom": "mandat suisse",
-   "q": "\"mandat\" AND \"graphiste\" AND \"Suisse\"",
-   "tri": "RELEVANCE",
-   "quand": "PAST_WEEK",
-   "max": 25
-  },
-  {
-   "nom": "suisse · graphiste",
-   "q": "\"graphiste\" AND (\"Genève\" OR \"Lausanne\" OR \"Suisse romande\" OR \"Neuchâtel\")",
-   "tri": "RELEVANCE",
-   "quand": "PAST_WEEK",
-   "max": 25
-  },
-  {
-   "nom": "suisse · polygraphe",
-   "q": "\"graphiste indépendant\" OR \"graphiste indépendante\" OR \"bureau de graphisme\" OR \"atelier de graphisme\" OR \"agence romande\"",
-   "tri": "RELEVANCE",
-   "quand": "PAST_WEEK",
-   "max": 25
-  },
-  {
-   "nom": "anglais · France",
-   "q": "\"looking for a freelance\" AND \"designer\" AND \"France\"",
-   "tri": "RELEVANCE",
-   "quand": "PAST_WEEK",
-   "max": 25
-  },
-  {
-   "nom": "anglais · Paris",
-   "q": "\"freelance\" AND \"art director\" AND \"Paris\"",
-   "tri": "RELEVANCE",
-   "quand": "PAST_WEEK",
-   "max": 25
-  },
-  {
-   "nom": "anglais · Suisse",
-   "q": "\"freelance\" AND \"graphic designer\" AND \"Switzerland\"",
-   "tri": "RELEVANCE",
-   "quand": "PAST_WEEK",
+   "quand": "PAST_MONTH",
    "max": 25
   }
  ]

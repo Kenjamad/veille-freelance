@@ -1,4 +1,4 @@
-"""Essai séparé : posts LinkedIn publics des dernières 24 h via Apify, puis tri Haiku du robot.
+"""Essai séparé, tour 2 : posts LinkedIn publics des dernières 24 h via Apify, puis tri Haiku du robot.
 Aucun compte LinkedIn, aucune annonce publiée. Le journal n'affiche que des compteurs ; le détail sort chiffré."""
 import base64, concurrent.futures as cf, datetime as dt, gzip, json, os, re, statistics, subprocess, sys, time
 import urllib.error, urllib.parse, urllib.request
