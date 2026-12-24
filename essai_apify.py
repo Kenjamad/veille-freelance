@@ -40,9 +40,9 @@ def main():
     print("formule Apify :", formule)
     if formule != "FREE" and not PLAN.get("payant_ok"): print("Ce n'est pas la formule gratuite : j'arrête."); return
     import yaml, robot
-    taches = [{"nom": f"actuel · {n}", "q": q} for n, q in yaml.safe_load(open("robot/config.yml", encoding="utf-8"))["linkedin"].items()] if PLAN.get("actuels") else []
+    taches = [{"nom": f"actuel · {n}", "q": q, **PLAN.get("options_actuels", {})} for n, q in yaml.safe_load(open("robot/config.yml", encoding="utf-8"))["linkedin"].items()] if PLAN.get("actuels") else []
     taches += PLAN["taches"]
-    assert sum(t.get("max", 40) for t in taches) <= 800, "trop de posts demandés"
+    assert sum(t.get("max", 40) for t in taches) <= 630, "trop de posts demandés"
     with cf.ThreadPoolExecutor(5) as ex: res = list(ex.map(chercher, taches))
     filtre, uniques = robot.Filtre(robot.CONFIG), {}
     for r in res:
@@ -70,6 +70,8 @@ def main():
            "gardes_freelance": sum(map(garde, posts)), "pepites": sum(bool(garde(a) and a.get("pepite")) for a in posts), "non_tries_haiku": sum(not a.get("trie") for a in posts),
            "apify_dollars": round(.0007 * sum(len(r["posts"]) for r in res), 4), "haiku_dollars": round(haiku, 4)}
     print("total", json.dumps(tot))
+    try: print("crédit Apify utilisé ce mois-ci :", round(appel("GET", "/users/me/limits")["data"]["current"]["monthlyUsageUsd"], 4), "$ sur 5")
+    except Exception as e: print("crédit utilisé : illisible", type(e).__name__)
     clair = gzip.compress(json.dumps({"total": tot, "res": res, "posts": posts}, ensure_ascii=False, default=str).encode())
     der = subprocess.run(["openssl", "cms", "-encrypt", "-binary", "-aes-256-cbc", "-outform", "DER", "public.pem"], input=clair, capture_output=True, check=True).stdout
     b = base64.b64encode(der).decode()

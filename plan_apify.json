@@ -1,12 +1,81 @@
 {
  "actuels": true,
+ "options_actuels": {
+  "tri": "RELEVANCE",
+  "max": 20
+ },
  "taches": [
-  {"nom": "phrases · graphiste", "q": "\"cherche un graphiste\" OR \"recherche un graphiste\" OR \"cherche graphiste\" OR \"recherche graphiste\""},
-  {"nom": "phrases · DA", "q": "\"cherche un directeur artistique\" OR \"recherche un directeur artistique\" OR \"cherche un DA\" OR \"recherche DA\""},
-  {"nom": "phrases · motion", "q": "\"cherche un motion designer\" OR \"recherche un motion designer\" OR \"cherche motion designer\" OR \"recherche motion designer\""},
-  {"nom": "phrases · web/UI", "q": "\"cherche un webdesigner\" OR \"recherche un webdesigner\" OR \"cherche un designer\" OR \"recherche un designer\""},
-  {"nom": "phrases · monteur", "q": "\"cherche un monteur\" OR \"recherche un monteur\" OR \"cherche monteur\" OR \"recherche monteur\""},
-  {"nom": "phrases · freelance", "q": "\"cherche un freelance\" OR \"recherche un freelance\" OR \"cherchons un freelance\" OR \"recherchons un freelance\""},
-  {"nom": "témoin · 7 jours", "q": "\"creative community\" freelances 2027", "quand": "PAST_WEEK", "max": 20}
+  {
+   "nom": "mots liés · graphiste",
+   "q": "graphiste AND freelance AND (cherche OR recherche)",
+   "tri": "RELEVANCE",
+   "max": 20
+  },
+  {
+   "nom": "mots liés · DA",
+   "q": "\"directeur artistique\" AND freelance AND (cherche OR recherche)",
+   "tri": "RELEVANCE",
+   "max": 20
+  },
+  {
+   "nom": "mots liés · motion",
+   "q": "\"motion designer\" AND freelance AND (cherche OR recherche)",
+   "tri": "RELEVANCE",
+   "max": 20
+  },
+  {
+   "nom": "mots liés · web",
+   "q": "(webdesigner OR \"UI designer\") AND freelance AND (cherche OR recherche)",
+   "tri": "RELEVANCE",
+   "max": 20
+  },
+  {
+   "nom": "mots liés · monteur",
+   "q": "\"monteur vidéo\" AND freelance AND (cherche OR recherche)",
+   "tri": "RELEVANCE",
+   "max": 20
+  },
+  {
+   "nom": "phrases 7 j · graphiste",
+   "q": "\"cherche un graphiste\" OR \"cherche une graphiste\" OR \"recherche un graphiste\" OR \"recherche une graphiste\" OR \"cherche graphiste\" OR \"recherche graphiste\" OR \"cherchons un graphiste\" OR \"recherchons un graphiste\" OR \"besoin d'un graphiste\"",
+   "tri": "RELEVANCE",
+   "quand": "PAST_WEEK",
+   "max": 50
+  },
+  {
+   "nom": "phrases 7 j · DA",
+   "q": "\"cherche un directeur artistique\" OR \"cherche une directeur artistique\" OR \"recherche un directeur artistique\" OR \"recherche une directeur artistique\" OR \"cherche directeur artistique\" OR \"recherche directeur artistique\" OR \"cherchons un directeur artistique\" OR \"recherchons un directeur artistique\" OR \"besoin d'un directeur artistique\" OR \"cherche un DA freelance\" OR \"cherche une DA freelance\" OR \"recherche un DA freelance\" OR \"recherche une DA freelance\" OR \"cherche DA freelance\" OR \"recherche DA freelance\" OR \"cherchons un DA freelance\" OR \"recherchons un DA freelance\" OR \"besoin d'un DA freelance\"",
+   "tri": "RELEVANCE",
+   "quand": "PAST_WEEK",
+   "max": 50
+  },
+  {
+   "nom": "phrases 7 j · motion",
+   "q": "\"cherche un motion designer\" OR \"cherche une motion designer\" OR \"recherche un motion designer\" OR \"recherche une motion designer\" OR \"cherche motion designer\" OR \"recherche motion designer\" OR \"cherchons un motion designer\" OR \"recherchons un motion designer\" OR \"besoin d'un motion designer\"",
+   "tri": "RELEVANCE",
+   "quand": "PAST_WEEK",
+   "max": 50
+  },
+  {
+   "nom": "phrases 7 j · web/UI",
+   "q": "\"cherche un webdesigner\" OR \"cherche une webdesigner\" OR \"recherche un webdesigner\" OR \"recherche une webdesigner\" OR \"cherche webdesigner\" OR \"recherche webdesigner\" OR \"cherchons un webdesigner\" OR \"recherchons un webdesigner\" OR \"besoin d'un webdesigner\" OR \"cherche un UI designer\" OR \"cherche une UI designer\" OR \"recherche un UI designer\" OR \"recherche une UI designer\" OR \"cherche UI designer\" OR \"recherche UI designer\" OR \"cherchons un UI designer\" OR \"recherchons un UI designer\" OR \"besoin d'un UI designer\"",
+   "tri": "RELEVANCE",
+   "quand": "PAST_WEEK",
+   "max": 50
+  },
+  {
+   "nom": "phrases 7 j · monteur",
+   "q": "\"cherche un monteur vidéo\" OR \"cherche une monteur vidéo\" OR \"recherche un monteur vidéo\" OR \"recherche une monteur vidéo\" OR \"cherche monteur vidéo\" OR \"recherche monteur vidéo\" OR \"cherchons un monteur vidéo\" OR \"recherchons un monteur vidéo\" OR \"besoin d'un monteur vidéo\" OR \"cherche un monteur\" OR \"cherche une monteur\" OR \"recherche un monteur\" OR \"recherche une monteur\" OR \"cherche monteur\" OR \"recherche monteur\" OR \"cherchons un monteur\" OR \"recherchons un monteur\" OR \"besoin d'un monteur\"",
+   "tri": "RELEVANCE",
+   "quand": "PAST_WEEK",
+   "max": 50
+  },
+  {
+   "nom": "phrases 7 j · équipe",
+   "q": "\"graphistes freelance\" OR \"designers freelance\" OR \"créatifs freelance\" OR \"motion designers freelance\" OR \"directeurs artistiques freelance\" OR \"nouveaux freelances\"",
+   "tri": "RELEVANCE",
+   "quand": "PAST_WEEK",
+   "max": 50
+  }
  ]
 }
