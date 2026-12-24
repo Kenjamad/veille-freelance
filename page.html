@@ -249,6 +249,7 @@ svg{display:block}
 .liens{display:flex;gap:.4375rem;flex-wrap:wrap;margin-top:.75rem}
 .lien-p{display:inline-flex;align-items:center;gap:.375rem;border:var(--trait) dashed color-mix(in srgb,var(--ink) 35%,transparent);border-radius:62.4375rem;padding:.4375rem .75rem;font-size:.8438rem;font-weight:500;text-decoration:none;
   transition:transform .35s var(--spring),background .2s}
+button.lien-p{background:none;font-family:inherit;color:inherit;cursor:pointer}
 .lien-p:hover{transform:translateY(-.125rem);background:var(--pervenche);border-color:var(--pervenche);color:var(--sur-pastel)}
 .tl{position:relative;margin-top:.75rem;display:flex;flex-direction:column;gap:.5rem}
 .tl-item{display:flex;gap:.625rem;align-items:stretch}
@@ -694,7 +695,7 @@ const listes = () => ({
   envoyees: Object.entries(suivi).filter(([, r]) => r.etat === "envoye" && r.envoye)
     .map(([id, r]) => ({ ...(r.fiche || {}), ...(parId[id] || {}), id, envoye: r.envoye })).filter(a => a.titre).sort((a, b) => b.envoye - a.envoye),
 });
-const ui = { onglet: "avoir", vue: "annonces", aoGros: false, aoNon: false, besoin: "freelance", profil: "tous", ecartees: false, limite: 40, gratuit: false, distance: false, suisse: false, tri: store.get("tri", "note"), bas: false, rej: "", rejN: 12, rejQ: "" };
+const ui = { onglet: "avoir", vue: "annonces", aoGros: false, aoNon: false, agNon: false, besoin: "freelance", profil: "tous", ecartees: false, limite: 40, gratuit: false, distance: false, suisse: false, tri: store.get("tri", "note"), bas: false, rej: "", rejN: 12, rejQ: "" };
 const gratuite = a => !!a.cout && (a.cout.k === "gratuit" || a.cout.k === "direct");
 const filtrer = (l, besoin = ui.besoin, p = ui.profil) => l.filter(a => a.besoin === besoin && (p === "tous" || profil(a).f === p)
   && (!ui.gratuit || besoin !== "freelance" || gratuite(a)) && (!ui.distance || a.presence === "distance") && (!ui.suisse || a.suisse));
@@ -769,12 +770,13 @@ const PAROLES = {
   tourFini: ["Tour LinkedIn bouclé ! Tu as fait le tour du quartier en 5 minutes.", "Toutes les recherches faites. LinkedIn n'a plus de secret pour toi aujourd'hui.", "Tour terminé{p}. Je te garde une place au chaud pour demain."],
   ecarter: ["Pas pour toi ? Hop. On ne regrette rien.", "Bien vu. On garde ton énergie pour les bonnes.", "Ouste ! Suivante."],
   toutVu: ["Plus rien à voir ! Je vais m'allonger sur ton clavier.", "Zéro annonce en attente. Respect.", "Tout traité. Tu peux aller créer tranquille."],
+  agence: ["Une agence de plus qui connaît ton nom. Ça compte, même sans mission tout de suite.", "Noté ! Si elle ne répond pas d'ici une semaine, je te le rappelle dans l'onglet Agences.", "Belle prise de contact. Les bons réseaux commencent comme ça."],
   relance: ["Certains attendent de tes nouvelles depuis une semaine. Une petite relance ? Je crois en toi."],
   stats: ["Regarde-moi ces barres ! C'est toi qui as fait ça.", "Chaque barre verte, c'est un « j'ose ». J'adore le vert."],
   statsVide: ["Les barres attendent ton premier message. Pas de pression. (Un peu.)"],
 };
 /* et comment il bouge en le disant (sinon : un saut de joie) */
-const REACTIONS = { envoi: "fete", envoi1: "fete", envoi3: "fete", envoi5: "fete", palier: "fete", reecrit: "fete", tourFini: "fete", toutVu: "fete",
+const REACTIONS = { agence: "fete", envoi: "fete", envoi1: "fete", envoi3: "fete", envoi5: "fete", palier: "fete", reecrit: "fete", tourFini: "fete", toutVu: "fete",
   ouvrir: "curieux", ouvrirPepite: "surprise", copie: "surprise", copieTrous: "curieux", copieKo: "curieux", ecarter: "curieux", relance: "curieux", jetonKo: "curieux" };
 const alea = (a, b) => a + Math.random() * (b - a), sleep = ms => new Promise(r => setTimeout(r, ms));
 const occupe = () => document.body.classList.contains("voile-ouvert");
@@ -1070,9 +1072,11 @@ function pilesAO(){
   return p;
 }
 function segHTML(nf){
-  if (!ouverts().length) return "";
-  const p = pilesAO(), b = (k, l, n) => `<button data-vue="${k}" aria-pressed="${ui.vue === k}">${l} <b>${n}</b></button>`;
-  return `<div class="seg" role="group" aria-label="Ce que tu regardes">${b("annonces", "Annonces", nf)}${b("ao", "Appels d'offres", p.garde.length + p.seul.length + p.etudier.length)}</div>`;
+  const ao = ouverts().length > 0, ag = (D.agences || []).length > 0;
+  if ((ui.vue === "ao" && !ao) || (ui.vue === "agences" && !ag)) ui.vue = "annonces";
+  if (!ao && !ag) return "";
+  const p = pilesAO(), g = pilesAG(), b = (k, l, n) => `<button data-vue="${k}" aria-pressed="${ui.vue === k}">${l} <b>${n}</b></button>`;
+  return `<div class="seg" role="group" aria-label="Ce que tu regardes">${b("annonces", "Annonces", nf)}${ao ? b("ao", "Appels d'offres", p.garde.length + p.seul.length + p.etudier.length) : ""}${ag ? b("agences", "Agences", g.relancer.length + g.libres.length + g.recrutent.length) : ""}</div>`;
 }
 const jourCourt = d => d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
 function ficheAO(a){
@@ -1095,6 +1099,51 @@ function aoHTML(){
 }
 function classerAO(cle, etat){ // jamais compté dans « consultées » : ce ne sont pas des annonces
   suivi[cle] = { etat, maj: Date.now() }; store.set("suivi", suivi); Sync.planifier(); Son.tic(); rendre({ calme: true });
+}
+/* ── agences : le robot relève leur nom dans les annonces, Hugo les contacte lui-même ── */
+const cleAG = a => "ag-" + a.c, jours = t => (Date.now() - new Date(t).getTime()) / 864e5, RELANCE_AG = 7;
+const collees = t => (t || "").replace(/« /g, "«\u00a0").replace(/ (?=[»?!:;])/g, "\u00a0"); // pas de guillemet seul en début de ligne
+function etatAG(a){ // un message envoyé sur une de ses annonces compte comme un contact
+  const r = suivi[cleAG(a)], ecrit = Math.max(0, ...a.i.map(i => suivi[i]).filter(x => x && x.etat === "envoye" && x.envoye).map(x => x.envoye));
+  if (ecrit && (!r || ecrit > (r.maj || 0))) return { etat: "contactee", le: ecrit };
+  return r || { etat: "nouveau" };
+}
+function pilesAG(){
+  const p = { relancer: [], libres: [], recrutent: [], suivies: [], non: [] };
+  for (const a of D.agences || []) { const e = etatAG(a);
+    (e.etat === "ecarte" ? p.non : e.etat === "relancee" ? p.suivies : e.etat === "contactee" ? (jours(e.le) >= RELANCE_AG ? p.relancer : p.suivies) : a.f ? p.libres : p.recrutent).push(a); }
+  p.relancer.sort((x, y) => etatAG(x).le - etatAG(y).le); p.suivies.sort((x, y) => etatAG(y).le - etatAG(x).le);
+  return p;
+}
+function ficheAG(a){
+  const e = etatAG(a), k = esc(a.c), ici = a.i.find(i => parId[i]), nouveau = e.etat === "nouveau", vieux = e.etat === "contactee" && jours(e.le) >= RELANCE_AG;
+  const suivi1 = nouveau ? "" : `<span class="delai${vieux ? " vite" : ""}">${e.etat === "relancee" ? "Relancée le " + jourCourt(new Date(e.re)) : "Contactée le " + jourCourt(new Date(e.le))}</span>`;
+  const bouton = (etat, texte, classe = "etat") => `<button class="${classe}" data-ag="${k}" data-etat="${etat}">${texte}</button>`;
+  const suite = nouveau ? bouton("contactee", "Je l'ai contactée") + bouton("ecarte", "Pas pour moi", "btn texte-seul")
+    : e.etat === "contactee" ? bouton("relancee", "Je l'ai relancée") + bouton("nouveau", "Annuler", "btn texte-seul") : bouton("contactee", "Annuler la relance", "btn texte-seul");
+  return `<article class="ao"><div class="haut-ao"><span>${esc(a.l || "Ville non précisée")}</span>${suivi1}</div>
+    <h3>${esc(a.n)}</h3>${a.a ? `<p>${esc(collees(a.a))}</p>` : ""}<p>${esc(collees(a.d))}</p>
+    <div class="tags"><span class="verdict ${a.f ? "v-oui" : "v-non"}">${a.f ? "Prend des freelances" : "Poste salarié"}</span><span class="tag ligne">${a.i.length > 1 ? `${a.i.length} annonces, la dernière le ` : "Annonce du "}${jourCourt(new Date(a.v))}</span></div>
+    <div class="bas-ao">${ici ? `<button class="lien-p" data-fiche="${esc(ici)}">Voir l'annonce</button>` : `<a class="lien-p" href="${esc(lienSur(a.u))}" target="_blank" rel="noopener">Voir l'annonce ↗</a>`}<a class="lien-p" href="https://www.google.com/search?q=${encodeURIComponent([a.n, "agence", a.l].filter(Boolean).join(" "))}" target="_blank" rel="noopener">Chercher son site ↗</a>${suite}</div></article>`;
+}
+function agencesHTML(){
+  const p = pilesAG(), n = p.relancer.length + p.libres.length + p.recrutent.length;
+  const bloc = (nom, texte, l) => l.length ? `<div class="groupe"><h2>${nom}</h2><span>${l.length}</span></div>${texte ? `<p class="vue-intro">${texte}</p>` : ""}<div class="fiches">${l.map(ficheAG).join("")}</div>` : "";
+  let h = `<h2 class="vue-titre">${n ? `${n} agence${pl(n)} à contacter` : "Aucune agence à contacter pour l'instant"}</h2>
+    <p class="vue-intro">Le robot les relève dans tes annonces, et la liste grandit à chaque passage. Il ne leur écrit jamais : c'est toi qui choisis qui contacter, et quand.</p>`;
+  h += bloc("À relancer", "Contactées il y a une semaine ou plus.", p.relancer)
+    + bloc("Prennent des freelances", "Même si la mission te passe sous le nez, l'agence reste un bon contact pour la suite.", p.libres)
+    + bloc("Recrutent", "Un poste ouvert, c'est souvent du travail en retard : un bon moment pour proposer un renfort.", p.recrutent)
+    + bloc("Déjà contactées", "", p.suivies);
+  if (p.non.length) h += ui.agNon ? `<div class="groupe"><h2>Écartées</h2><span>${p.non.length}</span></div><ul class="rej">${p.non.map(a => `<li><div><b>${esc(a.n)}</b><small>${esc([a.l, a.d].filter(Boolean).join(" · "))}</small></div><button class="etat" data-ag="${esc(a.c)}" data-etat="nouveau">Remettre</button></li>`).join("")}</ul>`
+    : `<button class="btn texte-seul plus" data-agnon>Voir ${p.non.length > 1 ? `les ${p.non.length} agences écartées` : "l'agence écartée"}</button>`;
+  return `<div class="vue-ao">${h}</div>`;
+}
+function classerAG(c, etat){ // comme les appels d'offres : jamais compté dans « consultées »
+  const a = (D.agences || []).find(x => x.c === c), e = etatAG(a), t = Date.now();
+  suivi[cleAG(a)] = { etat, maj: t, ...(etat === "contactee" ? { le: e.etat === "relancee" ? e.le : t } : etat === "relancee" ? { le: e.le, re: t } : {}) };
+  store.set("suivi", suivi); Sync.planifier(); Son.tic(); rendre({ calme: true });
+  if (etat === "contactee" && e.etat === "nouveau") M.dire("agence");
 }
 function prochainPassage(){ const h = new Date().getHours() + new Date().getMinutes() / 60, p = D.heures.find(x => x > h); return p !== undefined ? `vers ${p} h` : `demain vers ${D.heures[0]} h`; }
 function hero(){
@@ -1143,7 +1192,7 @@ function rendre(opt = {}){
     const vide = ui.suisse && ui.besoin === "freelance" ? `<div class="vide"><b>Aucune mission freelance suisse ici</b>${chR ? `Il y a ${chR} poste${pl(chR)} salarié${pl(chR)} dans « Recrutent ».` : "Le robot continue de chercher."}</div>`
       : `<div class="vide"><b>${src.length ? "Rien dans ce filtre" : "Rien à voir pour l'instant"}</b>${src.length ? "Essaie un autre profil ou enlève un filtre." : `Le robot repasse ${prochainPassage()}.`}</div>`;
     const seg = segHTML(nf);
-    if (seg && ui.vue === "ao") { v.innerHTML = seg + aoHTML(); return; }
+    if (seg && ui.vue !== "annonces") { v.innerHTML = seg + (ui.vue === "ao" ? aoHTML() : agencesHTML()); return; }
     v.innerHTML = seg + `<div class="tuiles">${tuile("freelance", "--jaune", "--jaune-2", "croix", "Cherchent un freelance", nf, "à contacter en priorité")}${tuile("recrutement", "--pervenche", "--pervenche-2", "etoile", "Recrutent", src.length - nf, "si tu as du temps")}${tuileSemaine()}</div>`
       + chipsProfil(src) + chipsFiltres(src) + `<div class="layout avec-cote"><div class="liste${calme}">${listeNotee(l) || vide}</div>${coteHTML()}</div>`;
     return;
@@ -1599,6 +1648,10 @@ $("#vue").addEventListener("click", e => {
   const vu = e.target.closest("[data-vue]"), ao = e.target.closest("[data-ao]");
   if (vu) { ui.vue = vu.dataset.vue; Son.tic(); rendre(); return; }
   if (ao) { classerAO(ao.dataset.ao, ao.dataset.etat); return; }
+  const ag = e.target.closest("[data-ag]"), fi = e.target.closest("[data-fiche]");
+  if (ag) { classerAG(ag.dataset.ag, ag.dataset.etat); return; }
+  if (fi) { ouvrirFiche(fi.dataset.fiche); return; }
+  if (e.target.closest("[data-agnon]")) { ui.agNon = true; rendre({ calme: true }); return; }
   if (e.target.closest("[data-aogros]")) { ui.aoGros = true; rendre({ calme: true }); return; }
   if (e.target.closest("[data-aonon]")) { ui.aoNon = true; rendre({ calme: true }); return; }
   if (f) { ui[f.dataset.f] = !ui[f.dataset.f]; ui.limite = 40; Son.tic(); rendre(); return; }

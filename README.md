@@ -73,6 +73,17 @@ Claude Haiku lit chaque nouvel avis une seule fois et le range :
 
 La notif ajoute une ligne 📑 quand un nouvel avis est à ta portée. Pour tout arrêter : `actif: false` dans `config.yml`, section 10.
 
+## Les agences
+
+L'onglet **Agences** réunit les agences, studios et sociétés de production vus dans tes annonces. Quand une annonce parle d'une agence, Claude Haiku la lit une fois et relève son nom, sa ville et ce qu'elle cherche. Un nom qui n'est pas écrit dans l'annonce n'est jamais gardé.
+
+- **Prennent des freelances** : elles ont publié une mission.
+- **Recrutent** : elles ont un poste salarié ouvert, un bon moment pour proposer un renfort.
+- **À relancer** : tu les as contactées il y a une semaine ou plus.
+- **Déjà contactées** : « Je l'ai contactée » les range ici. Un message envoyé sur une de leurs annonces compte aussi.
+
+Le robot n'écrit jamais à une agence. « Chercher son site » ouvre une recherche Google avec son nom, rien de plus. Tes choix suivent la synchro. Une agence reste un an après sa dernière annonce, et plus longtemps si tu l'as contactée.
+
 ## Les annonces écartées
 
 Le robot garde pendant 30 jours tout ce qu'il n'a pas retenu, avec la raison (`docs/rejets.json`). C'est dans l'onglet Stats :
@@ -110,7 +121,7 @@ Juste au-dessus, « Contrôle des sources » montre, pour chaque site, combien d
 Le dépôt est public. Tout le monde peut donc lire :
 - les annonces trouvées et les annonces écartées, qui sont déjà publiques. Pour un post LinkedIn écarté, seul un résumé sans nom est gardé ;
 - `config.yml` ;
-- `data/suivi.json` sur la branche `suivi`, qui liste les annonces que tu as vues, envoyées ou écartées, avec les dates. Il est sur une branche à part pour que chaque clic ne republie pas la page.
+- `data/suivi.json` sur la branche `suivi`, qui liste les annonces que tu as vues, envoyées ou écartées et les agences que tu as contactées, avec les dates. Il est sur une branche à part pour que chaque clic ne republie pas la page.
 
 Ton prénom, ton jeton et tes clés n'y sont jamais.
 
