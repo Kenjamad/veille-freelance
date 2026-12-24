@@ -16,6 +16,7 @@ import re
 import sys
 import time
 import unicodedata
+from concurrent.futures import ThreadPoolExecutor
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from urllib.parse import quote
@@ -357,19 +358,35 @@ def annonce_linkedin(post, ignorer=()):
         publiee=dt.datetime.fromtimestamp((int(m[0]) >> 22) / 1000, dt.timezone.utc))  # la date est dans le numéro du post
 
 
-def source_linkedin():
-    reglages = CONFIG["linkedin_auto"]
-    maximum = int(reglages.get("posts_par_passage", 100))
+def recherche_apify(phrases, maximum):
+    """Une recherche chez Apify, plafonnée à `maximum` posts. Renvoie les posts bruts et l'erreur éventuelle."""
     run = appel_apify("POST", f"/acts/{ACTEUR_LINKEDIN}/runs", {
-        "keywords": list(reglages["recherches"].values()), "datePosted": "PAST_24_HOURS", "sort": "RELEVANCE", "maxPosts": maximum,
+        "keywords": phrases, "datePosted": "PAST_24_HOURS", "sort": "RELEVANCE", "maxPosts": maximum,
     }, waitForFinish=60, timeout=300, maxTotalChargeUsd=round(maximum * PRIX_POST, 4))["data"]
     fin = time.time() + 330
     while run["status"] in ("READY", "RUNNING") and time.time() < fin:
         run = appel_apify("GET", f"/actor-runs/{run['id']}", waitForFinish=60)["data"]
     posts = appel_apify("GET", f"/datasets/{run['defaultDatasetId']}/items", clean="true", format="json")
-    if run["status"] != "SUCCEEDED" and not posts:
-        raise ValueError(f"recherche non terminée ({run['status']}) : {nettoyer(run.get('statusMessage'), 200)}")
-    log(f"LinkedIn : {len(posts)} posts reçus d'Apify, environ {len(posts) * PRIX_POST:.3f} $ du crédit gratuit")
+    if run["status"] != "SUCCEEDED":
+        return posts, f"recherche non terminée ({run['status']}) : {nettoyer(run.get('statusMessage'), 200)}"
+    return posts, ""
+
+
+def source_linkedin():
+    reglages = CONFIG["linkedin_auto"]
+    phrases, maximum = list(reglages["recherches"].values()), int(reglages.get("posts_par_passage", 100))
+    # Apify traite les phrases une par une : deux moitiés en même temps vont deux fois plus vite, pour le même coût maximum.
+    lots = [l for l in (phrases[::2], phrases[1::2]) if l]
+    with ThreadPoolExecutor(len(lots)) as pool:
+        resultats = list(pool.map(lambda l: recherche_apify(l, maximum // len(lots)), lots))
+    posts = list({str(p.get("postUrn") or p.get("postUrl")): p for lot, _ in resultats for p in lot}.values())
+    erreurs = [e for _, e in resultats if e]
+    if erreurs and not posts:
+        raise ValueError(erreurs[0])
+    for e in erreurs:
+        log(f"  LinkedIn, une moitié incomplète : {e}")
+    recus = sum(len(lot) for lot, _ in resultats)
+    log(f"LinkedIn : {recus} posts reçus d'Apify, environ {recus * PRIX_POST:.3f} $ du crédit gratuit")
     return [a for a in (annonce_linkedin(p, reglages.get("ignorer") or []) for p in posts) if a]
 
 
@@ -1233,7 +1250,6 @@ def rediger(annonces, conso, exemples):
     if not cle or not annonces or PROBLEME_CLE:
         return {}
     import anthropic
-    from concurrent.futures import ThreadPoolExecutor
     client = anthropic.Anthropic(api_key=cle, timeout=180, max_retries=3)
     systeme = consigne_redaction(exemples)
 

@@ -5,7 +5,7 @@ for f in ("robot.py", "config.yml"): shutil.copy("nouveau/" + f, "robot/" + f)
 sys.path.insert(0, "robot")
 import robot
 
-bruts, vrai, etat = [], robot.appel_apify, {}
+bruts, vrai, etat, filtre = [], robot.appel_apify, {}, robot.Filtre(robot.CONFIG)
 def espion(methode, chemin, *a, **k):
     r = vrai(methode, chemin, *a, **k)
     if "/items" in chemin: bruts.extend(r)
@@ -24,7 +24,7 @@ FAUX = {
 def faux(): return [dict(id=i, source="LinkedIn", titre=t[:100], texte=t, extrait=t, entreprise="", contrat="Post LinkedIn", contexte="") for i, (_, t) in FAUX.items()]
 debut = time.time(); posts = robot.source_linkedin(); duree = time.time() - debut
 for a in posts:
-    a.update(source="LinkedIn", id=a["url"][-20:-1]); a["mots"] = robot.filtre.competences_de(" ".join([a["titre"], a["extrait"], a["contexte"]])) if hasattr(robot, "filtre") else []
+    a.update(source="LinkedIn", id=a["url"][-20:-1]); a["mots"] = filtre.competences_de(" ".join([a["titre"], a["extrait"], a["contexte"]]))
 conso = {"entree": 0, "sortie": 0}
 robot.trier(posts, conso, robot.CONSIGNE_LINKEDIN)
 print(f"recherche : {duree:.0f} s, {len(bruts)} posts reçus, {len(posts)} lisibles, {etat}")
