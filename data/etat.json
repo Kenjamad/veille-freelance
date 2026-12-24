@@ -4,15 +4,13 @@
   "Codeur": 0,
   "Graphiste.com": 0,
   "Welcome to the Jungle": 0,
-  "jobup.ch": 0,
-  "jobs.ch": 0,
   "LinkedIn": 0
  },
  "conso": {
   "2026-12": {
-   "entree": 1097217,
-   "sortie": 658912,
-   "dollars": 0.4391777,
+   "entree": 1132438,
+   "sortie": 677516,
+   "dollars": 0.4520018,
    "relecture": 0.68308
   }
  },
@@ -35,19 +33,22 @@
    "nom": "Mission-freelances",
    "ok": true,
    "lues": 72,
-   "nouvelles": 0
+   "nouvelles": 0,
+   "ok_le": "2026-12-24T10:21:14.280879+00:00"
   },
   {
    "nom": "Codeur",
    "ok": true,
-   "lues": 33,
-   "nouvelles": 0
+   "lues": 35,
+   "nouvelles": 2,
+   "ok_le": "2026-12-24T10:21:14.280879+00:00"
   },
   {
    "nom": "Graphiste.com",
    "ok": true,
-   "lues": 21,
-   "nouvelles": 0
+   "lues": 1,
+   "nouvelles": 1,
+   "ok_le": "2026-12-24T10:21:14.280879+00:00"
   },
   {
    "nom": "Welcome to the Jungle",
@@ -56,22 +57,11 @@
    "nouvelles": 0
   },
   {
-   "nom": "jobup.ch",
-   "ok": true,
-   "lues": 135,
-   "nouvelles": 0
-  },
-  {
-   "nom": "jobs.ch",
-   "ok": true,
-   "lues": 128,
-   "nouvelles": 0
-  },
-  {
    "nom": "LinkedIn",
    "ok": true,
-   "lues": 19,
-   "nouvelles": 3
+   "lues": 20,
+   "nouvelles": 0,
+   "ok_le": "2026-12-24T10:21:14.280879+00:00"
   }
  ],
  "relecture": "2026-S52",
@@ -95,7 +85,10 @@
  },
  "a_notifier": [
   "18c1b14a49e3",
+  "2f6644a30589",
   "5155324ee915",
-  "55adfe8d2f73"
+  "55adfe8d2f73",
+  "79847004e5ef",
+  "88e62bd5cb0b"
  ]
 }
