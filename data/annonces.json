@@ -273,7 +273,8 @@
    "c": "Gratuit",
    "t": "Gratuit, avec un compte candidat"
   },
-  "note": 75
+  "note": 75,
+  "agence": ""
  },
  {
   "id": "258b87e62a62",
@@ -411,7 +412,8 @@
    "c": "Gratuit, sur LinkedIn",
    "t": "Gratuit, tu réponds directement sur LinkedIn"
   },
-  "note": 51
+  "note": 51,
+  "agence": ""
  },
  {
   "id": "c94b6992b938",
@@ -457,7 +459,8 @@
    "c": "Gratuit, sur LinkedIn",
    "t": "Gratuit, tu réponds directement sur LinkedIn"
   },
-  "note": 49
+  "note": 49,
+  "agence": ""
  },
  {
   "id": "ccbe709dbf4c",
@@ -503,7 +506,8 @@
    "c": "Gratuit",
    "t": "Gratuit, avec un compte candidat"
   },
-  "note": 58
+  "note": 58,
+  "agence": ""
  },
  {
   "id": "d08cf6b9a4bc",
@@ -687,7 +691,8 @@
    "c": "Gratuit, sur LinkedIn",
    "t": "Gratuit, tu réponds directement sur LinkedIn"
   },
-  "note": 68
+  "note": 68,
+  "agence": "ola-creation"
  },
  {
   "id": "5155324ee915",
@@ -733,7 +738,8 @@
    "c": "Gratuit, sur LinkedIn",
    "t": "Gratuit, tu réponds directement sur LinkedIn"
   },
-  "note": 75
+  "note": 75,
+  "agence": "damlab"
  },
  {
   "id": "10bc58732dbd",
@@ -1607,7 +1613,8 @@
    "c": "Abonnement",
    "t": "Abonnement dès 31,90 € HT par mois, sans commission"
   },
-  "note": 72
+  "note": 72,
+  "agence": ""
  },
  {
   "id": "e23d3c113f55",
@@ -1745,7 +1752,8 @@
    "c": "Gratuit, sur LinkedIn",
    "t": "Gratuit, tu réponds directement sur LinkedIn"
   },
-  "note": 74
+  "note": 74,
+  "agence": "assa-digital-studio"
  },
  {
   "id": "932a7e5a257d",
@@ -2113,7 +2121,8 @@
    "c": "Abonnement + 4 %",
    "t": "Abonnement dès 31,90 € HT par mois, plus 4 % de commission"
   },
-  "note": 58
+  "note": 58,
+  "agence": ""
  },
  {
   "id": "4b0a2806403e",
@@ -2159,7 +2168,8 @@
    "c": "Abonnement + 4 %",
    "t": "Abonnement dès 31,90 € HT par mois, plus 4 % de commission"
   },
-  "note": 50
+  "note": 50,
+  "agence": ""
  },
  {
   "id": "c398c12b6c18",
@@ -2573,7 +2583,8 @@
    "c": "Gratuit",
    "t": "Gratuit, avec un compte candidat"
   },
-  "note": 81
+  "note": 81,
+  "agence": "havas-life-paris"
  },
  {
   "id": "433d2a020edd",
@@ -2711,7 +2722,8 @@
   "suisse": false,
   "allemand": false,
   "lieu_client": "Puteaux",
-  "zone": false
+  "zone": false,
+  "agence": "hopening"
  },
  {
   "id": "512c8f52820d",
@@ -2987,7 +2999,8 @@
    "c": "Gratuit",
    "t": "Gratuit, avec un compte candidat"
   },
-  "note": 77
+  "note": 77,
+  "agence": ""
  },
  {
   "id": "ed28a0334d1c",
@@ -3171,7 +3184,8 @@
    "c": "Gratuit, sur LinkedIn",
    "t": "Gratuit, tu réponds directement sur LinkedIn"
   },
-  "note": 69
+  "note": 69,
+  "agence": ""
  },
  {
   "id": "76fa70b001fe",
@@ -3217,7 +3231,8 @@
    "c": "Coût à vérifier",
    "t": "Conditions pas encore vérifiées sur jobup.ch"
   },
-  "note": 72
+  "note": 72,
+  "agence": ""
  },
  {
   "id": "c75d3986c867",
@@ -3723,7 +3738,8 @@
    "c": "Abonnement + 4 %",
    "t": "Abonnement dès 31,90 € HT par mois, plus 4 % de commission"
   },
-  "note": 56
+  "note": 56,
+  "agence": ""
  },
  {
   "id": "d0528461e3d2",
@@ -4183,7 +4199,8 @@
    "c": "Abonnement + 4 %",
    "t": "Abonnement dès 31,90 € HT par mois, plus 4 % de commission"
   },
-  "note": 43
+  "note": 43,
+  "agence": ""
  },
  {
   "id": "1254466d68a0",
@@ -4689,7 +4706,8 @@
    "c": "Gratuit",
    "t": "Gratuit, avec un compte candidat"
   },
-  "note": 66
+  "note": 66,
+  "agence": ""
  },
  {
   "id": "27d58bd5c10d",
@@ -4735,7 +4753,8 @@
    "c": "Gratuit",
    "t": "Gratuit, avec un compte candidat"
   },
-  "note": 74
+  "note": 74,
+  "agence": ""
  },
  {
   "id": "a430beacb416",
@@ -5101,7 +5120,8 @@
    "c": "Gratuit, sur LinkedIn",
    "t": "Gratuit, tu réponds directement sur LinkedIn"
   },
-  "note": 68
+  "note": 68,
+  "agence": ""
  },
  {
   "id": "9dbd8427fcd3",
@@ -5821,7 +5841,8 @@
   "suisse": false,
   "allemand": false,
   "lieu_client": "Sceaux (Hauts-de-Seine)",
-  "zone": false
+  "zone": false,
+  "agence": ""
  },
  {
   "id": "5b17e13ae08f",
@@ -6188,7 +6209,8 @@
   "suisse": false,
   "allemand": false,
   "lieu_client": "Lyon",
-  "zone": false
+  "zone": false,
+  "agence": ""
  },
  {
   "id": "ad004fa3f152",
@@ -6234,7 +6256,8 @@
   "suisse": false,
   "allemand": false,
   "lieu_client": "Pau",
-  "zone": false
+  "zone": false,
+  "agence": "monta-com"
  },
  {
   "id": "c9f3261f296e",
@@ -6325,7 +6348,8 @@
   "suisse": false,
   "allemand": false,
   "lieu_client": "",
-  "zone": false
+  "zone": false,
+  "agence": ""
  },
  {
   "id": "7624fee92f68",
@@ -6460,7 +6484,8 @@
    "c": "Gratuit",
    "t": "Gratuit, avec un compte candidat"
   },
-  "note": 70
+  "note": 70,
+  "agence": ""
  },
  {
   "id": "60796f403b09",
@@ -6820,7 +6845,8 @@
    "c": "Gratuit",
    "t": "Gratuit, avec un compte candidat"
   },
-  "note": 72
+  "note": 72,
+  "agence": ""
  },
  {
   "id": "e9a4d3aa4373",
@@ -6910,7 +6936,8 @@
    "c": "Gratuit",
    "t": "Gratuit, avec un compte candidat"
   },
-  "note": 76
+  "note": 76,
+  "agence": "landor"
  },
  {
   "id": "c36e594b3e1e",
@@ -6955,7 +6982,8 @@
    "c": "Gratuit",
    "t": "Gratuit, avec un compte candidat"
   },
-  "note": 74
+  "note": 74,
+  "agence": "the-one-studio"
  },
  {
   "id": "1af9bf629f40",
@@ -7270,7 +7298,8 @@
    "c": "Gratuit",
    "t": "Gratuit, avec un compte candidat"
   },
-  "note": 49
+  "note": 49,
+  "agence": "sonovision"
  },
  {
   "id": "4581af1415ab",
@@ -7450,7 +7479,8 @@
    "c": "Gratuit",
    "t": "Gratuit, avec un compte candidat"
   },
-  "note": 70
+  "note": 70,
+  "agence": "arsenal"
  },
  {
   "id": "1d29db8187c9",
@@ -8085,7 +8115,8 @@
    "c": "Gratuit",
    "t": "Gratuit, avec un compte candidat"
   },
-  "note": 71
+  "note": 71,
+  "agence": ""
  },
  {
   "id": "85fc9d244b41",
@@ -8130,7 +8161,8 @@
    "c": "Gratuit",
    "t": "Gratuit, avec un compte candidat"
   },
-  "note": 70
+  "note": 70,
+  "agence": ""
  },
  {
   "id": "24257518937d",
@@ -8220,7 +8252,8 @@
    "c": "Gratuit",
    "t": "Gratuit, avec un compte candidat"
   },
-  "note": 75
+  "note": 75,
+  "agence": ""
  },
  {
   "id": "561fd7fdacfc",
@@ -8265,7 +8298,8 @@
    "c": "Gratuit",
    "t": "Gratuit, avec un compte candidat"
   },
-  "note": 74
+  "note": 74,
+  "agence": "emraude"
  },
  {
   "id": "4d836bdb754c",
@@ -8580,7 +8614,8 @@
    "c": "Gratuit",
    "t": "Gratuit, avec un compte candidat"
   },
-  "note": 75
+  "note": 75,
+  "agence": "betc-fullsix"
  },
  {
   "id": "bb0d4a47e9bc",
@@ -8625,7 +8660,8 @@
    "c": "Gratuit",
    "t": "Gratuit, avec un compte candidat"
   },
-  "note": 73
+  "note": 73,
+  "agence": "jvweb"
  },
  {
   "id": "457a808d6282",
