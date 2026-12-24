@@ -322,6 +322,44 @@ svg{display:block}
 .msg-envoye{white-space:pre-wrap;font-size:.9375rem;line-height:1.55;background:var(--surface);border-radius:1rem;padding:.8125rem .875rem;border:var(--trait) dashed var(--line)}
 button.tag{border:0;font:inherit;font-size:.7812rem;font-weight:600;cursor:pointer}
 .appris ul{margin:.5rem 0 0;padding-left:1.125rem;display:grid;gap:.3125rem;color:var(--ink-2)}
+/* ── note sur 100, coût pour répondre, journal des rejets ── */
+.gauche{flex:none;width:3.375rem;display:flex;flex-direction:column;align-items:center;gap:.375rem}
+.score{display:grid;place-items:center;min-width:2.5rem;height:1.625rem;border-radius:62.4375rem;font-weight:700;font-size:.9375rem;letter-spacing:-.02em;background:var(--sable-2);color:var(--ink)}
+.score.haut{background:var(--noir);color:var(--sur-noir)}
+.score.moyen{background:var(--jaune);color:var(--sur-pastel)}
+.tag.gratuit{background:var(--olive);padding-left:.5625rem}
+.tag.abo{background:transparent;color:var(--ink);border:var(--trait) solid var(--rose-2);padding-left:.5625rem}
+.tag.multi{background:var(--pervenche);padding-left:.5625rem}
+.voie{display:flex;align-items:center;gap:.75rem;background:var(--sable);border-radius:1.125rem;padding:.75rem .875rem;margin-top:.625rem;text-decoration:none;color:var(--ink)}
+.voie.libre{background:var(--olive);color:var(--sur-pastel)}
+.voie div{flex:1;min-width:0}.voie b{display:block;font-weight:600}.voie small{font-size:.8125rem;color:var(--ink-2)}
+.voie.libre small{color:inherit}
+.note-tete{display:flex;align-items:baseline;gap:.5rem;margin-top:1.5rem}
+.note-tete strong{font-size:2.875rem;line-height:1;font-weight:600;letter-spacing:-.04em}
+.note-tete span{color:var(--ink-2)}
+.rangee{display:grid;gap:.625rem;margin-top:.75rem}
+.critere{display:grid;grid-template-columns:7.5rem minmax(0,1fr) 3.25rem;align-items:center;gap:.75rem;font-size:.9062rem}
+.critere i{display:block;height:.625rem;border-radius:.25rem;background:var(--sable-2);overflow:hidden}
+.critere i u{display:block;height:100%;background:var(--s1);border-radius:0 .25rem .25rem 0}
+.critere span:last-child{text-align:right;white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
+.fine{font-size:.8125rem;color:var(--ink-2);margin:.625rem 0 0}
+.etat{flex:none;border:var(--trait) dashed color-mix(in srgb,var(--ink) 35%,transparent);background:none;color:var(--ink);border-radius:62.4375rem;padding:.5rem .875rem;font:inherit;font-weight:600;font-size:.875rem;cursor:pointer;min-height:2.5rem}
+.etat:disabled{background:var(--olive);color:var(--sur-pastel);border:var(--trait) solid var(--olive);cursor:default}
+.ctl{margin-top:.875rem}
+.ctl-l{display:grid;grid-template-columns:minmax(0,14rem) minmax(0,1fr);gap:.25rem 1.125rem;padding:.75rem 0;border-top:.0625rem solid var(--line);align-items:center}
+.ctl-l:first-of-type{border-top:0}
+.ctl-l b{font-weight:600}.ctl-l small{display:block;font-size:.8125rem;color:var(--ink-2)}
+.pile{display:flex;gap:.125rem;height:.875rem}
+.pile i{display:block;height:100%;min-width:.1875rem;border-radius:.1875rem}
+.pile .g{background:var(--s1)}.pile .p{background:var(--sable-2)}
+.leg{display:flex;gap:1rem;font-size:.8125rem;color:var(--ink-2);margin:.75rem 0 0}
+.leg i{display:inline-block;width:.75rem;height:.75rem;border-radius:.1875rem;margin-right:.375rem;vertical-align:-.0625rem}
+.rej{list-style:none;margin:.75rem 0 0;padding:0}
+.rej li{display:flex;align-items:center;gap:.875rem;padding:.6875rem 0;border-top:.0625rem solid var(--line)}
+.rej div{flex:1;min-width:0;overflow-wrap:anywhere}.rej a{font-weight:600;text-decoration:none;color:var(--ink)}.rej a:hover{text-decoration:underline}
+.rej small{display:block;font-size:.8125rem;color:var(--ink-2)}
+.rech{width:100%;max-width:22rem;border:var(--trait) solid var(--line);background:var(--surface);border-radius:62.4375rem;padding:.625rem 1rem;font:inherit;font-size:1rem;color:var(--ink);margin-top:.75rem}
+@media (max-width:700px){ .ctl-l{grid-template-columns:minmax(0,1fr)} .critere{grid-template-columns:6.25rem minmax(0,1fr) 3.5rem} .gauche{width:2.875rem} }
 @media (max-width:899px){ .fiche-pied .btn{flex:1 1 auto} .fiche-pied .btn.noir{flex-basis:100%;order:-1} .fiche-defile{padding:.375rem 1.125rem 1.25rem} .fiche h2{font-size:1.4375rem} }
 
 /* ── stats ── */
@@ -632,8 +670,23 @@ const listes = () => ({
   envoyees: Object.entries(suivi).filter(([, r]) => r.etat === "envoye" && r.envoye)
     .map(([id, r]) => ({ ...(r.fiche || {}), ...(parId[id] || {}), id, envoye: r.envoye })).filter(a => a.titre).sort((a, b) => b.envoye - a.envoye),
 });
-const ui = { onglet: "avoir", besoin: "freelance", profil: "tous", ecartees: false, limite: 40 };
-const filtrer = (l, besoin = ui.besoin, p = ui.profil) => l.filter(a => a.besoin === besoin && (p === "tous" || profil(a).f === p));
+const ui = { onglet: "avoir", besoin: "freelance", profil: "tous", ecartees: false, limite: 40, gratuit: false, distance: false, suisse: false, tri: store.get("tri", "note"), bas: false, rej: "", rejN: 12, rejQ: "" };
+const gratuite = a => !!a.cout && (a.cout.k === "gratuit" || a.cout.k === "direct");
+const filtrer = (l, besoin = ui.besoin, p = ui.profil) => l.filter(a => a.besoin === besoin && (p === "tous" || profil(a).f === p)
+  && (!ui.gratuit || besoin !== "freelance" || gratuite(a)) && (!ui.distance || a.presence === "distance") && (!ui.suisse || a.suisse));
+/* note sur 100 : elle ne sert qu'aux annonces freelance */
+const EN_TETE = 65, A_REGARDER = 50;
+const noteDe = a => a.besoin === "freelance" && typeof a.note === "number" ? a.note : null;
+const PRESENCES = { distance: "À distance", hybride: "Hybride", sur_place: "Sur place" };
+const presenceDe = a => PRESENCES[a.presence] || "";
+/* annonces récupérées dans le journal des rejets : elles s'affichent tout de suite, le robot les complète à son passage */
+function ajouterRecup(){
+  const limite = Date.now() - (D.jours || 14) * 864e5;
+  for (const [id, r] of Object.entries(suivi)) if (r.recup && r.recup > limite && r.fiche && !parId[id]) {
+    const a = { entreprise: "", contrat: "", competence: "", besoin: "freelance", annonceur: "inconnu", pepite: false, raison: "", emoji: "↩️", texte: "", trie: true, au_jour: false, vue_le: new Date(r.recup).toISOString(), ...r.fiche, id, recup: true };
+    A.push(a); parId[id] = a;
+  }
+}
 const prenom = () => (store.get("prenom", "") || D.prenom || "").trim();
 const envoyesLe = jour => Object.values(suivi).filter(r => r.etat === "envoye" && r.envoye && new Date(r.envoye).toDateString() === jour.toDateString()).length;
 function semaineCourante(){ const l = new Date(); l.setHours(0,0,0,0); l.setDate(l.getDate() - ((l.getDay() + 6) % 7));
@@ -894,23 +947,31 @@ function tampon(titre, sous){
 
 /* ── rendu ─────────────────────────────────────────────── */
 function carte(a, i, mode){
-  const p = profil(a), infos = [a.entreprise, a.lieu, a.budget].filter(Boolean).map(esc).join(" · "), pep = a.pepite && mode !== "envoyees";
+  const pres = presenceDe(a), lieu = [a.lieu || a.lieu_client, /t[ée]l[ée]travail|distance/i.test(a.lieu || "") ? "" : pres.toLowerCase()].filter(Boolean).join(", ");
+  const p = profil(a), infos = [a.entreprise, lieu.charAt(0).toUpperCase() + lieu.slice(1), a.budget].filter(Boolean).map(esc).join(" · "), pep = a.pepite && mode !== "envoyees";
   const coin = mode === "envoyees" ? `✉️ ${ilya(a.envoye)}` : `${mode === "avoir" && estNeuve(a) ? '<i class="neuf" title="Nouvelle depuis ta dernière visite"></i>' : ""}${quand(a)}`;
   const relance = mode === "envoyees" && Date.now() - a.envoye > 7 * 864e5 ? `<span class="tag" style="--c:var(--jaune)">👋 relance ?</span>` : "";
+  const n = mode === "envoyees" ? null : noteDe(a), plus = mode === "envoyees" ? "" : (a.recup ? '<span class="tag multi">Récupérée</span>' : "") + (a.suisse ? '<span class="tag ligne">🇨🇭 Suisse</span>' : "") + (a.allemand ? '<span class="tag abo">Allemand demandé</span>' : "")
+    + (a.besoin === "freelance" && a.cout ? `<span class="tag ${gratuite(a) ? "gratuit" : a.cout.k === "abonnement" ? "abo" : "ligne"}">${esc(a.cout.c)}</span>` : "");
   return `<article class="carte${pep ? " pepite" : ""}" style="${couleurs(a)};--i:${Math.min(i, 12)}" tabindex="0" role="button" data-id="${esc(a.id)}" aria-label="${esc(a.titre)}">
     ${pep ? forme("etoile", "--rose", "coin") : ""}
-    <div class="ico">${forme(p.forme, p.c)}<span aria-hidden="true">${esc(a.emoji || "✨")}</span></div>
+    <div class="gauche"><div class="ico">${forme(p.forme, p.c)}<span aria-hidden="true">${esc(a.emoji || "✨")}</span></div>${n === null ? "" : `<span class="score${n >= EN_TETE ? " haut" : n >= A_REGARDER ? " moyen" : ""}" title="Note d'intérêt sur 100" aria-label="Note : ${n} sur 100">${n}</span>`}</div>
     <div class="corps">
       <h3>${esc(a.titre)}</h3>
       ${infos ? `<p class="qui">${infos}</p>` : ""}
       ${a.resume && mode !== "envoyees" ? `<p class="resume">${esc(a.resume)}</p>` : ""}
-      <div class="tags"><span class="tag">${forme(p.forme, p.c2)}${p.nom}</span>${pep ? `<span class="tag noir">🔥 ${esc(a.raison || "Pépite")}</span>` : ""}${relance}${a.source ? `<span class="tag ligne">${esc(a.source)}</span>` : ""}</div>
+      <div class="tags"><span class="tag">${forme(p.forme, p.c2)}${p.nom}</span>${pep ? `<span class="tag noir">🔥 ${esc(a.raison || "Pépite")}</span>` : ""}${relance}${plus}${a.source ? `<span class="tag ligne">${esc(a.source)}</span>` : ""}</div>
     </div>
     <span class="heure">${coin}</span></article>`;
 }
 function chipsProfil(liste){
   const chips = FILTRES_PROFIL.map(([k, l, p]) => `<button class="chip" data-profil="${k}" aria-pressed="${ui.profil === k}">${p ? forme(p.forme, p.c) : ""}${l} <b>${filtrer(liste, ui.besoin, k).length}</b></button>`).join("");
   return `<div class="filtres"><span class="dans">Profil :</span><div class="chips">${chips}</div></div>`;
+}
+function chipsFiltres(liste){
+  const seul = k => { const g = ui[k]; ui[k] = true; const n = filtrer(liste).length; ui[k] = g; return n; };
+  const c = (k, l) => `<button class="chip" data-f="${k}" aria-pressed="${ui[k]}">${l} <b>${seul(k)}</b></button>`, free = ui.besoin === "freelance";
+  return `<div class="filtres"><span class="dans">Filtrer :</span><div class="chips">${free ? c("gratuit", "Candidature gratuite") : ""}${c("distance", "À distance")}${c("suisse", "Suisse")}${free && ui.onglet === "avoir" && liste.some(a => noteDe(a) !== null) ? `<button class="chip" data-tri>Tri : ${ui.tri === "note" ? "meilleure note" : "plus récentes"} ⇅</button>` : ""}</div></div>`;
 }
 function chipsBesoin(liste){
   return `<div class="filtres"><div class="chips">${[["freelance", "✨ Cherchent un freelance"], ["recrutement", "💼 Recrutent"]].map(([b, l]) =>
@@ -932,6 +993,21 @@ function listeHTML(l, mode){
   if (mode !== "envoyees") l.forEach(a => { const k = groupe(a.date); compte[k] = (compte[k] || 0) + 1; });
   l.slice(0, ui.limite).forEach((a, i) => { if (mode !== "envoyees") { const gg = groupe(a.date); if (gg !== g) { h += `<div class="groupe"><h2>${gg}</h2><span>${compte[gg]}</span></div>`; g = gg; } } h += carte(a, i, mode); });
   if (l.length > ui.limite) h += `<button class="btn rose plus" data-plus>Voir les ${l.length - ui.limite} suivantes</button>`;
+  return h;
+}
+/* À voir, côté freelance : les mieux notées d'abord, le bas de pile replié */
+function listeNotee(l){
+  if (ui.besoin !== "freelance" || ui.tri !== "note" || !l.some(a => noteDe(a) !== null)) return listeHTML(l, "avoir");
+  const tri = [...l].sort((x, y) => (noteDe(y) || 0) - (noteDe(x) || 0) || new Date(y.date) - new Date(x.date));
+  const groupes = [["Récupérées", a => a.recup], ["À contacter en premier", a => !a.recup && noteDe(a) >= EN_TETE], ["À regarder", a => !a.recup && noteDe(a) >= A_REGARDER && noteDe(a) < EN_TETE],
+    ["Pas encore notées", a => !a.recup && noteDe(a) === null], ["Bas de pile", a => !a.recup && noteDe(a) !== null && noteDe(a) < A_REGARDER]];
+  let h = "", i = 0;
+  for (const [nom, garde] of groupes) {
+    const x = tri.filter(garde); if (!x.length) continue;
+    h += `<div class="groupe"><h2>${nom}</h2><span>${x.length}</span></div>`;
+    if (nom === "Bas de pile" && !ui.bas) { h += `<button class="btn rose plus" data-bas>Voir ${x.length === 1 ? "l'annonce mal notée" : `les ${x.length} annonces mal notées`}</button>`; continue; }
+    h += x.map(a => carte(a, i++, "avoir")).join("");
+  }
   return h;
 }
 const NOMS_PASSAGES = { 9: "Passage du matin", 17: "Passage du soir" };
@@ -961,10 +1037,14 @@ function hero(){
   if (ui.onglet === "avoir") {
     const f = L.avoir.filter(a => a.besoin === "freelance"), r = L.avoir.length - f.length, pep = f.filter(a => a.pepite).length, neuves = f.filter(estNeuve).length;
     const x = new Date().getHours(), salut = x < 5 ? "Bonne nuit" : x < 12 ? "Bonjour" : x < 18 ? "Bel après-midi" : "Bonsoir";
-    const intro = f.length
+    const tete = f.filter(a => noteDe(a) >= EN_TETE), top = tete.length, libres = tete.filter(gratuite).length;
+    const parmi = top && libres ? `Parmi elles, ${libres} se répond${libres > 1 ? "ent" : ""} gratuitement. ` : "";
+    const intro = top
+      ? `<b>${top} mission${pl(top)} à contacter en premier</b> sur ${f.length} annonce${pl(f.length)} freelance${neuves ? ` (${neuves} depuis ta dernière visite)` : ""}. ${parmi}${r ? `Et ${r} offre${pl(r)} de recrutement en réserve. ` : ""}Dernier passage du robot ${ilya(D.maj)}, prochain ${prochainPassage()}.`
+      : f.length
       ? `Il y a <b>${f.length} annonce${pl(f.length)} de gens qui cherchent un freelance</b>${pep ? `, dont ${pep} pépite${pl(pep)} 🔥` : ""}${neuves ? ` (${neuves} depuis ta dernière visite)` : ""}. ${r ? `Et ${r} offre${pl(r)} de recrutement en réserve. ` : ""}Dernier passage du robot ${ilya(D.maj)}, prochain ${prochainPassage()}.`
       : `Tout est vu, bravo. ${r ? `Il reste ${r} offre${pl(r)} de recrutement si tu as du temps. ` : ""}Prochain passage du robot ${prochainPassage()}.`;
-    const court = `${pep ? `<b>${pep} pépite${pl(pep)} 🔥</b> à regarder en premier. ` : ""}Robot passé ${ilya(D.maj)}, prochain ${prochainPassage()}.`;
+    const court = `${top ? `<b>${top} mission${pl(top)} à contacter en premier</b>. ${parmi}` : pep ? `<b>${pep} pépite${pl(pep)} 🔥</b> à regarder en premier. ` : ""}Robot passé ${ilya(D.maj)}, prochain ${prochainPassage()}.`;
     h.innerHTML = `<div class="txt"><div class="date">${date}</div><h1>${salut}${p ? " " + esc(p) : ""}</h1><p class="intro long">${intro}</p><p class="intro court">${court}</p></div>`;
   } else if (ui.onglet === "vues") {
     h.innerHTML = `<div class="txt"><div class="date">Consultées</div><h1>Lues, pas encore écrites</h1><p class="intro"><b>${L.vues.length} annonce${pl(L.vues.length)}</b> ouverte${pl(L.vues.length)} sans message pour l'instant. Une qui te trotte dans la tête ?</p></div>`;
@@ -983,24 +1063,27 @@ function compteurs(){
   $("#n-envoyees").textContent = L.envoyees.length || "";
 }
 function rendre(opt = {}){
+  ajouterRecup();
   $$(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.tab === ui.onglet));
   hero(); compteurs();
   const L = listes(), v = $("#vue"), calme = opt.calme ? " calme" : "";
-  if (ui.onglet === "stats") { v.innerHTML = statsHTML(); dessinerGraph(); return; }
+  if (ui.onglet === "stats") { v.innerHTML = statsHTML(); dessinerGraph(); chargerRejets(); return; }
   if (ui.onglet === "envoyees") {
     v.innerHTML = `<div class="layout"><div class="liste${calme}">${listeHTML(L.envoyees, "envoyees") || `<div class="vide"><b>Pas encore de message</b>Ouvre une annonce et appuie sur « J'ai envoyé un message ». Gribouille t'attend.</div>`}</div></div>`;
     return;
   }
   if (ui.onglet === "avoir") {
     const src = L.avoir, nf = src.filter(a => a.besoin === "freelance").length, l = filtrer(src);
-    const vide = `<div class="vide"><b>${src.length ? "Rien dans ce filtre" : "Rien à voir pour l'instant"}</b>${src.length ? "Essaie un autre profil." : `Le robot repasse ${prochainPassage()}.`}</div>`;
+    const chR = src.filter(a => a.suisse && a.besoin === "recrutement").length;
+    const vide = ui.suisse && ui.besoin === "freelance" ? `<div class="vide"><b>Aucune mission freelance suisse ici</b>${chR ? `Il y a ${chR} poste${pl(chR)} salarié${pl(chR)} dans « Recrutent ».` : "Le robot continue de chercher."}</div>`
+      : `<div class="vide"><b>${src.length ? "Rien dans ce filtre" : "Rien à voir pour l'instant"}</b>${src.length ? "Essaie un autre profil ou enlève un filtre." : `Le robot repasse ${prochainPassage()}.`}</div>`;
     v.innerHTML = `<div class="tuiles">${tuile("freelance", "--jaune", "--jaune-2", "croix", "Cherchent un freelance", nf, "à contacter en priorité")}${tuile("recrutement", "--pervenche", "--pervenche-2", "etoile", "Recrutent", src.length - nf, "si tu as du temps")}${tuileSemaine()}</div>`
-      + chipsProfil(src) + `<div class="layout avec-cote"><div class="liste${calme}">${listeHTML(l, "avoir") || vide}</div>${coteHTML()}</div>`;
+      + chipsProfil(src) + chipsFiltres(src) + `<div class="layout avec-cote"><div class="liste${calme}">${listeNotee(l) || vide}</div>${coteHTML()}</div>`;
     return;
   }
   const src = ui.ecartees ? L.vues.concat(L.ecartees) : L.vues, l = filtrer(src);
   const pied = L.ecartees.length ? `<button class="btn texte-seul plus" id="b-ecartees">${ui.ecartees ? "Masquer" : "Afficher"} les ${L.ecartees.length} écartée${pl(L.ecartees.length)}</button>` : "";
-  v.innerHTML = chipsBesoin(src) + chipsProfil(src) + `<div class="layout"><div class="liste${calme}">${listeHTML(l, "vues") || `<div class="vide"><b>Aucune annonce consultée ici</b>Quand tu ouvres une annonce, elle arrive dans cet onglet.</div>`}${pied}</div></div>`;
+  v.innerHTML = chipsBesoin(src) + chipsProfil(src) + chipsFiltres(src) + `<div class="layout"><div class="liste${calme}">${listeHTML(l, "vues") || `<div class="vide"><b>Aucune annonce consultée ici</b>Quand tu ouvres une annonce, elle arrive dans cet onglet.</div>`}${pied}</div></div>`;
 }
 
 /* ── message de réponse ────────────────────────────────── */
@@ -1068,13 +1151,24 @@ function brancherMessage(f, a){
 }
 
 /* ── fiche détaillée ───────────────────────────────────── */
+const CRITERES = [["competences", "Compétences", 25], ["recurrence", "Récurrence", 20], ["budget", "Budget", 20], ["prospect", "Client", 15], ["lieu", "Lieu", 10], ["contact", "Contact", 10]];
+function repondreHTML(a, lien, envoyee){
+  if (a.besoin !== "freelance" || envoyee || !a.cout) return "";
+  const n = noteDe(a), N = a.notes || {};
+  return `<h3 class="sous-titre">Pour répondre</h3>
+    <a class="voie${gratuite(a) ? " libre" : ""}" href="${esc(lien)}" target="_blank" rel="noopener"><div><b>${esc(a.source + (a.via ? " · via " + a.via : ""))}</b><small>${esc(a.cout.t)}</small></div><span aria-hidden="true">↗</span></a>
+    ${n === null ? "" : `<div class="note-tete"><strong>${n}</strong><span>sur 100</span></div>
+    <div class="rangee">${CRITERES.map(([k, nom, mx]) => `<div class="critere"><span>${nom}</span><i><u style="width:${(N[k] || 0) / mx * 100}%"></u></i><span>${N[k] || 0} / ${mx}</span></div>`).join("")}</div>
+    <p class="fine">${!a.budget && N.budget === 10 ? "Budget non indiqué : compté au milieu, sans pénalité. " : ""}${a.allemand ? "Allemand demandé : la note est plafonnée à 45. " : ""}Claude donne les quatre premières notes en lisant l'annonce. Le lieu et le contact suivent une règle fixe.</p>`}`;
+}
 let ouverte = null;
 function ouvrirFiche(id){
   const a = parId[id] || (suivi[id] && suivi[id].fiche && { ...suivi[id].fiche, id }); if (!a || !a.titre) return;
   if (etatDe(id) === "nouveau") marquer(id, "vu");
   Son.ouvrir();
   const p = profil(a), envoyee = etatDe(id) === "envoye", lien = a.origine || a.url;
-  const meta = [["Annonceur", a.entreprise], ["Lieu", a.lieu], ["Contrat", a.contrat], ["Budget", a.budget], ["Publiée", a.date ? quand(a) : ""], ["Trouvée sur", a.source ? a.source + (a.via ? " · via " + a.via : "") : ""]]
+  const client = a.lieu_client || a.lieu || "Lieu non précisé", lieux = a.presence ? [["Client", client + (a.suisse && !/suisse/i.test(client) ? ", Suisse" : "")], ["Toi", presenceDe(a) || "Présence à demander"]] : [["Lieu", a.lieu]];
+  const meta = [["Annonceur", a.entreprise], ...lieux, ["Contrat", a.contrat], ["Budget", a.budget], ["Publiée", a.date ? quand(a) : ""], ["Trouvée sur", a.source ? a.source + (a.via ? " · via " + a.via : "") : ""]]
     .filter(([, v]) => v).map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join("");
   const voile = document.createElement("div"); voile.className = "voile";
   const f = document.createElement("section"); f.className = "fiche"; f.setAttribute("role", "dialog"); f.setAttribute("aria-modal", "true"); f.setAttribute("aria-label", a.titre); f.style.cssText = couleurs(a);
@@ -1089,8 +1183,9 @@ function ouvrirFiche(id){
       <div class="meta">${meta}</div>
       ${a.trie && a.resume ? `<div class="encart" style="--c:var(--jaune)">${forme("croix", "--jaune-2", "deco")}${forme("croix", "--jaune-2", "deco")}<small>En bref</small><p>${esc(a.resume)}</p></div>` : ""}
       ${a.pepite && a.raison ? `<div class="encart" style="--c:var(--rose)">${forme("coeur", "--rose-2", "deco")}<small>Pourquoi c'est une pépite</small><p>${esc(a.raison)}</p></div>` : ""}
+      ${repondreHTML(a, lien, envoyee)}
       <h3 class="sous-titre">L'annonce</h3>
-      <div class="texte">${a.texte ? esc(a.texte) : '<span class="texte-vide">Le texte complet n\'est plus disponible ici. Ouvre l\'annonce pour la relire.</span>'}</div>
+      <div class="texte">${a.texte ? esc(a.texte) : a.recup && !a.notes ? '<span class="texte-vide">Tu viens de la récupérer. Au prochain passage, le robot ajoute son texte, sa note et un brouillon de message.</span>' : '<span class="texte-vide">Le texte complet n\'est plus disponible ici. Ouvre l\'annonce pour la relire.</span>'}</div>
       ${zoneMessage(a, envoyee)}
     </div>
     <div class="fiche-pied">
@@ -1222,12 +1317,58 @@ function statsHTML(){
       <section class="boite sable"><h2>Sources</h2><ul class="srcs">${(D.sources || []).map(x => x.ok ? `<li><span>${esc(x.nom)}</span><span>${x.nouvelles ? x.nouvelles + " nouv. · " : ""}${x.lues} lues</span></li>` : `<li><span class="ko">${esc(x.nom)}</span><span class="ko">en panne</span></li>`).join("")}</ul>
         <p>${D.tri_actif ? `Tri par Claude Haiku · ≈ ${Number(D.cout_mois || 0).toLocaleString("fr-FR")} $ ce mois-ci` : "Tri Haiku inactif (clé API absente) : tri par mots-clés seulement."}</p></section>
     </div>
+    ${controleHTML()}
+    <section class="boite sable" id="rejets" style="margin-top:.875rem">${rejetsHTML()}</section>
     <section class="boite graph" style="margin-top:.875rem"><h2>Semaine par semaine</h2>
       <div class="legende">${SERIES.map(([, n, c]) => `<span><i style="background:var(${c})"></i>${n}</span>`).join("")}</div>
       <div id="graph"></div>
       <details class="tableau"><summary>Voir les chiffres</summary><table><thead><tr><th>Semaine</th><th>Trouvées</th><th>Consultées</th><th>Envoyées</th></tr></thead><tbody>${lignes}</tbody></table></details>
     </section>
     <div class="deux large">${messagesHTML()}${relectureHTML()}</div>`;
+}
+/* ── contrôle des sources et journal des rejets ────────── */
+let rejets = null, rejetsKo = false;
+const lienSur = u => /^https?:\/\//i.test(u || "") ? u : "#";
+async function chargerRejets(){
+  if (rejets) return;
+  try { const r = await fetch("rejets.json?v=" + encodeURIComponent(D.maj || ""), { cache: "no-cache" }); if (!r.ok) throw 0; rejets = await r.json(); rejetsKo = false; } catch { rejetsKo = true; }
+  const z = $("#rejets"); if (z) z.innerHTML = rejetsHTML();
+}
+const MOTS_CTL = [["tri", "écartée", "écartées", "au tri"], ["mots", "sans mot-clé", "sans mot-clé", ""], ["vieilles", "trop ancienne", "trop anciennes", ""], ["exclu", "stage ou casting", "stages ou castings", ""], ["relecture", "retirée", "retirées", "le lundi"], ["doublon", "doublon", "doublons", ""], ["erreurs", "panne", "pannes", ""]];
+function controleHTML(){
+  const C = D.controle || {}, S = Object.entries(C.sources || {}).filter(([, x]) => x.lues || x.erreurs).sort((x, y) => (y[1].lues || 0) - (x[1].lues || 0));
+  if (!S.length) return "";
+  const max = Math.max(1, ...S.map(([, x]) => x.lues || 0)), tot = S.reduce((s, [, x]) => s + (x.lues || 0), 0), gar = S.reduce((s, [, x]) => s + (x.gardees || 0), 0);
+  const lignes = S.map(([nom, x]) => {
+    const lues = x.lues || 0, g = Math.min(lues, x.gardees || 0), src = (D.sources || []).find(y => y.nom === nom) || {};
+    const detail = MOTS_CTL.filter(([k]) => x[k]).map(([k, un, plus, fin]) => `${x[k]} ${x[k] > 1 ? plus : un}${fin ? " " + fin : ""}`).join(", ");
+    return `<div class="ctl-l"><div><b>${esc(nom)}</b><small>${lues} lue${pl(lues)}, ${g} gardée${pl(g)}${src.ok_le ? " · " + (src.ok ? "réussi " : "en panne, réussi ") + ilya(src.ok_le) : ""}</small></div>
+      <div><div class="pile" style="width:${Math.max(2, lues / max * 100)}%" title="${g} gardée${pl(g)} sur ${lues}">${g ? `<i class="g" style="width:${g / lues * 100}%"></i>` : ""}${lues > g ? '<i class="p" style="flex:1"></i>' : ""}</div><small>${detail}</small></div></div>`; }).join("");
+  return `<section class="boite sable" style="margin-top:.875rem"><h2>Contrôle des sources</h2>
+    <p>Depuis le ${new Date(C.depuis + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long" })} : ${tot.toLocaleString("fr-FR")} annonce${pl(tot)} nouvelle${pl(tot)} lue${pl(tot)}, ${gar} gardée${pl(gar)}. Chaque annonce compte une seule fois.</p>
+    <div class="leg"><span><i style="background:var(--s1)"></i>Gardées</span><span><i style="background:var(--sable-2)"></i>Écartées</span></div><div class="ctl">${lignes}</div></section>`;
+}
+const FILTRES_REJETS = [["relire", "À relire", x => x.q], ["tri", "Écartées par Claude", x => !["mots", "exclu"].includes(x.e)], ["tout", "Toutes", () => true]];
+function rejetsHTML(){
+  const titre = "<h2>Annonces écartées, 30 derniers jours</h2>";
+  if (!rejets) return titre + `<p>${rejetsKo ? "La liste n'a pas pu se charger. Recharge la page pour réessayer." : "Chargement…"}</p>`;
+  if (!rejets.length) return titre + "<p>Rien pour l'instant : le journal se remplit à chaque passage du robot.</p>";
+  if (!ui.rej) ui.rej = rejets.some(x => x.q) ? "relire" : rejets.some(FILTRES_REJETS[1][2]) ? "tri" : "tout";
+  const q = ui.rejQ.trim().toLowerCase(), l = rejets.filter(x => FILTRES_REJETS.find(f => f[0] === ui.rej)[2](x) && (!q || `${x.t} ${x.s} ${x.v} ${x.l} ${x.m}`.toLowerCase().includes(q)));
+  return titre + `<p>Tout ce que le robot n'a pas gardé, avec la raison. « À relire » : Claude a hésité. Si une annonce te plaît, récupère-la.</p>
+    <div class="filtres" style="margin-top:.75rem"><div class="chips">${FILTRES_REJETS.map(([k, t, f]) => `<button class="chip" data-rej="${k}" aria-pressed="${ui.rej === k}">${t} <b>${rejets.filter(f).length}</b></button>`).join("")}</div></div>
+    <input class="rech" id="rech" type="search" placeholder="Chercher un titre, une source…" aria-label="Chercher dans les annonces écartées" value="${esc(ui.rejQ)}">
+    <ul class="rej">${l.slice(0, ui.rejN).map(x => { const ok = !!(suivi[x.id] && suivi[x.id].recup) || !!parId[x.id];
+      return `<li><div><a href="${esc(lienSur(x.u))}" target="_blank" rel="noopener">${esc(x.t)}</a><small>${esc([x.s + (x.v ? " via " + x.v : ""), x.l, x.b, jourRelatif(x.d)].filter(Boolean).join(" · "))} · <b>${esc(x.m)}</b></small></div><button class="etat" data-recup="${esc(x.id)}"${ok ? " disabled" : ""}>${ok ? "Récupérée ✓" : "Récupérer"}</button></li>`; }).join("") || "<li>Rien ici.</li>"}</ul>
+    ${l.length > ui.rejN ? `<button class="btn rose plus" data-rejplus>Voir la suite (${l.length - ui.rejN})</button>` : ""}`;
+}
+function recuperer(id, bouton){
+  const x = (rejets || []).find(y => y.id === id); if (!x) return;
+  suivi[id] = { ...(suivi[id] || {}), etat: "nouveau", recup: Date.now(), maj: Date.now(),
+    fiche: { titre: x.t, url: x.u, source: x.s, via: x.v, lieu: x.l, budget: x.b, date: x.d, besoin: "freelance", annonceur: "inconnu", emoji: "↩️", resume: "Récupérée à la main. Raison du rejet : " + x.m + "." } };
+  store.set("suivi", suivi); Sync.planifier(); ajouterRecup(); compteurs(); Son.boing();
+  bouton.disabled = true; bouton.textContent = "Récupérée ✓";
+  M.parler(Sync.jeton ? "Récupérée ! Elle t'attend en haut de À voir. Sa note et son brouillon arrivent au prochain passage." : "Récupérée ! Elle t'attend en haut de À voir.", "", 5000);
 }
 function messagesHTML(){
   const R = D.messages || {}, envoyes = Object.values(suivi).filter(r => r.etat === "envoye" && r.msg), reecrits = envoyes.filter(r => r.msg.m).length;
@@ -1387,11 +1528,19 @@ $("#vue").addEventListener("click", e => {
   if (b) { ui.besoin = b.dataset.besoin; ui.limite = 40; Son.tic(); rendre(); return; }
   if (p) { ui.profil = p.dataset.profil; ui.limite = 40; Son.tic(); rendre(); return; }
   if (go) { allerA(go.dataset.aller); return; }
+  const f = e.target.closest("[data-f]"), rj = e.target.closest("[data-rej]"), rc = e.target.closest("[data-recup]");
+  if (f) { ui[f.dataset.f] = !ui[f.dataset.f]; ui.limite = 40; Son.tic(); rendre(); return; }
+  if (e.target.closest("[data-tri]")) { ui.tri = ui.tri === "note" ? "date" : "note"; store.set("tri", ui.tri); ui.limite = 40; Son.tic(); rendre(); return; }
+  if (e.target.closest("[data-bas]")) { ui.bas = true; rendre({ calme: true }); return; }
+  if (rj) { ui.rej = rj.dataset.rej; ui.rejN = 12; Son.tic(); $("#rejets").innerHTML = rejetsHTML(); return; }
+  if (e.target.closest("[data-rejplus]")) { ui.rejN += 30; $("#rejets").innerHTML = rejetsHTML(); return; }
+  if (rc) { recuperer(rc.dataset.recup, rc); return; }
   if (e.target.closest("[data-plus]")) { ui.limite += 40; rendre({ calme: true }); return; }
   if (e.target.id === "b-ecartees") { ui.ecartees = !ui.ecartees; rendre(); return; }
   if (c && !e.target.closest("a")) ouvrirFiche(c.dataset.id);
 });
 $("#vue").addEventListener("keydown", e => { const c = e.target.closest(".carte"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); ouvrirFiche(c.dataset.id); } });
+$("#vue").addEventListener("input", e => { if (e.target.id !== "rech") return; ui.rejQ = e.target.value; ui.rejN = 12; $("#rejets").innerHTML = rejetsHTML(); const r = $("#rech"); r.focus(); r.setSelectionRange(r.value.length, r.value.length); });
 addEventListener("keydown", e => { if (e.key !== "Escape") return; if (ouverte) fermerFiche(); else { const r = $(".reglages"); if (r && r.fermer) r.fermer(); } });
 $$(".b-son").forEach(b => b.onclick = () => { Son.actif = !Son.actif; store.set("son", Son.actif); majBoutonSon(); Son.boing(); });
 $$(".b-reglages").forEach(b => b.onclick = ouvrirReglages);

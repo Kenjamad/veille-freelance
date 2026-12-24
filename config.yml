@@ -239,21 +239,8 @@ exclusions:
   - figuration
   - casting
 
-# ── 3. RECHERCHES SUR LES SITES D'EMPLOI ─────────────────────
-# Sur jobup.ch et jobs.ch, le robot tape ces recherches.
+# ── 3. PAGES D'OFFRES LUES ───────────────────────────────────
 # (Mission-freelances, Codeur et Graphiste.com sont lus en entier.)
-recherches:
-  - directeur artistique
-  - graphiste freelance
-  - designer graphique
-  - motion designer
-  - monteur video
-  - videaste
-  - photographe
-  - webdesigner
-  - ui designer
-  - social ads
-
 # Pages Welcome to the Jungle lues (fin de l'adresse /fr/pages/emploi-...)
 wttj:
   - directeur-artistique
@@ -345,3 +332,36 @@ linkedin_auto:
     - Mission Freelances
     - PEL.COM
     - LesTalents
+
+# ── 9. COÛT POUR RÉPONDRE ────────────────────────────────────
+# Sert à l'étiquette, au filtre « Candidature gratuite » et à la note sur 100.
+# Si tu prends un abonnement, ajoute le nom du site ici : ses annonces
+# passent en gratuit et remontent. Exemple : abonnements: [Codeur]
+abonnements: []
+
+# type : direct (tu écris à la personne), gratuit, abonnement ou inconnu.
+# Relevé sur les sites en décembre 2026.
+cout_reponse:
+  LinkedIn:
+    type: direct
+    etiquette: Gratuit, sur LinkedIn
+    detail: Gratuit, tu réponds directement sur LinkedIn
+  Free-Work:
+    type: gratuit
+    detail: Gratuit et sans commission
+  Welcome to the Jungle:
+    type: gratuit
+    detail: Gratuit, avec un compte candidat
+  HelloWork:
+    type: gratuit
+    detail: Gratuit, avec un compte candidat
+  Indeed:
+    type: gratuit
+    detail: Gratuit, avec un compte candidat
+  Codeur:
+    type: abonnement
+    etiquette: Abonnement + 4 %
+    detail: Abonnement dès 31,90 € HT par mois, plus 4 % de commission
+  Graphiste.com:
+    type: abonnement
+    detail: Abonnement dès 31,90 € HT par mois, sans commission

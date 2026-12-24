@@ -9,12 +9,14 @@ Le robot n'envoie jamais rien aux annonceurs : Hugo relit, corrige et envoie lui
 """
 import datetime as dt
 import hashlib
+import html
 import json
 import os
 import re
 import sys
 import time
 import unicodedata
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from urllib.parse import quote
 
@@ -199,68 +201,76 @@ def lien_origine(url):
 
 
 def source_codeur():
+    """Flux RSS officiel de Codeur (35 projets par page, du plus récent au plus ancien)."""
     annonces, limite = [], MAINTENANT - dt.timedelta(hours=30)
-    for numero in range(1, 11):
-        page = BeautifulSoup(telecharger(f"https://www.codeur.com/projects?page={numero}"), "lxml")
-        cartes = [a for a in page.select('a[href^="/projects/"]')
-                  if re.match(r"^/projects/\d+", a["href"]) and a.find("h3")]
-        if not cartes:
+    for numero in range(1, 5):
+        flux = BeautifulSoup(telecharger("https://www.codeur.com/projects.rss" + (f"?page={numero}" if numero > 1 else "")), "xml")
+        projets = flux.find_all("item")
+        if not projets:
+            if numero == 1:
+                raise ValueError("flux vide")
             break
-        plus_ancienne = MAINTENANT
-        for a in cartes:
-            h3 = a.find("h3")
-            quand = h3.find_next_sibling("span")
-            quand = quand.get_text(" ", strip=True) if quand else ""
-            publiee = date_relative(quand)
-            plus_ancienne = min(plus_ancienne, publiee or MAINTENANT)
-            if "Ouvert" not in a.get_text(" ", strip=True):
-                continue
-            budget = a.find("span", title="Budget")
-            desc = a.find("div", class_=lambda c: c and "line-clamp-3" in c)
-            tags = [s.get_text(strip=True) for s in a.find_all("span", class_=lambda c: c and "text-xs" in c)]
+        plus_ancienne, connue = MAINTENANT, False
+        for p in projets:
+            url = p.link.get_text(strip=True).split("?")[0]
+            publiee = parsedate_to_datetime(p.pubDate.get_text(strip=True))
+            corps = [x.get_text(" ", strip=True) for x in BeautifulSoup(p.description.get_text(), "lxml").find_all("p")]
+            entete = re.match(r"Budget : (.*?) - Catégories : (.*)", corps[0] if corps else "")
+            plus_ancienne, connue = min(plus_ancienne, publiee), connue or identifiant(url) in DEJA_VUES
             annonces.append(dict(
-                url="https://www.codeur.com" + a["href"].split("?")[0], titre=nettoyer(h3.get_text(), 200),
-                contrat="Mission", budget=nettoyer(budget.get_text() if budget else "", 60),
-                extrait=nettoyer(desc.get_text() if desc else ""), contexte="Tags : " + ", ".join(tags[:12]),
-                publiee=publiee, au_jour=au_jour(quand)))
-        adresses = ["https://www.codeur.com" + a["href"].split("?")[0] for a in cartes]
-        if plus_ancienne < limite or any(identifiant(u) in DEJA_VUES for u in adresses):
-            break  # les projets sont du plus récent au plus ancien : la suite est déjà lue
+                url=url, titre=nettoyer(html.unescape(p.title.get_text()), 200), contrat="Mission",
+                budget=nettoyer(entete[1], 60) if entete else "",
+                extrait=nettoyer(" ".join(c for c in corps[1:] if not c.startswith("Voir ce projet"))),
+                contexte="Tags : " + entete[2] if entete else "", publiee=publiee))
+        if plus_ancienne < limite or connue:
+            break  # la suite est déjà lue
     return annonces
 
 
 CATEGORIES_GRAPHISTE = [
-    None, "direction-artistique", "logo", "charte-graphique", "webdesign", "interface-utilisateur",
+    "direction-artistique", "logo", "charte-graphique", "webdesign", "interface-utilisateur",
     "ux-design", "motion-design", "montage-video", "photographie", "retouche-d-images",
     "brochures-et-flyers", "affiche", "infographie", "bannieres",
 ]
+# Jusqu'à ce numéro, les projets ont été lus sur le site, avec une adresse plus longue que dans le flux.
+GRAPHISTE_AVANT_FLUX = 80336
 
 
 def source_graphiste():
-    annonces, deja = [], set()
-    # la première page réunit les derniers projets ; les catégories ne sont relues qu'une fois par jour
-    legere = lu_aujourdhui("Graphiste.com, catégories")
-    for cat in CATEGORIES_GRAPHISTE[:1] if legere else CATEGORIES_GRAPHISTE:
-        url = "https://graphiste.com/projects" if cat is None else f"https://graphiste.com/categories/{cat}/projects"
-        page = BeautifulSoup(telecharger(url), "lxml")
-        for item in page.select("div.list-item"):
-            lien = item.select_one('h3 a[href^="/projects/"]')
-            if not lien or lien["href"] in deja:
-                continue
-            deja.add(lien["href"])
-            meta = item.select_one(".list-item-meta")
-            if "Ouvert" not in (meta.get_text(" ", strip=True) if meta else ""):
-                continue
-            quand = item.select_one("[data-timeago-date-value]")
-            budget = item.select_one('[title^="Budget"]')
-            corps = item.select_one(".list-item-body")
-            annonces.append(dict(
-                url="https://graphiste.com" + lien["href"], titre=nettoyer(lien.get_text(), 200),
-                contrat="Mission", budget=nettoyer(budget.get_text() if budget else "", 60),
-                extrait=nettoyer(corps.get_text() if corps else ""),
-                publiee=date_iso(quand["data-timeago-date-value"]) if quand else None, tout_garder=True))
-    marquer_lu("Graphiste.com, catégories")
-    return annonces
+    """Flux Atom officiel de Graphiste.com (les 25 derniers projets)."""
+    annonces, deja = {}, False
+
+    def lire(adresse):
+        nonlocal deja
+        for p in BeautifulSoup(telecharger(adresse), "xml").find_all("entry"):
+            url = p.find("link", rel="alternate")["href"].split("?")[0]
+            if int(re.search(r"/projects/(\d+)", url)[1]) <= GRAPHISTE_AVANT_FLUX or identifiant(url) in DEJA_VUES:
+                deja = True
+                if identifiant(url) not in DEJA_VUES:
+                    continue
+            annonces[url] = dict(
+                url=url, titre=nettoyer(html.unescape(p.title.get_text()), 200), contrat="Mission",
+                extrait=nettoyer(html.unescape(p.content.get_text()) if p.content else ""),
+                contexte="Catégories : " + ", ".join(c.get("label", "") for c in p.find_all("category")),
+                publiee=date_iso(p.published.get_text(strip=True)), tout_garder=True)
+        return annonces
+
+    lire("https://graphiste.com/projects.atom")
+    if not deja:  # aucun projet connu dans les 25 derniers : le robot a sauté des passages, on complète
+        for cat in CATEGORIES_GRAPHISTE:
+            lire(f"https://graphiste.com/categories/{cat}/projects.atom")
+    return list(annonces.values())
+
+
+def completer_graphiste(a, page):
+    """Le budget et le département ne sont pas dans le flux : on les prend sur la page du projet."""
+    t = nettoyer(BeautifulSoup(page, "lxml").get_text(" "), 20000)
+    m = re.search(r"Budget approximatif ?: ?((?:moins de |plus de )?[\d ]+(?:à [\d ]+)?€)", t, re.I)
+    if m:
+        a["budget"] = m[1][0].upper() + m[1][1:]
+    m = re.search(r"(\d{4,5}), ([A-ZÉ][\w'-]+(?: [A-Z][\w'-]+)?) [\d ]+ vues?\b", t)
+    if m:
+        a["lieu"] = f"{m[2]} ({m[1][:2]})" if m[2] == "France" else m[2]
 
 
 CONTRATS_WTTJ = {"full_time": "CDI", "freelance": "Freelance", "temporary": "CDD", "part_time": "Temps partiel",
@@ -304,30 +314,6 @@ def _parcourir(o):
     elif isinstance(o, list):
         for v in o:
             yield from _parcourir(v)
-
-
-def _source_suisse(hote):
-    base = ("https://www.jobup.ch/fr/emplois/", "https://www.jobup.ch/fr/emplois/detail/") if hote == "jobup" else \
-           ("https://www.jobs.ch/fr/offres-emplois/", "https://www.jobs.ch/fr/offres-emplois/detail/")
-    annonces, deja = [], set()
-    for recherche in CONFIG.get("recherches") or []:
-        html = telecharger(f"{base[0]}?term={quote(recherche)}&sort-by=date")
-        i = html.find("__INIT__")
-        if i < 0:
-            raise ValueError("données introuvables")
-        donnees, _ = json.JSONDecoder().raw_decode(html[html.find("{", i):])
-        resultats = donnees.get("vacancy", {}).get("results", {}).get("main", {}).get("results", [])
-        for r in resultats:
-            if r["id"] in deja:
-                continue
-            deja.add(r["id"])
-            taux = r.get("employmentGrades") or []
-            annonces.append(dict(
-                url=f"{base[1]}{r['id']}/", titre=r.get("title") or "",
-                entreprise=(r.get("company") or {}).get("name") or "", lieu=r.get("place") or "",
-                contrat=("Taux " + "-".join(str(t) for t in taux) + " %") if taux else "",
-                publiee=date_iso(r.get("initialPublicationDate") or r.get("publicationDate"))))
-    return annonces
 
 
 # ── LinkedIn : posts publics fournis par Apify ──────────────────────────────
@@ -392,13 +378,11 @@ SOURCES = [
     ("Codeur", source_codeur),
     ("Graphiste.com", source_graphiste),
     ("Welcome to the Jungle", source_wttj),
-    ("jobup.ch", lambda: _source_suisse("jobup")),
-    ("jobs.ch", lambda: _source_suisse("jobs")),
 ]
 if os.environ.get("APIFY_TOKEN", "").strip() and (CONFIG.get("linkedin_auto") or {}).get("actif"):
     SOURCES.append(("LinkedIn", source_linkedin))
 # Surtout des offres d'emploi, qui bougent peu : lues au premier passage de la journée seulement.
-UNE_FOIS_PAR_JOUR = {"Welcome to the Jungle", "jobup.ch", "jobs.ch"}
+UNE_FOIS_PAR_JOUR = {"Welcome to the Jungle"}
 SOURCES_FREELANCE = {"Mission-freelances", "Codeur", "Graphiste.com"}
 
 
@@ -414,11 +398,14 @@ FIN_ANNONCE = re.compile(r"^(on agr[èe]ge les missions|nos derniers articles|d'
                          r"\d+ freelances? ont r[ée]pondu|vous avez un projet similaire)", re.I)
 
 
-def texte_complet(url):
+def texte_complet(url, annonce=None):
     """Télécharge la page de l'annonce et garde le texte de l'annonce seulement."""
     import trafilatura
     try:
-        brut = trafilatura.extract(telecharger(url), include_comments=False, include_tables=False,
+        page = telecharger(url)
+        if annonce and annonce.get("source") == "Graphiste.com":
+            completer_graphiste(annonce, page)
+        brut = trafilatura.extract(page, include_comments=False, include_tables=False,
                                    favor_recall=True) or ""
     except Exception as e:  # page indisponible : on garde l'extrait de la liste
         log(f"  texte indisponible ({type(e).__name__}) : {url}")
@@ -468,6 +455,16 @@ Pour chaque annonce, renvoie :
 - raison : si pepite est true, pourquoi en 60 caractères maximum (ex. "Agence, DA récurrente, budget correct") ; sinon une chaîne vide.
 - emoji : un seul emoji qui illustre le travail demandé (ex. 🎨 identité, 📣 social ads, 💻 web, 📱 app, 🎬 tournage, ✂️ montage, 📸 photo, ✨ motion, 📰 print).
 - resume : une phrase en français de 120 caractères maximum : ce qui est demandé, puis le budget, la durée ou le lieu s'ils sont indiqués. Pas de formule d'introduction.
+- motif : si garder est false, la raison en 50 caractères maximum, claire pour quelqu'un qui n'a pas lu l'annonce (ex. "Propose ses services", "Développement pur", "Rôle devant la caméra", "Rédaction seule") ; sinon une chaîne vide.
+- doute : true si tu as hésité et que garder pourrait être faux ; false dans les cas évidents.
+- lieu_client : la ville, la région ou le pays du client, si l'annonce le dit ; sinon une chaîne vide.
+- presence : où le prestataire doit travailler. "distance" si l'annonce dit télétravail complet ou à distance ; "hybride" si une partie est sur site ; "sur_place" si tout est sur site ou si le télétravail est exclu ; "non_precise" si rien n'est dit. Ne déduis pas la présence de la ville du client.
+- suisse : true si le client est en Suisse. allemand : true si l'allemand ou le suisse allemand est demandé, ou si l'annonce est en allemand.
+- Quatre notes, à donner à toutes les annonces, sans arrondir vers le haut. Utilise toute l'échelle. Elles servent à ranger la page, jamais à décider de garder : une demande d'illustration, de dessin, de retouche ou de mise en page reste garder = true, même loin de son portfolio ou mal payée, avec des notes basses.
+  - note_competences, de 0 à 25 : 21 à 25 au cœur de son travail (direction artistique, identité visuelle, campagnes, social ads, webdesign ou UI, motion, vidéo) ; 13 à 20 proche ou partiel (UX sans interface, mise en page seule, exécution, montage simple) ; 0 à 12 loin de son portfolio (illustration, dessin, 3D, livre, textile, recherche UX, jeu vidéo).
+  - note_recurrence, de 0 à 20 : 17 à 20 collaboration longue ou régulière annoncée (plusieurs mois, renfort régulier, suite prévue) ; 9 à 14 mission de quelques semaines, ou durée inconnue chez un client qui a des besoins réguliers ; 3 à 7 livrable unique.
+  - note_budget, de 0 à 20 : 10 si aucun budget n'est indiqué ; 16 à 20 TJM de 450 € ou plus, ou budget confortable pour le travail demandé ; 11 à 15 correct ; 5 à 9 serré ; 0 à 4 très mal payé (par exemple moins de 300 € pour un logo ou un site).
+  - note_prospect, de 0 à 15 : 12 à 15 agence, studio, marque ou startup crédible et nommée ; 8 à 11 entreprise peu connue ou intermédiaire ; 5 à 7 annonceur flou ; 0 à 4 demande personnelle d'un particulier.
 Réponds pour chaque annonce reçue, avec son id exact."""
 
 
@@ -502,6 +499,16 @@ CHAMPS = {
     "raison": {"type": "string"},
     "emoji": {"type": "string"},
     "resume": {"type": "string"},
+    "motif": {"type": "string"},
+    "doute": {"type": "boolean"},
+    "lieu_client": {"type": "string"},
+    "presence": {"type": "string", "enum": ["distance", "hybride", "sur_place", "non_precise"]},
+    "suisse": {"type": "boolean"},
+    "allemand": {"type": "boolean"},
+    "note_competences": {"type": "integer"},
+    "note_recurrence": {"type": "integer"},
+    "note_budget": {"type": "integer"},
+    "note_prospect": {"type": "integer"},
 }
 SCHEMA = {
     "type": "object",
@@ -527,7 +534,54 @@ def tri_de_secours(a):
     a.update(garder=True, besoin="freelance" if freelance else "recrutement", annonceur="inconnu",
              competence=competence, tournage_sur_place=False, dans_zone=True, pepite=False, raison="",
              emoji=EMOJI_PAR_COMPETENCE.get(competence, "✨"),
-             resume=nettoyer(a.get("extrait") or a.get("texte"), 140), trie=False)
+             resume=nettoyer(a.get("extrait") or a.get("texte"), 140), motif="", doute=False, trie=False)
+
+
+# ── Note sur 100 et coût pour répondre ──────────────────────────────────────
+# Claude Haiku donne quatre notes en lisant l'annonce. Le lieu et la facilité de contact se calculent ici,
+# à chaque passage : si tu changes les coûts dans config.yml, toutes les notes suivent.
+
+BAREME = {"competences": 25, "recurrence": 20, "budget": 20, "prospect": 15}
+POINTS_CONTACT = {"direct": 10, "gratuit": 8, "inconnu": 6, "abonnement": 2}
+
+
+def cout_reponse(source, via=""):
+    """{k: direct | gratuit | abonnement | inconnu, c: étiquette courte, t: explication}"""
+    reglages = CONFIG.get("cout_reponse") or {}
+    fiche = reglages.get(via) or reglages.get(source) or {}
+    genre, texte = fiche.get("type", "inconnu"), fiche.get("detail", "")
+    if genre == "abonnement" and (via or source) in (CONFIG.get("abonnements") or []):
+        return dict(k="gratuit", c="Inclus dans ton abonnement", t="Tu es abonné : rien de plus à payer pour répondre")
+    etiquette = fiche.get("etiquette") or {"direct": "Gratuit, contact direct", "gratuit": "Gratuit",
+                                           "abonnement": "Abonnement"}.get(genre, "Coût à vérifier")
+    return dict(k=genre if genre in POINTS_CONTACT else "inconnu", c=etiquette,
+                t=texte or f"Conditions pas encore vérifiées sur {via or source}")
+
+
+def garder_notes(a, verdict):
+    """Range dans l'annonce ce que Haiku a dit de la mission (notes bornées au barème)."""
+    a["notes"] = {k: max(0, min(maxi, int(verdict[f"note_{k}"]))) for k, maxi in BAREME.items()}
+    a.update(presence=verdict["presence"], suisse=verdict["suisse"], allemand=verdict["allemand"],
+             lieu_client=nettoyer(verdict["lieu_client"], 60), zone=bool(verdict["dans_zone"] and (a.get("lieu") or verdict["lieu_client"])))
+
+
+def noter(a):
+    """Calcule le coût pour répondre et la note sur 100 d'une annonce déjà lue par Haiku."""
+    a["cout"] = cout_reponse(a["source"], a.get("via", ""))
+    notes = a.get("notes")
+    if not notes:
+        a["note"] = None
+        return
+    presence = a.get("presence", "non_precise")
+    if a.get("allemand"):
+        lieu = 0
+    elif presence == "distance" or a.get("zone"):
+        lieu = 10
+    else:
+        lieu = {"hybride": 4, "sur_place": 2}.get(presence, 6 if a.get("lieu") or a.get("lieu_client") else 7)
+    notes.update(lieu=lieu, contact=POINTS_CONTACT[a["cout"]["k"]])
+    total = sum(notes.values())
+    a["note"] = min(total, 45) if a.get("allemand") else total
 
 
 def trier(annonces, conso, en_plus=""):
@@ -538,7 +592,7 @@ def trier(annonces, conso, en_plus=""):
             tri_de_secours(a)
         return False
     import anthropic
-    client = anthropic.Anthropic(api_key=cle)
+    client = anthropic.Anthropic(api_key=cle, max_retries=3)
     systeme, actif = consigne_avec_lecons() + en_plus, True
     for i in range(0, len(annonces), 15):
         lot = annonces[i:i + 15]
@@ -550,7 +604,7 @@ def trier(annonces, conso, en_plus=""):
                  for a in lot]
         try:
             rep = client.messages.create(
-                model=MODELE, max_tokens=10000, system=systeme,
+                model=MODELE, max_tokens=16000, system=systeme,
                 output_config={"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
                 messages=[{"role": "user", "content": json.dumps(envoi, ensure_ascii=False)}],
             )
@@ -578,7 +632,8 @@ def trier(annonces, conso, en_plus=""):
         for a in lot:
             v = verdicts.get(a["id"])
             if v:
-                a.update({k: v[k] for k in CHAMPS}, trie=True)
+                a.update({k: v[k] for k in CHAMPS if not k.startswith("note_")}, trie=True)
+                garder_notes(a, v)
             else:
                 tri_de_secours(a)
         if not actif:
@@ -586,6 +641,101 @@ def trier(annonces, conso, en_plus=""):
                 tri_de_secours(a)
             break
     return actif
+
+
+# ── Journal des rejets et contrôle des sources ──────────────────────────────
+# docs/rejets.json garde 30 jours d'annonces écartées, avec la raison : la page les montre dans Stats et permet
+# d'en récupérer une. data/controle.json compte, par jour et par source, ce que devient chaque annonce lue.
+
+GARDE_REJETS = 30  # jours
+JOURNAL = []       # rejets de ce passage
+CONTROLE = {}      # source -> compteurs de ce passage
+
+
+def compter(source, quoi, n=1):
+    c = CONTROLE.setdefault(source, {})
+    c[quoi] = c.get(quoi, 0) + n
+
+
+def rejeter(a, etape, raison, doute=False):
+    """etape : mots (aucun mot-clé), exclu (mot interdit dans le titre), tri (Haiku), relecture ou doublon (Opus du lundi)."""
+    compter(a["source"], etape)
+    # un post LinkedIn est écrit par une personne : on garde le résumé sans nom, jamais son texte
+    if a["source"] == "LinkedIn" and not a.get("resume"):
+        return
+    titre = a["resume"] if a["source"] == "LinkedIn" else a["titre"]
+    quand = a.get("publiee") or date_iso(a.get("date", "")) or MAINTENANT
+    JOURNAL.append(dict(id=a["id"], t=nettoyer(titre, 140), s=a["source"], v=a.get("via", ""), l=nettoyer(a.get("lieu", ""), 40),
+                        b=a.get("budget", ""), u=a["url"], e=etape, m=nettoyer(raison, 70) or "Sans raison donnée",
+                        d=quand.isoformat(), j=MAINTENANT.isoformat(), **({"q": 1} if doute else {})))
+
+
+def ecrire_rejets(sauf=()):
+    """Ajoute les rejets de ce passage au journal et oublie ceux de plus de 30 jours."""
+    limite = (MAINTENANT - dt.timedelta(days=GARDE_REJETS)).isoformat()
+    neufs = {x["id"] for x in JOURNAL} | set(sauf)
+    lignes = JOURNAL + [x for x in lire_json(DOCS / "rejets.json", []) if x["j"] >= limite and x["id"] not in neufs]
+    (DOCS / "rejets.json").write_text("[\n" + ",\n".join(json.dumps(x, ensure_ascii=False) for x in lignes) + "\n]", encoding="utf-8")
+
+
+def ecrire_controle():
+    jour = f"{MAINTENANT.astimezone(PARIS):%Y-%m-%d}"
+    limite = f"{MAINTENANT.astimezone(PARIS) - dt.timedelta(days=GARDE_REJETS):%Y-%m-%d}"
+    controle = {j: v for j, v in lire_json(DATA / "controle.json", {}).items() if j > limite}
+    for source, compteurs in CONTROLE.items():
+        ligne = controle.setdefault(jour, {}).setdefault(source, {})
+        for quoi, n in compteurs.items():
+            ligne[quoi] = ligne.get(quoi, 0) + n
+    ecrire_json(DATA / "controle.json", controle)
+
+
+def bilan_controle():
+    """Total des 30 derniers jours par source, pour la page."""
+    total, controle = {}, lire_json(DATA / "controle.json", {})
+    for ligne in controle.values():
+        for source, compteurs in ligne.items():
+            t = total.setdefault(source, {})
+            for quoi, n in compteurs.items():
+                t[quoi] = t.get(quoi, 0) + n
+    return dict(depuis=min(controle, default=""), sources=total)
+
+
+def recuperer(suivi, affichees, conso):
+    """Remet sur la page les annonces qu'Hugo a récupérées dans le journal, avec leur texte, leur note et un brouillon."""
+    presentes = {a["id"] for a in affichees}
+    journal = {x["id"]: x for x in lire_json(DOCS / "rejets.json", [])}
+    a_reprendre = []
+    for ident, v in (suivi or {}).items():
+        x = journal.get(ident)
+        if x and (v or {}).get("recup") and v.get("etat") != "ecarte" and ident not in presentes:
+            a_reprendre.append(dict(
+                id=ident, url=x["u"], titre=x["t"], entreprise="", lieu=x["l"], contrat="", budget=x["b"], source=x["s"],
+                via=x["v"], publiee=date_iso(x["d"]), texte="", extrait=x["t"] if x["s"] == "LinkedIn" else ""))
+    for a in a_reprendre[:20]:
+        if a["source"] != "LinkedIn":  # le robot n'ouvre jamais LinkedIn
+            a["texte"] = texte_complet(a["url"], a)
+    if a_reprendre:
+        log(f"{len(a_reprendre[:20])} annonces récupérées par Hugo")
+        trier(a_reprendre[:20], conso)
+    for a in a_reprendre[:20]:
+        a["recup"] = True
+    return a_reprendre[:20]
+
+
+def noter_anciennes(affichees, conso):
+    """Annonces trouvées avant les notes : Haiku les relit une seule fois, sans toucher à leur classement."""
+    a_noter = [a for a in affichees if not a.get("notes") and a.get("essais_note", 0) < 2]
+    if not a_noter or PROBLEME_CLE or not os.environ.get("ANTHROPIC_API_KEY", "").strip():
+        return
+    log(f"{len(a_noter)} annonces déjà affichées à noter…")
+    copies = [dict(a) for a in a_noter]
+    trier(copies, conso)
+    for a, c in zip(a_noter, copies):
+        if c.get("trie") and c.get("notes"):
+            a.update({k: c[k] for k in ("notes", "presence", "suisse", "allemand", "lieu_client", "zone")})
+            a.pop("essais_note", None)
+        else:
+            a["essais_note"] = a.get("essais_note", 0) + 1
 
 
 # ── Relecture du lundi ──────────────────────────────────────────────────────
@@ -617,12 +767,12 @@ def consigne_relecture():
 {consigne()}
 </consigne_du_trieur>
 
-Tu reçois les annonces qu'il a gardées ces 7 derniers jours avec son classement, les règles qu'il applique déjà en plus de sa consigne, et ce qu'Hugo a fait de chaque annonce (champ hugo : "pas pour moi", "message envoyé", "ouverte" ou vide).
+Tu reçois les annonces qu'il a gardées ces 7 derniers jours avec son classement, les règles qu'il applique déjà en plus de sa consigne, et ce qu'Hugo a fait de chaque annonce (champ hugo : "pas pour moi", "message envoyé", "ouverte", "récupérée" ou vide). "récupérée" veut dire que le trieur l'avait écartée à tort et qu'Hugo est allé la rechercher.
 
 Renvoie :
-- retirer : les annonces qui n'auraient pas dû être gardées d'après la consigne, et les doublons (la même mission publiée plusieurs fois, sur une ou plusieurs sources : garde la version la plus complète et retire les autres avec la raison "Doublon"). raison : 50 caractères maximum. Dans le doute, garde l'annonce. Ne retire jamais une annonce où Hugo a envoyé un message.
+- retirer : les annonces qui n'auraient pas dû être gardées d'après la consigne, et les doublons (la même mission publiée plusieurs fois, sur une ou plusieurs sources : garde la version la plus complète et retire les autres avec la raison "Doublon"). raison : 50 caractères maximum. Dans le doute, garde l'annonce. Ne retire jamais une annonce où Hugo a envoyé un message, ni une annonce récupérée.
 - reclasser : les annonces gardées dont besoin ou annonceur est faux, avec les deux bonnes valeurs.
-- lecons : la liste complète des règles à donner au trieur pour la suite, 12 au maximum, 150 caractères maximum chacune. Pars des règles actuelles : garde celles qui restent utiles, fusionne ou reformule si besoin. Ajoute une règle seulement si elle corrige une erreur que tu as vue au moins deux fois, ou un type d'annonce qu'Hugo a écarté plusieurs fois avec « pas pour moi ». Des règles générales, pas des annonces précises, et rien que la consigne dise déjà.
+- lecons : la liste complète des règles à donner au trieur pour la suite, 12 au maximum, 150 caractères maximum chacune. Pars des règles actuelles : garde celles qui restent utiles, fusionne ou reformule si besoin. Ajoute une règle seulement si elle corrige une erreur que tu as vue au moins deux fois, ou un type d'annonce qu'Hugo a écarté plusieurs fois avec « pas pour moi », ou si une annonce récupérée montre que le trieur est trop sévère. Des règles générales, pas des annonces précises, et rien que la consigne dise déjà.
 - bilan : une phrase en français pour Hugo, 160 caractères maximum, qui dit ce que tu as corrigé. S'il n'y avait rien à corriger, dis-le."""
 
 
@@ -654,7 +804,7 @@ def relire(affichees, conso_mois, suivi=None):
                        contrat=a.get("contrat", ""), budget=a.get("budget", ""), source=a["source"],
                        besoin=a.get("besoin", ""), annonceur=a.get("annonceur", ""), pepite=a.get("pepite", False),
                        resume=a.get("resume", ""), texte=nettoyer(a.get("texte", ""), 350),
-                       hugo=noms.get((suivi.get(a["id"]) or {}).get("etat"), ""))
+                       hugo="récupérée" if a.get("recup") else noms.get((suivi.get(a["id"]) or {}).get("etat"), ""))
                   for a in a_relire])
     import anthropic
     client = anthropic.Anthropic(api_key=cle, timeout=600, max_retries=2)
@@ -681,7 +831,7 @@ def relire(affichees, conso_mois, suivi=None):
         return None
 
     par_id = {a["id"]: a for a in a_relire}
-    protegees = {i for i, v in suivi.items() if (v or {}).get("etat") == "envoye"}
+    protegees = {i for i, v in suivi.items() if (v or {}).get("etat") == "envoye"} | {a["id"] for a in a_relire if a.get("recup")}
     retirees = {r["id"]: r["raison"][:60] for r in verdict["retirer"] if r["id"] in par_id and r["id"] not in protegees}
     reclassees = []
     for r in verdict["reclasser"]:
@@ -696,6 +846,8 @@ def relire(affichees, conso_mois, suivi=None):
         retirees=[dict(titre=par_id[i]["titre"], source=par_id[i]["source"], raison=r) for i, r in retirees.items()],
         reclassees=reclassees, lecons=lecons, cout=round(dollars, 3)))
     log(f"Relecture : {len(retirees)} retirées, {len(reclassees)} reclassées, {len(lecons)} règles.")
+    for i, raison in retirees.items():
+        rejeter(par_id[i], "doublon" if re.search(r"doublon|m[êe]me (mission|annonce)", raison, re.I) else "relecture", raison)
     return [a for a in affichees if a["id"] not in retirees]
 
 
@@ -1027,7 +1179,7 @@ def notifier_nouveautes(nouvelles, premier_passage):
     titre = f"{len(liste)} nouvelle{pluriel} annonce{pluriel} freelance"
     if pepites:
         titre += f" · {len(pepites)} 🔥"
-    ordre = pepites + [a for a in liste if not a["pepite"]]
+    ordre = sorted(liste, key=lambda a: (not a["pepite"], -(a.get("note") or 0)))
     lignes = [("🔥 " if a["pepite"] else a["emoji"] + " ") + a["titre"][:70] for a in ordre[:4]]
     if len(ordre) > 4:
         lignes.append(f"… et {len(ordre) - 4} autre{'s' if len(ordre) > 5 else ''}")
@@ -1053,7 +1205,7 @@ def ecrire_page(annonces, sources, stats, conso_mois, tri_actif, cle=""):
         cout_mois=round(sum(conso_mois.get(k, 0) for k in ("dollars", "relecture", "apprentissage")), 3),
         cle=cle, messages=dict(regles=lecons.get("regles", []), faits=lecons.get("faits", []), bilan=lecons.get("bilan", ""),
                                date=lecons.get("date", ""), appris=lecons.get("appris", 0)),
-        relecture=lire_json(DATA / "relecture.json", None),
+        relecture=lire_json(DATA / "relecture.json", None), controle=bilan_controle(),
         depot=os.environ.get("GITHUB_REPOSITORY", ""), jours=int(page.get("jours_affiches", 14)),
         prenom=str(page.get("prenom") or "").strip(),
         heures=sorted(CONFIG.get("passages") or PASSAGES),
@@ -1095,6 +1247,8 @@ def relecture_seule(etat):
             sources = []
     ecrire_json(DATA / "annonces.json", corrigees)
     ecrire_json(DATA / "etat.json", etat)
+    ecrire_rejets()
+    ecrire_controle()
     ecrire_page(corrigees, sources, lire_json(DATA / "stats.json", {}), conso_mois,
                 bool(os.environ.get("ANTHROPIC_API_KEY", "").strip()), cle_messages()[1])
 
@@ -1137,11 +1291,13 @@ def main():
             if nom in UNE_FOIS_PAR_JOUR:
                 marquer_lu(nom)
             log(f"{nom} : {len(lot)} annonces lues")
-            sources.append(dict(nom=nom, ok=True, lues=len(lot), nouvelles=0))
+            sources.append(dict(nom=nom, ok=True, lues=len(lot), nouvelles=0, ok_le=MAINTENANT.isoformat()))
             etat["pannes"][nom] = 0
         except Exception as e:  # une source en panne ne bloque pas les autres
             log(f"{nom} : ÉCHEC {type(e).__name__}: {e}")
-            sources.append(dict(nom=nom, ok=False, lues=0, nouvelles=0, erreur=f"{type(e).__name__}"))
+            sources.append(dict(nom=nom, ok=False, lues=0, nouvelles=0, erreur=f"{type(e).__name__}",
+                                ok_le=precedentes.get(nom, {}).get("ok_le", "")))
+            compter(nom, "erreurs")
             etat["pannes"][nom] = etat["pannes"].get(nom, 0) + 1
             if etat["pannes"][nom] == 3:
                 notifier(f"⚠️ Source en panne : {nom}", "Elle échoue depuis 3 passages. "
@@ -1158,19 +1314,23 @@ def main():
             continue
         ce_passage.add(a["id"])
         vues[a["id"]] = MAINTENANT.isoformat()
+        compter(a["source"], "lues")
         if a.get("publiee") and a["publiee"] < limite:
+            compter(a["source"], "vieilles")
             continue
         if filtre.exclue(a["titre"]):
+            rejeter(a, "exclu", "Stage, alternance ou casting")
             continue
         a["mots"] = filtre.competences_de(" ".join([a["titre"], a.get("extrait", ""), a.get("contexte", "")]))
         if not a["mots"] and not a.get("tout_garder"):
+            rejeter(a, "mots", "Aucun mot-clé créatif")
             continue
         nouvelles.append(a)
     log(f"{len(nouvelles)} nouvelles annonces : lecture du texte complet…")
     for a in nouvelles:
         if a["source"] == "LinkedIn":
             continue  # le post est déjà complet : le robot n'ouvre jamais LinkedIn
-        a["texte"] = texte_complet(a["url"]) or a.get("extrait", "")
+        a["texte"] = texte_complet(a["url"], a) or a.get("extrait", "")
         ecrite = date_dans_texte(a["texte"])  # une vieille annonce remontée en tête de liste garde sa vraie date
         if ecrite and (not a.get("publiee") or ecrite < a["publiee"] - dt.timedelta(days=2)):
             a["publiee"], a["au_jour"] = ecrite, False
@@ -1178,6 +1338,13 @@ def main():
     if anciennes:
         log(f"{len(anciennes)} annonces republiées mais anciennes, écartées.")
         nouvelles = [a for a in nouvelles if a not in anciennes]
+        for a in anciennes:
+            compter(a["source"], "vieilles")
+    fermees = [a for a in nouvelles if a["source"] == "Codeur" and re.search(r"^Fermé\b", a["texte"][:120], re.M)]
+    if fermees:
+        nouvelles = [a for a in nouvelles if a not in fermees]
+        for a in fermees:
+            rejeter(a, "tri", "Projet déjà fermé")
 
     conso = {"entree": 0, "sortie": 0}
     posts = [a for a in nouvelles if a["source"] == "LinkedIn"]
@@ -1189,6 +1356,7 @@ def main():
         if not a["trie"]:  # sans tri, trop de bruit pour la page : le post sera relu au prochain passage
             a["garder"] = False
             vues.pop(a["id"], None)
+            compter("LinkedIn", "lues", -1)
     aujourdhui = MAINTENANT.astimezone(PARIS).date().isoformat()
     if PROBLEME_CLE and etat.get("alerte_cle") != aujourdhui:
         etat["alerte_cle"] = aujourdhui
@@ -1199,18 +1367,22 @@ def main():
             notifier("⚠️ Clé API à changer",
                      "Elle est expirée ou refusée. Crée une nouvelle clé sur platform.claude.com et remplace "
                      "le secret ANTHROPIC_API_KEY sur GitHub. En attendant, le tri se fait par mots-clés seulement.", urgent=True)
-    mois = MAINTENANT.strftime("%Y-%m")
-    conso_mois = etat["conso"].setdefault(mois, {"entree": 0, "sortie": 0, "dollars": 0.0})
-    conso_mois["entree"] += conso["entree"]
-    conso_mois["sortie"] += conso["sortie"]
-    conso_mois["dollars"] = (conso_mois["entree"] * PRIX_ENTREE + conso_mois["sortie"] * PRIX_SORTIE) / 1e6
-    log(f"Haiku : {conso['entree']} tokens lus, {conso['sortie']} écrits")
-
+    suivi = lire_suivi()
     jour = MAINTENANT.astimezone(PARIS).strftime("%Y-%m-%d")
     retenues = []
-    for a in nouvelles:
-        if not a["garder"] or (a["tournage_sur_place"] and not a["dans_zone"]):
+    recuperees = recuperer(suivi, affichees, conso)
+    for a in nouvelles + recuperees:
+        if a.get("recup"):
+            pass  # Hugo l'a voulue : elle passe toujours
+        elif not a["garder"]:
+            if a["trie"]:
+                rejeter(a, "tri", a["motif"], a["doute"])
             continue
+        elif a["tournage_sur_place"] and not a["dans_zone"]:
+            rejeter(a, "tri", "Tournage hors de la zone de Toulouse")
+            continue
+        else:
+            compter(a["source"], "gardees")
         retenues.append(dict(
             id=a["id"], url=a["url"], origine=lien_origine(a["url"]) if a["source"] == "Mission-freelances" else "",
             titre=a["titre"], entreprise=a.get("entreprise", ""),
@@ -1219,16 +1391,27 @@ def main():
             annonceur=a["annonceur"], pepite=a["pepite"], raison=a["raison"], emoji=a["emoji"],
             resume=a["resume"], texte=a.get("texte", ""), trie=a["trie"],
             date=(a.get("publiee") or MAINTENANT).isoformat(), date_connue=bool(a.get("publiee")),
-            au_jour=bool(a.get("publiee")) and bool(a.get("au_jour")), vue_le=MAINTENANT.isoformat()))
+            au_jour=bool(a.get("publiee")) and bool(a.get("au_jour")), vue_le=MAINTENANT.isoformat(),
+            **{k: a[k] for k in ("notes", "presence", "suisse", "allemand", "lieu_client", "zone", "recup") if k in a}))
         compte = stats.setdefault(jour, {"freelance": 0, "recrutement": 0})
         compte[a["besoin"]] += 1
         for s in sources:
             if s["nom"] == a["source"]:
                 s["nouvelles"] += 1
 
-    affichees = [a for a in retenues + affichees if date_iso(a["date"]) >= limite]
+    affichees = [a for a in retenues + affichees
+                 if date_iso(a["date"]) >= limite or (a.get("recup") and date_iso(a["vue_le"]) >= limite)]
+    noter_anciennes(affichees, conso)
+    for a in affichees:
+        noter(a)
     for a in [a for a in affichees if a.get("source") == "Mission-freelances" and "origine" not in a][:80]:
         a["origine"] = lien_origine(a["url"])  # annonces trouvées avant l'ajout du lien direct
+    mois = MAINTENANT.strftime("%Y-%m")
+    conso_mois = etat["conso"].setdefault(mois, {"entree": 0, "sortie": 0, "dollars": 0.0})
+    conso_mois["entree"] += conso["entree"]
+    conso_mois["sortie"] += conso["sortie"]
+    conso_mois["dollars"] = (conso_mois["entree"] * PRIX_ENTREE + conso_mois["sortie"] * PRIX_SORTIE) / 1e6
+    log(f"Haiku : {conso['entree']} tokens lus, {conso['sortie']} écrits")
     affichees.sort(key=lambda a: a["date"], reverse=True)
     oubli = (MAINTENANT - dt.timedelta(days=120)).isoformat()
     vues = {k: v for k, v in vues.items() if v >= oubli}
@@ -1241,7 +1424,6 @@ def main():
     local = MAINTENANT.astimezone(PARIS)
     semaine = f"{local.isocalendar().year}-S{local.isocalendar().week:02d}"
     lundi = bool(creneau) and local.weekday() == 0
-    suivi = lire_suivi()
     if lundi and etat.get("relecture") != semaine:
         etat["relecture"] = semaine
         corrigees = relire(affichees, conso_mois, suivi)
@@ -1256,7 +1438,7 @@ def main():
     conso_mois["dollars"] = (conso_mois["entree"] * PRIX_ENTREE + conso_mois["sortie"] * PRIX_SORTIE) / 1e6
 
     # La notif de 9 h ou 17 h réunit les annonces trouvées depuis la précédente.
-    en_attente = set(etat.get("a_notifier", [])) | {a["id"] for a in retenues}
+    en_attente = set(etat.get("a_notifier", [])) | {a["id"] for a in retenues if not a.get("recup")}
     creneau_notif = creneau_du(local, (CONFIG.get("notifications") or {}).get("heures", [9, 17]), etat.get("notifies", []))
     if creneau_notif:
         etat["notifies"] = (etat.get("notifies", []) + [creneau_notif])[-10:]
@@ -1266,6 +1448,8 @@ def main():
     ecrire_json(DATA / "annonces.json", affichees)
     ecrire_json(DATA / "stats.json", stats)
     ecrire_json(DATA / "etat.json", etat)
+    ecrire_rejets(sauf=[a["id"] for a in recuperees])
+    ecrire_controle()
     ecrire_page(affichees, sources, stats, conso_mois, tri_actif, cle_publique)
     if creneau_notif or premier_passage:
         notifier_nouveautes([a for a in affichees if a["id"] in en_attente], premier_passage)

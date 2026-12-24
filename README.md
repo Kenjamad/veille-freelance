@@ -6,13 +6,10 @@ Le robot ne contacte jamais personne et ne se connecte à aucun compte, LinkedIn
 
 ## Ce qu'il fait à chaque passage
 
-1. Il lit 7 sources :
+1. Il lit 5 sources :
    - Mission-freelances, qui relaie lui-même LinkedIn, Indeed, France Travail, Free-Work et Collective ;
-   - Codeur ;
-   - Graphiste.com ;
+   - Codeur et Graphiste.com, par leurs flux officiels (RSS et Atom) ;
    - Welcome to the Jungle ;
-   - jobup.ch ;
-   - jobs.ch ;
    - LinkedIn : les posts publics des dernières 24 h, fournis par Apify (voir plus bas).
 2. Il garde les annonces qui contiennent un mot-clé de `config.yml`, puis récupère le texte complet de chacune. Il écarte les annonces de plus de 14 jours, même quand un site les republie comme neuves.
 3. Claude Haiku relit chaque nouvelle annonce et décide :
@@ -20,7 +17,10 @@ Le robot ne contacte jamais personne et ne se connecte à aucun compte, LinkedIn
    - s'il cherche **un freelance** ou s'il **recrute** un salarié ;
    - qui publie : agence, start-up, entreprise classique ou autre ;
    - si c'est une pépite 🔥, avec la raison en quelques mots, et un emoji pour l'annonce ;
-   - un résumé de 2 lignes.
+   - un résumé de 2 lignes ;
+   - où est le client et où toi tu dois travailler (à distance, hybride, sur place) ;
+   - quatre des notes qui composent la **note sur 100** (voir plus bas) ;
+   - pour une annonce écartée, la raison, et s'il a hésité.
 
    Les tournages photo et vidéo sur place ne sont gardés que s'ils sont à Toulouse et alentours (environ 1 h de route). Le montage et le motion à distance sont gardés partout.
 4. Il met à jour la page et t'envoie la notif. Les pépites passent en tête.
@@ -31,16 +31,40 @@ Sans clé API, le robot fonctionne quand même : il trie alors par mots-clés se
 
 ## La page
 
-- **À voir** : les annonces que tu n'as pas encore ouvertes. En haut, choisis « Cherchent un freelance » ou « Recrutent », puis filtre par profil.
+- **À voir** : les annonces que tu n'as pas encore ouvertes. En haut, choisis « Cherchent un freelance » ou « Recrutent », puis filtre par profil. Les annonces freelance sont rangées par note : « À contacter en premier » (65 et plus), « À regarder » (50 à 64), puis « Bas de pile », replié. Le bouton « Tri » les remet par date. Trois filtres en plus : « Candidature gratuite », « À distance », « Suisse ».
 - **Consultées** : celles que tu as ouvertes ou dont tu as cliqué « Voir l'annonce ».
 - **Envoyées** : celles où tu as cliqué « J'ai envoyé un message ».
-- **Stats** : annonces trouvées, consultées et messages envoyés, semaine par semaine, plus l'état des sources.
+- **Stats** : annonces trouvées, consultées et messages envoyés, semaine par semaine, plus l'état des sources, ce que devient chaque annonce lue et le journal des annonces écartées.
 
 Touche une annonce pour lire son texte sans quitter la page. « Pas pour moi » la retire de ta liste.
 
 Le bouton **LinkedIn · 24 h**, en haut, ouvre ton tour LinkedIn : une recherche de posts par métier, publiés depuis hier, dans ton propre compte. Chaque recherche faite est cochée pour la journée. Si une recherche ne donne rien sur 24 h, touche « 7 jours ». Les recherches se modifient dans `config.yml`, section 7.
 
 Gribouille, la mascotte, réagit à ce que tu fais. Le son se coupe dans Réglages (la petite roue en haut à droite).
+
+## La note sur 100
+
+| Critère | Points | Qui la donne |
+|---|---|---|
+| Compétences : proche ou loin de ton portfolio | 25 | Claude |
+| Récurrence : longue durée ou livrable unique | 20 | Claude |
+| Budget : 10 si l'annonce ne dit rien, donc sans pénalité | 20 | Claude |
+| Client : agence, marque, particulier… | 15 | Claude |
+| Lieu : 10 à distance ou près de Toulouse, moins en hybride ou sur place | 10 | règle fixe |
+| Contact : 10 en direct, 8 si c'est gratuit, 6 si on ne sait pas, 2 avec un abonnement | 10 | règle fixe |
+
+Si l'annonce demande l'allemand, la note est plafonnée à 45. Si tu t'abonnes à un site (Codeur, Graphiste.com…), ajoute son nom dans `config.yml`, section 9 : ses annonces remontent au passage suivant.
+
+## Les annonces écartées
+
+Le robot garde pendant 30 jours tout ce qu'il n'a pas retenu, avec la raison (`docs/rejets.json`). C'est dans l'onglet Stats :
+- **À relire** : Claude a hésité ;
+- **Écartées par Claude** : le tri de chaque passage et la relecture du lundi ;
+- **Toutes** : avec, en plus, celles sans mot-clé, les stages et les castings.
+
+« Récupérer » remet l'annonce tout en haut de la page. Si la synchro est active, le robot ajoute son texte, sa note et un brouillon au passage suivant, et la relecture du lundi en tient compte pour corriger le tri.
+
+Juste au-dessus, « Contrôle des sources » montre, pour chaque site, combien d'annonces ont été lues, gardées ou écartées, et le dernier passage réussi. Les chiffres sont dans `data/controle.json`.
 
 ## Installation (une seule fois, environ 15 minutes)
 
@@ -66,7 +90,7 @@ Gribouille, la mascotte, réagit à ce que tu fais. Le son se coupe dans Réglag
 ## À savoir sur la confidentialité
 
 Le dépôt est public. Tout le monde peut donc lire :
-- les annonces trouvées, qui sont déjà publiques ;
+- les annonces trouvées et les annonces écartées, qui sont déjà publiques. Pour un post LinkedIn écarté, seul un résumé sans nom est gardé ;
 - `config.yml` ;
 - `data/suivi.json` sur la branche `suivi`, qui liste les annonces que tu as vues, envoyées ou écartées, avec les dates. Il est sur une branche à part pour que chaque clic ne republie pas la page.
 
@@ -94,11 +118,11 @@ Pour lancer une relecture tout de suite : onglet Actions, *Veille freelance*, *R
 
 ## Changer les réglages
 
-Tout est dans `config.yml` : mots-clés, exclusions, recherches, heures des notifs, zone des tournages, durée d'affichage. Ouvre le fichier sur GitHub, clique sur le crayon, modifie, puis enregistre avec *Commit changes*. Le changement compte dès le passage suivant.
+Tout est dans `config.yml` : mots-clés, exclusions, recherches, heures des notifs, zone des tournages, durée d'affichage, coût pour répondre et abonnements. Ouvre le fichier sur GitHub, clique sur le crayon, modifie, puis enregistre avec *Commit changes*. Le changement compte dès le passage suivant.
 
 Pour changer les heures de passage, modifie `passages` dans `config.yml` (et les heures de `declencheur-google.gs`). Les heures des notifs sont juste en dessous.
 
-Pour visiter les sites le moins possible, le robot s'arrête dès qu'il retombe sur des annonces déjà lues. Il ne lit les sites d'offres d'emploi et les catégories de Graphiste.com qu'une fois par jour.
+Pour visiter les sites le moins possible, le robot s'arrête dès qu'il retombe sur des annonces déjà lues. Il ne lit Welcome to the Jungle qu'une fois par jour.
 
 ## Ce que ça coûte
 

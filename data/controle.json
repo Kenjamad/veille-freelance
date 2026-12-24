@@ -1,0 +1,24 @@
+{
+ "2026-12-24": {
+  "Mission-freelances": {
+   "lues": 72,
+   "gardees": 17,
+   "mots": 20,
+   "tri": 32,
+   "doublon": 3
+  },
+  "Codeur": {
+   "lues": 23,
+   "gardees": 3,
+   "mots": 7,
+   "tri": 13
+  },
+  "Welcome to the Jungle": {
+   "lues": 87,
+   "gardees": 25,
+   "vieilles": 49,
+   "mots": 9,
+   "tri": 4
+  }
+ }
+}
