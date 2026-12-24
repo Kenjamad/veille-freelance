@@ -8,10 +8,11 @@
    "doublon": 3
   },
   "Codeur": {
-   "lues": 40,
-   "gardees": 5,
-   "mots": 13,
-   "tri": 22
+   "lues": 44,
+   "gardees": 6,
+   "mots": 14,
+   "tri": 23,
+   "vieilles": 1
   },
   "Welcome to the Jungle": {
    "lues": 87,
@@ -25,10 +26,10 @@
    "gardees": 1
   },
   "LinkedIn": {
-   "lues": 12,
-   "tri": 7,
-   "mots": 4,
-   "gardees": 1
+   "lues": 18,
+   "tri": 9,
+   "mots": 6,
+   "gardees": 3
   },
   "BOAMP": {
    "lues": 120,
