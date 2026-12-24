@@ -4,7 +4,11 @@ for f in ("robot.py", "config.yml"): shutil.copy("nouveau/" + f, "robot/" + f)
 sys.path.insert(0, "robot")
 import robot
 from concurrent.futures import ThreadPoolExecutor
-A = robot.lire_json(robot.DATA / "annonces.json", []); conso = {"entree": 0, "sortie": 0}
+subprocess.run("git -C robot fetch -q --unshallow https://github.com/Kenjamad/veille-freelance.git main", shell=True, check=True)
+tout = {}  # toutes les annonces publiées depuis le début, même celles retirées par la relecture du lundi
+for c in subprocess.run("git -C robot log --format=%h -- data/annonces.json", shell=True, capture_output=True, text=True).stdout.split():
+    for x in json.loads(subprocess.run(["git", "-C", "robot", "show", c + ":data/annonces.json"], capture_output=True, text=True).stdout or "[]"): tout.setdefault(x["id"], x)
+A = list(tout.values()); conso = {"entree": 0, "sortie": 0}
 for a in A: a["cout"] = robot.cout_reponse(a["source"], a.get("via", ""))
 P = robot.ressemblances(A); t = time.time(); print(len(A), "annonces,", len(P), "paires à comparer")
 sorties = list(ThreadPoolExecutor(2).map(lambda _: robot.lire_doublons(P, conso), range(2)))
