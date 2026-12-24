@@ -6,13 +6,14 @@ Le robot ne contacte jamais personne et ne se connecte à aucun compte, LinkedIn
 
 ## Ce qu'il fait à chaque passage
 
-1. Il lit 6 sources :
+1. Il lit 7 sources :
    - Mission-freelances, qui relaie lui-même LinkedIn, Indeed, France Travail, Free-Work et Collective ;
    - Codeur ;
    - Graphiste.com ;
    - Welcome to the Jungle ;
    - jobup.ch ;
-   - jobs.ch.
+   - jobs.ch ;
+   - LinkedIn : les posts publics des dernières 24 h, fournis par Apify (voir plus bas).
 2. Il garde les annonces qui contiennent un mot-clé de `config.yml`, puis récupère le texte complet de chacune. Il écarte les annonces de plus de 14 jours, même quand un site les republie comme neuves.
 3. Claude Haiku relit chaque nouvelle annonce et décide :
    - si quelqu'un cherche vraiment un créa. Les freelances qui proposent leurs services sont écartés ;
@@ -51,8 +52,9 @@ Gribouille, la mascotte, réagit à ce que tu fais. Le son se coupe dans Réglag
    - Dans Settings, ouvre *Secrets and variables* puis *Actions*, et clique sur *New repository secret*.
    - Crée le secret `NTFY_TOPIC` et mets ce nom comme valeur.
 3. **Le tri Haiku.** Crée une clé API sur platform.claude.com, puis ajoute-la de la même façon dans le secret `ANTHROPIC_API_KEY`. Ne la colle nulle part ailleurs.
-4. **Premier passage.** Dans l'onglet Actions, ouvre *Veille freelance* et clique sur *Run workflow*. La page se remplit en 3 à 5 minutes.
-5. **Sur la page, bouton Réglages.**
+4. **Les posts LinkedIn (facultatif).** Crée un compte gratuit sur console.apify.com, puis une clé dans Settings, *API & Integrations*, et ajoute-la dans le secret `APIFY_TOKEN`. Sans cette clé, le robot lit simplement les autres sources.
+5. **Premier passage.** Dans l'onglet Actions, ouvre *Veille freelance* et clique sur *Run workflow*. La page se remplit en 3 à 5 minutes.
+6. **Sur la page, bouton Réglages.**
    - Ton prénom, pour le bonjour. Il reste sur ton appareil.
    - La synchro téléphone et ordi, si tu veux retrouver tes « vu » et « envoyé » partout. Sur chaque appareil :
      1. Dans Réglages, ouvre le lien GitHub : le nom, la durée (1 an) et la permission *Contents : Read and write* sont déjà remplis.
@@ -69,6 +71,15 @@ Le dépôt est public. Tout le monde peut donc lire :
 - `data/suivi.json` sur la branche `suivi`, qui liste les annonces que tu as vues, envoyées ou écartées, avec les dates. Il est sur une branche à part pour que chaque clic ne republie pas la page.
 
 Ton prénom, ton jeton et tes clés n'y sont jamais.
+
+## Les posts LinkedIn
+
+À chaque passage, le robot demande à Apify les posts publics des dernières 24 h qui contiennent tes phrases (« cherche un graphiste », etc.). Il n'ouvre pas LinkedIn lui-même et n'utilise aucun compte LinkedIn. Haiku écarte ensuite les freelances qui se présentent, les missions hors de France, Suisse, Belgique et Luxembourg, et les pages qui cachent le client.
+
+- **Coût** : 0,0007 $ par post reçu, pris sur les 5 $ offerts chaque mois par Apify. Quand ils sont épuisés, cette source s'arrête jusqu'au mois suivant, sans rien facturer.
+- **Réglages** : les recherches, les pages à ignorer et l'interrupteur `actif` sont dans `config.yml`, section 8.
+- **Vie privée** : le nom des personnes qui publient, leur e-mail et leur téléphone ne sont pas enregistrés. Le lien « Voir l'annonce » mène au post.
+- **Si la source tombe en panne** : tu reçois une notif après 3 échecs. Le plus souvent, la clé Apify a expiré : crée-en une nouvelle et remplace le secret `APIFY_TOKEN`.
 
 ## La relecture du lundi
 

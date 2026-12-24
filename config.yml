@@ -298,7 +298,8 @@ page:
 
 # ── 7. LINKEDIN (bouton « LinkedIn » en haut de la page) ─────────────────
 # Chaque ligne = une recherche de posts LinkedIn, ouverte dans ton compte,
-# triée par date, sur 24 h (ou 7 jours). Le robot ne va jamais sur LinkedIn.
+# triée par date, sur 24 h (ou 7 jours). Pour les recherches faites par le
+# robot, voir la partie 8.
 # Écris des mots simples, sans AND, OR ni parenthèses : avec, la recherche
 # de posts affichait « Aucun résultat » même sur 7 jours.
 linkedin:
@@ -313,3 +314,34 @@ linkedin:
   Motion design: recherche motion designer freelance
   Montage vidéo: recherche monteur vidéo freelance
   Shooting à Toulouse: recherche photographe Toulouse
+
+# ── 8. LINKEDIN AUTOMATIQUE (posts publics, via Apify) ───────────────────
+# À chaque passage, Apify cherche les posts publics des dernières 24 h, sans
+# ton compte LinkedIn. Il facture 0,0007 $ par post reçu, pris sur les 5 $
+# offerts chaque mois. Pour tout arrêter : actif: false.
+# Ici les phrases exactes entre guillemets marchent bien et les mots simples
+# ne donnent rien (l'inverse du bouton de la partie 7). Garde des recherches
+# de moins de 170 caractères : trop longues, elles échouent.
+linkedin_auto:
+  actif: true
+  posts_par_passage: 100   # le maximum de l'offre gratuite
+  recherches:
+    Graphiste: '"cherche un graphiste" OR "recherche un graphiste" OR "cherche une graphiste" OR "recherche une graphiste"'
+    Graphiste freelance: '"graphiste" AND "freelance" AND "recherche"'
+    DA: '"cherche un directeur artistique" OR "recherche un directeur artistique" OR "cherche un DA" OR "recherche un DA"'
+    DA freelance: '"directeur artistique freelance" OR "directrice artistique freelance" OR "DA freelance"'
+    Designer: '"cherche un designer" OR "recherche un designer" OR "recherchons un designer" OR "cherche un webdesigner"'
+    Motion design: '"motion designer freelance" OR "cherche un motion designer" OR "recherche un motion designer"'
+    Montage vidéo: '"monteur vidéo freelance" OR "cherche un monteur" OR "recherche un monteur"'
+    Photo: '"cherche un photographe" OR "recherche un photographe" OR "photographe Toulouse"'
+    Identité visuelle: '"identité visuelle" AND "freelance" AND "recherche"'
+    Social ads: '"social ads" AND "freelance" AND "recherche"'
+    Des freelances: '"cherche des freelances" OR "recherche des freelances" OR "cherchons des freelances" OR "recherchons des freelances"'
+    Réseau de créatifs: '"nouveaux freelances" OR "freelances créatifs" OR "créatifs freelance" OR "talents créatifs" OR "réseau de freelances"'
+  # pages qui relaient des missions en cachant le client, ou déjà lues ailleurs
+  ignorer:
+    - FreelanceMention
+    - Opportunités Freelance
+    - Mission Freelances
+    - PEL.COM
+    - LesTalents
