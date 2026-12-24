@@ -308,23 +308,34 @@ linkedin:
 # offerts chaque mois. Pour tout arrêter : actif: false.
 # Ici les phrases exactes entre guillemets marchent bien et les mots simples
 # ne donnent rien (l'inverse du bouton de la partie 7). Garde des recherches
-# de moins de 170 caractères : trop longues, elles échouent.
+# de moins de 170 caractères, avec 5 AND ou OR au maximum. Au-delà, elles
+# échouent ou sont redécoupées.
+# Testées en décembre 2026 sans résultat utile, inutile de les remettre :
+# « renfort créatif », « mandat », « bureau de graphisme », « besoin d'un
+# logo », TJM, et les recherches en anglais.
 linkedin_auto:
   actif: true
   posts_par_passage: 100   # le maximum de l'offre gratuite
   recherches:
     Graphiste: '"cherche un graphiste" OR "recherche un graphiste" OR "cherche une graphiste" OR "recherche une graphiste"'
+    Graphiste, au pluriel: '"recherchons un graphiste" OR "recherchons une graphiste" OR "cherchons un graphiste" OR "cherchons une graphiste" OR "besoin d''un graphiste"'
+    Recrute un freelance créatif: '"recrute" AND "freelance" AND ("créatif" OR "graphiste" OR "directeur artistique")'
+    Appel à portfolios: '"envoyez votre portfolio" OR "envoyez-moi votre portfolio" OR "envoyez vos portfolios" OR "partagez votre portfolio" OR "envoyez-nous votre portfolio"'
+    Portfolio et freelance: '"portfolio" AND "freelance" AND ("recherche" OR "cherche" OR "recherchons")'
     Graphiste freelance: '"graphiste" AND "freelance" AND "recherche"'
-    DA: '"cherche un directeur artistique" OR "recherche un directeur artistique" OR "cherche un DA" OR "recherche un DA"'
+    DA: '"cherche un directeur artistique" OR "recherche un directeur artistique" OR "cherche un DA" OR "recherche un DA" OR "recherchons un directeur artistique"'
     DA freelance: '"directeur artistique freelance" OR "directrice artistique freelance" OR "DA freelance"'
-    Designer: '"cherche un designer" OR "recherche un designer" OR "recherchons un designer" OR "cherche un webdesigner"'
-    Motion design: '"motion designer freelance" OR "cherche un motion designer" OR "recherche un motion designer"'
-    Montage vidéo: '"monteur vidéo freelance" OR "cherche un monteur" OR "recherche un monteur"'
+    Direction artistique: '"direction artistique" AND "freelance" AND ("recherche" OR "cherche" OR "recherchons")'
+    Designer: '"cherche un designer" OR "recherche un designer" OR "recherchons un designer" OR "cherche un webdesigner" OR "recherche un webdesigner"'
+    Motion design: '"motion designer freelance" OR "cherche un motion designer" OR "recherche un motion designer" OR "recherchons un motion designer"'
+    Montage vidéo: '"monteur vidéo freelance" OR "cherche un monteur" OR "recherche un monteur" OR "recherchons un monteur vidéo" OR "cherchons un monteur vidéo"'
     Photo: '"cherche un photographe" OR "recherche un photographe" OR "photographe Toulouse"'
     Identité visuelle: '"identité visuelle" AND "freelance" AND "recherche"'
     Social ads: '"social ads" AND "freelance" AND "recherche"'
     Des freelances: '"cherche des freelances" OR "recherche des freelances" OR "cherchons des freelances" OR "recherchons des freelances"'
     Réseau de créatifs: '"nouveaux freelances" OR "freelances créatifs" OR "créatifs freelance" OR "talents créatifs" OR "réseau de freelances"'
+    Appel aux créatifs: '"appel aux créatifs" OR "appel aux graphistes" OR "appel aux freelances" OR "avis aux graphistes" OR "avis aux freelances"'
+    Suisse romande: '"graphiste" AND ("Genève" OR "Lausanne" OR "Suisse romande" OR "Neuchâtel")'
   # pages qui relaient des missions en cachant le client, ou déjà lues ailleurs
   ignorer:
     - FreelanceMention
