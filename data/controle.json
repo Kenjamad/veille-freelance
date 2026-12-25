@@ -50,19 +50,19 @@
    "tri": 3
   },
   "Codeur": {
-   "lues": 6,
+   "lues": 7,
    "vieilles": 1,
-   "gardees": 2,
+   "gardees": 3,
    "tri": 3
   },
   "Graphiste.com": {
-   "lues": 1,
-   "gardees": 1
+   "lues": 2,
+   "gardees": 2
   },
   "LinkedIn": {
-   "lues": 5,
-   "mots": 2,
-   "tri": 3
+   "lues": 13,
+   "mots": 5,
+   "tri": 8
   }
  }
 }
