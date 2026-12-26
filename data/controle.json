@@ -71,19 +71,20 @@
    "gardees": 1
   },
   "Codeur": {
-   "lues": 7,
+   "lues": 9,
    "mots": 1,
-   "tri": 5,
-   "gardees": 1
+   "tri": 6,
+   "gardees": 2
   },
   "Graphiste.com": {
-   "lues": 3,
-   "gardees": 3
+   "lues": 4,
+   "gardees": 4
   },
   "LinkedIn": {
-   "lues": 4,
+   "lues": 12,
    "mots": 2,
-   "tri": 2
+   "tri": 8,
+   "gardees": 2
   },
   "BOAMP": {
    "lues": 1,
