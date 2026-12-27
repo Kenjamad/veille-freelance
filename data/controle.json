@@ -90,5 +90,28 @@
    "lues": 1,
    "tri": 1
   }
+ },
+ "2026-12-27": {
+  "Mission-freelances": {
+   "lues": 6,
+   "mots": 5,
+   "tri": 1
+  },
+  "Codeur": {
+   "lues": 2,
+   "tri": 2
+  },
+  "Welcome to the Jungle": {
+   "lues": 1,
+   "gardees": 1
+  },
+  "LinkedIn": {
+   "lues": 6,
+   "tri": 6
+  },
+  "BOAMP": {
+   "lues": 1,
+   "gardees": 1
+  }
  }
 }
