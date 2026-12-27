@@ -98,18 +98,27 @@
    "tri": 1
   },
   "Codeur": {
-   "lues": 2,
-   "tri": 2
+   "lues": 18,
+   "tri": 9,
+   "vieilles": 1,
+   "mots": 3,
+   "gardees": 5
   },
   "Welcome to the Jungle": {
    "lues": 1,
    "gardees": 1
   },
   "LinkedIn": {
-   "lues": 6,
-   "tri": 6
+   "lues": 9,
+   "tri": 6,
+   "mots": 1,
+   "gardees": 2
   },
   "BOAMP": {
+   "lues": 1,
+   "gardees": 1
+  },
+  "Graphiste.com": {
    "lues": 1,
    "gardees": 1
   }
