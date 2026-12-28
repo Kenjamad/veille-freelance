@@ -1,87 +1,21 @@
 {
- "date": "2026-12-21T12:51:36.642504+00:00",
- "relues": 186,
- "bilan": "J'ai retiré 13 doublons (surtout des missions Product Designer relayées plusieurs fois) et une annonce SEO hors créa, et corrigé 2 annonceurs.",
- "retirees": [
-  {
-   "titre": "Senior Graphic Designer 80-100%",
-   "source": "jobs.ch",
-   "raison": "Doublon"
-  },
-  {
-   "titre": "Product Designer Senior orienté Product Management - Finance & Corporate",
-   "source": "Mission-freelances",
-   "raison": "Doublon"
-  },
-  {
-   "titre": "Product Designer Senior – Product Management & UX/UI",
-   "source": "Mission-freelances",
-   "raison": "Doublon"
-  },
-  {
-   "titre": "Product Designer Senior – Applications mobiles iOS / Android",
-   "source": "Mission-freelances",
-   "raison": "Doublon"
-  },
-  {
-   "titre": "Product Designer senior : applications mobiles iOS et Android",
-   "source": "Mission-freelances",
-   "raison": "Doublon"
-  },
-  {
-   "titre": "Product Designer Senior – Mobile iOS/Android, Figma, Design System, Médias (H/F)",
-   "source": "Mission-freelances",
-   "raison": "Doublon"
-  },
-  {
-   "titre": "Product Designer senior – Applications mobiles iOS et Android",
-   "source": "Mission-freelances",
-   "raison": "Doublon"
-  },
-  {
-   "titre": "Senior UX & Service Designer – PLM",
-   "source": "Mission-freelances",
-   "raison": "Doublon"
-  },
-  {
-   "titre": "Designer UX/UI",
-   "source": "Mission-freelances",
-   "raison": "Doublon"
-  },
-  {
-   "titre": "UI Designer (Bordeaux)",
-   "source": "Mission-freelances",
-   "raison": "Doublon"
-  },
-  {
-   "titre": "Recherche webmaster",
-   "source": "Codeur",
-   "raison": "Doublon"
-  },
-  {
-   "titre": "Infographiste H/F",
-   "source": "HelloWork",
-   "raison": "Doublon"
-  },
-  {
-   "titre": "Création d’un animée , secanser de série de 30 min",
-   "source": "Graphiste.com",
-   "raison": "Doublon"
-  },
-  {
-   "titre": "Actualiser et referencer site créé pour mon asso yoga www.kyzimi.org",
-   "source": "Codeur",
-   "raison": "Mise à jour et référencement de site, hors créa"
-  }
- ],
+ "date": "2026-12-28T07:45:26.745105+00:00",
+ "relues": 82,
+ "bilan": "Aucune annonce retirée ; 3 reclassements : une plaquette ponctuelle passée en freelance, damLab classé agence, un club de natation classé entreprise.",
+ "retirees": [],
  "reclassees": [
   {
-   "titre": "Product Designer Senior / Paris XV",
+   "titre": "Je recherche un graphiste pour une plaquette",
    "besoin": "freelance",
-   "annonceur": "intermediaire"
+   "annonceur": "inconnu"
   },
   {
-   "titre": "Créations pour mon entreprise d'esthetique",
+   "titre": "Extension d'équipe damLab (Freelance -> Temps plein 2027) : Designer UI/UX",
+   "besoin": "freelance",
+   "annonceur": "agence"
+  },
+  {
+   "titre": "Revisite d'un logo d'un club de natation",
    "besoin": "freelance",
    "annonceur": "entreprise"
   }
@@ -90,5 +24,5 @@
   "Juge le poste sur sa description, pas sur son titre : un titre « UX/UI » ou « vidéo » cachant un poste de développeur ou d'ingénieur technique = garder false.",
   "Client anonyme (« pour le compte de », « pour un client », « au sein d'un grand groupe… vous rejoignez ») sans nom d'annonceur = \"intermediaire\"."
  ],
- "cout": 0.383
+ "cout": 0.166
 }
