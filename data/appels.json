@@ -1315,6 +1315,20 @@
   "n": "12 mois, reconductible expressément 3 fois"
  },
  {
+  "id": "boamp-26-125334",
+  "c": "d0f1953a437c",
+  "s": "BOAMP",
+  "q": "Communauté d'Agglomération Territoire de la Côte Ouest (974)",
+  "p": "2026-12-29",
+  "f": "2027-01-22T12:00:00+00:00",
+  "u": "https://www.boamp.fr/pages/avis/?q=idweb:26-125334",
+  "t": "Équipements sonores et audiovisuels de la salle du conseil, La Réunion",
+  "g": 0,
+  "l": "La Réunion (974)",
+  "j": "2026-12-29T07:45:37.216826+00:00",
+  "m": "Fourniture et installation d'équipements, sans création"
+ },
+ {
   "id": "boamp-26-123013",
   "c": "4b9b7ea50dc4",
   "s": "BOAMP",
@@ -1853,6 +1867,24 @@
   "m": "Photos sur place hors zone (Poitiers)"
  },
  {
+  "id": "boamp-26-125157",
+  "c": "601ab29178ca",
+  "s": "BOAMP",
+  "q": "Région Occitanie",
+  "p": "2026-12-29",
+  "f": "2027-02-03T11:00:00+00:00",
+  "u": "https://www.boamp.fr/pages/avis/?q=idweb:26-125157",
+  "o": "https://www.marches-publics.info/mpiaws/index.cfm?fuseaction=dematEnt.login&type=DCE&IDM=1921455",
+  "t": "Conception et réalisation de films et de motion design pour la Région Occitanie",
+  "g": 1,
+  "l": "Occitanie (31, 34)",
+  "j": "2026-12-29T07:45:37.216826+00:00",
+  "v": "etudier",
+  "d": "Deux lots séparés : films (lot 1) et films d'animation en motion design (lot 2). Le lot motion design est accessible seul à distance ; le lot films demande une équipe de tournage en région Occitanie.",
+  "b": "1 000 000 € HT maximum",
+  "n": "24 mois, reconductible"
+ },
+ {
   "id": "boamp-26-122952",
   "c": "463d45aa51c4",
   "s": "BOAMP",
@@ -1887,6 +1919,24 @@
   "d": "Deux lots : stratégie de communication (lot 1) et conception d'éditions et de publicités (lot 2). Le lot 2 de création est accessible seul, le lot 1 de stratégie moins.",
   "b": "1 240 000 € maximum",
   "n": ""
+ },
+ {
+  "id": "boamp-26-125211",
+  "c": "d3722eec7b32",
+  "s": "BOAMP",
+  "q": "RÉGION RÉUNION",
+  "p": "2026-12-29",
+  "f": "2027-02-08T04:00:00+00:00",
+  "u": "https://www.boamp.fr/pages/avis/?q=idweb:26-125211",
+  "o": "https://marches-publics.regionreunion.com",
+  "t": "AMO communication du projet Réunion Express, avec lot de production graphique",
+  "g": 1,
+  "l": "La Réunion (974)",
+  "j": "2026-12-29T07:45:37.216826+00:00",
+  "v": "etudier",
+  "d": "Trois lots d'assistance en communication ; le lot 3 demande chartes graphiques et conception de supports print et numériques, faisable à distance par une personne seule. Les autres lots relèvent d'une agence.",
+  "b": "900 000 € HT maximum sur 24 mois",
+  "n": "24 mois"
  },
  {
   "id": "boamp-26-121841",
