@@ -154,25 +154,26 @@
    "tri": 4
   },
   "Codeur": {
-   "lues": 11,
-   "vieilles": 1,
-   "mots": 5,
+   "lues": 17,
+   "vieilles": 2,
+   "mots": 8,
    "gardees": 1,
-   "tri": 4
+   "tri": 6
   },
   "Graphiste.com": {
-   "lues": 6,
-   "gardees": 6
+   "lues": 7,
+   "gardees": 7
   },
   "Welcome to the Jungle": {
    "lues": 1,
    "gardees": 1
   },
   "LinkedIn": {
-   "lues": 9,
-   "mots": 2,
-   "tri": 6,
-   "gardees": 1
+   "lues": 29,
+   "mots": 10,
+   "tri": 15,
+   "gardees": 3,
+   "exclu": 1
   },
   "BOAMP": {
    "lues": 3,
