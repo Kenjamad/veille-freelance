@@ -180,5 +180,34 @@
    "tri": 1,
    "gardees": 2
   }
+ },
+ "2026-12-30": {
+  "Mission-freelances": {
+   "lues": 6,
+   "mots": 2,
+   "gardees": 2,
+   "tri": 2
+  },
+  "Codeur": {
+   "lues": 12,
+   "vieilles": 1,
+   "mots": 4,
+   "tri": 6,
+   "gardees": 1
+  },
+  "Graphiste.com": {
+   "lues": 2,
+   "gardees": 2
+  },
+  "LinkedIn": {
+   "lues": 12,
+   "mots": 6,
+   "tri": 5,
+   "gardees": 1
+  },
+  "BOAMP": {
+   "lues": 2,
+   "tri": 2
+  }
  }
 }

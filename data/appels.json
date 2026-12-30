@@ -1,20 +1,5 @@
 [
  {
-  "id": "boamp-26-113337",
-  "c": "4be0f21d24ad",
-  "s": "BOAMP",
-  "q": "AFLD Agence francaise de lutte contre le dopage",
-  "p": "2026-11-24",
-  "f": "2026-12-29T17:00:00+00:00",
-  "u": "https://www.boamp.fr/pages/avis/?q=idweb:26-113337",
-  "o": "https://www.marches-publics.gouv.fr/?page=Entreprise.EntrepriseAdvancedSearch&AllCons&id=3099267&orgAcronyme=f2h",
-  "t": "Accompagnement à la conception et à l'évolution de ressources pédagogiques",
-  "g": 0,
-  "l": "Paris (75)",
-  "j": "2026-12-24T10:41:18.303928+00:00",
-  "m": "Pédagogie, création graphique non précisée"
- },
- {
   "id": "boamp-26-113966",
   "c": "1fdd3c537e5e",
   "s": "BOAMP",
@@ -705,6 +690,21 @@
   "l": "Lyon (69)",
   "j": "2026-12-24T10:41:18.303928+00:00",
   "m": "Photos sur place hors zone (Lyon)"
+ },
+ {
+  "id": "boamp-26-125420",
+  "c": "f474780e6b30",
+  "s": "BOAMP",
+  "q": "Ville de Lyon",
+  "p": "2026-12-29",
+  "f": "2027-01-14T12:00:00+00:00",
+  "u": "https://www.boamp.fr/pages/avis/?q=idweb:26-125420",
+  "o": "https://www.marches-publics.info/mpiaws/index.cfm?fuseaction=dematent.login&type=Dce&Idm=1921684",
+  "t": "Photographies des œuvres des collections du Musée des Beaux-Arts de Lyon",
+  "g": 0,
+  "l": "Lyon (69)",
+  "j": "2026-12-30T07:45:29.618350+00:00",
+  "m": "Photos sur place à Lyon, hors zone"
  },
  {
   "id": "boamp-26-119592",
@@ -1952,6 +1952,21 @@
   "l": "Les Lilas (93)",
   "j": "2026-12-24T10:41:18.303928+00:00",
   "m": "Impression et façonnage, sans création"
+ },
+ {
+  "id": "boamp-26-125291",
+  "c": "f20274c0f42b",
+  "s": "BOAMP",
+  "q": "Service du numérique",
+  "p": "2026-12-30",
+  "f": "2027-02-15T12:00:00+00:00",
+  "u": "https://www.boamp.fr/pages/avis/?q=idweb:26-125291",
+  "o": "https://www.marches-publics.gouv.fr/",
+  "t": "Assistance informatique, audiovisuel, téléphonie et logistique de matériel pour le SG des MEF",
+  "g": 0,
+  "l": "Paris (75)",
+  "j": "2026-12-30T07:45:29.618350+00:00",
+  "m": "Assistance informatique et logistique, sans design"
  },
  {
   "id": "boamp-26-124275",
