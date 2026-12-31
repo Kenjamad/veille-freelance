@@ -219,22 +219,22 @@
    "tri": 2
   },
   "Codeur": {
-   "lues": 8,
-   "mots": 2,
+   "lues": 15,
+   "mots": 4,
    "vieilles": 1,
-   "tri": 3,
-   "gardees": 2
+   "tri": 7,
+   "gardees": 3
   },
   "Graphiste.com": {
    "lues": 1,
    "gardees": 1
   },
   "LinkedIn": {
-   "lues": 9,
-   "exclu": 1,
-   "mots": 1,
-   "gardees": 2,
-   "tri": 5
+   "lues": 29,
+   "exclu": 2,
+   "mots": 6,
+   "gardees": 8,
+   "tri": 13
   },
   "BOAMP": {
    "lues": 2,
