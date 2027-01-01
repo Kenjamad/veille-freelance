@@ -248,13 +248,21 @@
    "gardees": 2
   },
   "Codeur": {
-   "lues": 4,
-   "vieilles": 2,
-   "gardees": 2
+   "lues": 9,
+   "vieilles": 3,
+   "gardees": 2,
+   "mots": 2,
+   "tri": 2
   },
   "LinkedIn": {
-   "lues": 7,
-   "tri": 7
+   "lues": 12,
+   "tri": 9,
+   "mots": 1,
+   "gardees": 2
+  },
+  "Graphiste.com": {
+   "lues": 4,
+   "gardees": 4
   }
  }
 }
