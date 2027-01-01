@@ -240,5 +240,21 @@
    "lues": 2,
    "tri": 2
   }
+ },
+ "2027-01-01": {
+  "Mission-freelances": {
+   "lues": 8,
+   "mots": 6,
+   "gardees": 2
+  },
+  "Codeur": {
+   "lues": 4,
+   "vieilles": 2,
+   "gardees": 2
+  },
+  "LinkedIn": {
+   "lues": 7,
+   "tri": 7
+  }
  }
 }
