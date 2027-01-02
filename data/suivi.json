@@ -241,8 +241,22 @@
   "vu": 1798889152238
  },
  "e3b399ac1a63": {
-  "etat": "vu",
-  "maj": 1798889278438,
-  "vu": 1798889278438
+  "etat": "envoye",
+  "maj": 1798890026550,
+  "vu": 1798889278438,
+  "envoye": 1798890026550,
+  "msg": null,
+  "fiche": {
+   "titre": "GRAPHISTES, À VOUS DE JOUER !",
+   "entreprise": "Design du Sud",
+   "url": "https://www.linkedin.com/feed/update/urn:li:activity:7544194270212222977/",
+   "source": "LinkedIn",
+   "annonceur": "intermediaire",
+   "emoji": "🎨",
+   "besoin": "freelance",
+   "lieu": "",
+   "date": "2026-12-31T00:14:38.370000+00:00",
+   "au_jour": false
+  }
  }
 }
