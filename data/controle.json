@@ -264,5 +264,28 @@
    "lues": 4,
    "gardees": 4
   }
+ },
+ "2027-01-02": {
+  "Mission-freelances": {
+   "lues": 6,
+   "mots": 3,
+   "gardees": 3
+  },
+  "Codeur": {
+   "lues": 6,
+   "vieilles": 1,
+   "mots": 1,
+   "gardees": 2,
+   "tri": 2
+  },
+  "Graphiste.com": {
+   "lues": 3,
+   "gardees": 3
+  },
+  "LinkedIn": {
+   "lues": 8,
+   "tri": 6,
+   "gardees": 2
+  }
  }
 }
