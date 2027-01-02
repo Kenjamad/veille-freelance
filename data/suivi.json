@@ -207,8 +207,22 @@
   }
  },
  "fe1324311624": {
-  "etat": "vu",
-  "maj": 1798888814746,
-  "vu": 1798888814746
+  "etat": "envoye",
+  "maj": 1798889086296,
+  "vu": 1798888814746,
+  "envoye": 1798889086296,
+  "msg": null,
+  "fiche": {
+   "titre": "Je recherche un freelance créatif pour donner vie à Ouvralink !",
+   "entreprise": "Elyssa Call",
+   "url": "https://www.linkedin.com/feed/update/urn:li:activity:7544021090956800000/",
+   "source": "LinkedIn",
+   "annonceur": "intermediaire",
+   "emoji": "🎬",
+   "besoin": "freelance",
+   "lieu": "",
+   "date": "2026-12-30T12:46:29.218000+00:00",
+   "au_jour": false
+  }
  }
 }
