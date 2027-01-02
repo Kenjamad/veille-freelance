@@ -182,8 +182,28 @@
   "vu": 1798746551593
  },
  "c141546205f1": {
-  "etat": "vu",
-  "maj": 1798887908333,
-  "vu": 1798887908333
+  "etat": "envoye",
+  "maj": 1798888797321,
+  "vu": 1798887908333,
+  "envoye": 1798888797321,
+  "msg": {
+   "k": "Y12kGZJqoX9qQ3woSIEBjM3c1akheTnNJOQERrWw0T6xXX9rf5y7EnKsltVeZCsVGVm+iWZ2MmOby+FFsk9ytww8Hh5SQTADsEzv4NPl38NgS2+4EtmBn7cc07O7COlFlt4kPwHkc7/frpRUO+9AnccbldlAyF2GuF4prHJWsQcp6wJrFcuIZUivd4iJJQDjmhvzNCPCeWNtFBHGhBg/08VSDp/iEYoaElM0jNYJG1qhTRJ0cpFdc2DGR4gNzV7JzOVHI/Blmc1YdVtEQJbKd1aqHPhPJRjJf5tTGOFzFf6Bo9tpMWOGRMw4rKr2OuIKVDT9ScoxwbWhvh6syHwOZQ==",
+   "iv": "tOMDaHjP9CFa2ayn",
+   "c": "l450GgGBIdgOWiraYqT2eIoEzBNF69FNzJ2t61XbnyE6FYmNFvBNG+r6SO41S88av3wbZeS23vl6kBd6o9mOMf3a8+0dGQH9UFh+9hwFTrSOxNypuC83fX0rZV4tNF2fDVoM7l3MwLP9XaBnZchmogaaO512sv3+dMuo1ZWMZfPoDyXOZSL9enyRaPpEywu1gjR+M9aANA+yVhpOMIcnwyGUSNg47OQPw4bi1WCixSnHp7vKvZ0An+1jDs2TpXZROsY5r9dq9Rd89E2/0P4oINVmFeKvNjH9w+HV6rkv0UqUh3N8O/XUt0sXCiAaBcb6JkIz9XawKp1s+LFg26MxPM047Uo91hgpCSQ8befgQEWryRR/BBs0eQZBj0HRRaH1xH9uZSXFJlStboHuk/UkOsVWRmoWCeYO/ZvOxYdUaZfdA48MJXc7xBQvJ4Jo6fsxZ5dHeDCo7R2GjhdDGdt539ss0GM1pANW9AiaN/ycd4GOOzC7RHX0ZA7vfFQnwIOQ28mNvBeAyGnDkyP/bp75xxanv+A++jq3cTqCsB4wDPCMcb2GkQiCEqg/F/81a6eumw6ismSboi2J7+gbQQMyikj9JbGPMEeQKy18X8XFpZobUNPu/YBCndmZ433xPYLgxd1oD4kJnsfOWsCWNcvazC2hwiwot2qcuKifyYd256Squja7QF4I6mH+nhNpdZnP5/DPuc+IC7WsNJrrF3DNcDkP3mRPSlDcpf5ZRgcrHNMuFeakfNUinxfCEukS1JSMTUK5K9aG5vhzQw5CbjAvaLrtHV2yAbN/cYbp9nh2tkhw/HtLkuTrusT+8PXeGVqXhn7+Pg7/R3LtnaNMPKE4hF24BnebmCwlBcY7gAU+yovr8RbVa/svvKlro38kbAGUf6M3p857jAHI1mgr2bBi/sVgsZGVZDnB9fge7mAOja2rYDBmJToz6XQ8XinpQS6oCgCgnM2CwwqFgUH7Re6tWdvAVML0zZEgZSCHjXjdawj2WY7W7QJZCRbxmepmrJ9lm1JNEAq07IUjodI6Qi8dUTbFN2CZAshHA99S3grVi7ZByAaufWBHnhpcWqa3d5FejFUSuTMvbGR2sp+6OXOjBiTl44KUlCTx1W3Xs/qtfI6B0aqoz7CNG5h4H8sKOWybochEsKBg3RL90PvrWOkduYnShJg2uomqw//9MGjUXop6Otfid6bwKFuYUiQpTIvpWeSWvJKf3N98EU9sy5NneB2Ur5lgFWcAiQXJ4N+owp7UwCv7+xvCWGEXaTgMVn6DjgIfKarWitiGlvfOvDMOFhsawM5q4n4EG74/iWXmD8h3NfQQj+AVZOL+lFdVshxU+Z3qSXt7jZP0L0hO9eipAdR85KBM+7kI8WM1shvInMifrMLy13Wo4cLCwR7lulDVfmXEi0enSBOd17Wy6Bv7UFISaW2uHgjzK9/iaHUkqwJwtk923/Pq4e5duvnC6hiDpF2W7kLxSGcnG1gppJAsZ0M0/YRpY+XaNTBF0mUvu0MMo4DgM3VDNEepSddQbJhssKo0DeKxcHs/meLYcF5c/ZeUAqHWfoHohxS4Vwblw9fQWzMcN81uBbcsRvsFz+uQhsYDqJIJR/76BVtKWaGpjaE1IdAQnlk2XEm7Qy5oTNWfhVh3ibvUtJRthuSDkdjznaXvpbV+u4nShB1F53RhHrZl4ydG7arV7ECRSi8gOphErI9dn+6Fok9JDLYnNFjuOGM2kbzzLihogbRyyOy/dcC3UXTVTQHVDVhxJiGwcuBBjoDejt0Hmpr1pL8rU4uhlfIgnihC8qZdy/BjQL1Zs6gAis1vOflwf1zgqSFKcjXjGx1uPh+Y++euSw==",
+   "t": 1798888797321,
+   "m": 1
+  },
+  "fiche": {
+   "titre": "Recherche Directeur artistique / Graphiste freelance",
+   "entreprise": "",
+   "url": "https://www.linkedin.com/feed/update/urn:li:activity:7544342725312126976/",
+   "source": "LinkedIn",
+   "annonceur": "entreprise",
+   "emoji": "🎨",
+   "besoin": "freelance",
+   "lieu": "",
+   "date": "2026-12-31T10:04:32.824000+00:00",
+   "au_jour": false
+  }
  }
 }
